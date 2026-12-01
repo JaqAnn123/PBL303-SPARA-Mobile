@@ -655,11 +655,12 @@ const KelolaRuangan = () => {
   const closeModal = () => { if (!saving) { setShowModal(false); setEditData(null); } };
 
   // ── Search & Pagination ──────────────────────
+  const normalizedSearchQuery = searchQuery.toLowerCase();
   const filtered = rooms.filter((r) =>
-    r.name_ruangan.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    r.kode_ruangan.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (r.pic ?? "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (r.name_gedung ?? "").toLowerCase().includes(searchQuery.toLowerCase())
+    String(r.name_ruangan ?? "").toLowerCase().includes(normalizedSearchQuery) ||
+    String(r.kode_ruangan ?? "").toLowerCase().includes(normalizedSearchQuery) ||
+    String(r.pic ?? "").toLowerCase().includes(normalizedSearchQuery) ||
+    String(r.name_gedung ?? "").toLowerCase().includes(normalizedSearchQuery)
   );
 
   useEffect(() => { setCurrentPage(1); }, [searchQuery]);

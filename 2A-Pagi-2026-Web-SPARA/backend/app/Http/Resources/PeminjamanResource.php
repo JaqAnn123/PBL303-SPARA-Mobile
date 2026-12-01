@@ -4,43 +4,35 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Http\Resources\PersetujuanResource;
 
 class PeminjamanResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
-        // Ambil user PIC langsung dari relasi ruangan/alat
-        $picUser = $this->ruangan?->picUser
-            ?? $this->alat?->picUser
-            ?? null;
+        $picUser = $this->ruangan?->picUser ?? $this->alat?->picUser ?? null;
 
         return [
-            'id_peminjaman'      => $this->id_peminjaman,
-            'id_alat'            => $this->id_alat,
-            'id_ruangan'         => $this->id_ruangan,
-            'peminjam'           => $this->peminjam?->name ?? null,
-            'phone_peminjam'     => $this->peminjam?->phone_number ?? null,
-            'name_kegiatan'      => $this->name_kegiatan,
-            'jenis_kegiatan'     => $this->jenis_kegiatan,
-            'hari_tanggal'       => $this->hari_tanggal,
-            'tanggal_mulai'      => $this->tanggal_mulai,
-            'tanggal_selesai'    => $this->tanggal_selesai,
-            'jam_mulai'          => $this->jam_mulai,
-            'jam_selesai'        => $this->jam_selesai,
-            'keterangan'         => $this->keterangan,
-            'alat'               => $this->alat?->name_alat ?? ($this->id_alat ? 'Alat #' . $this->id_alat : null),
-            'ruangan'            => $this->ruangan?->name_ruangan ?? $this->ruangan?->kode_ruangan ?? ($this->id_ruangan ? 'Ruangan #' . $this->id_ruangan : null),
-            'pic'                => $picUser?->name ?? null,
-            'phone_pic'          => $picUser?->phone_number ?? null,
-            'status_persetujuan' => $this->status_persetujuan,
-            'persetujuans'       => PersetujuanResource::collection($this->whenLoaded('persetujuans')),
-            'dibuat_pada'        => $this->dibuat_pada,
+            'loan_id'         => $this->loan_id,
+            'equipment_id'    => $this->equipment_id,
+            'room_id'         => $this->room_id,
+            'peminjam'        => $this->peminjam?->name ?? null,
+            'phone_peminjam'  => $this->peminjam?->phone_number ?? null,
+            'activity_name'   => $this->activity_name,
+            'activity_type'   => $this->activity_type,
+            'activity_date'   => $this->activity_date?->toDateString(),
+            'start_date'      => $this->start_date?->toDateString(),
+            'end_date'        => $this->end_date?->toDateString(),
+            'start_time'      => $this->start_time,
+            'end_time'        => $this->end_time,
+            'notes'           => $this->notes,
+            'head_reason'     => $this->head_reason,
+            'equipment'       => $this->alat?->equipment_name ?? ($this->equipment_id ? 'Equipment #' . $this->equipment_id : null),
+            'room'            => $this->ruangan?->room_name ?? $this->ruangan?->room_code ?? ($this->room_id ? 'Room #' . $this->room_id : null),
+            'pic'             => $picUser?->name ?? null,
+            'phone_pic'       => $picUser?->phone_number ?? null,
+            'approval_status' => $this->approval_status,
+            'persetujuans'    => PersetujuanResource::collection($this->whenLoaded('persetujuans')),
+            'created_on'      => $this->created_on,
         ];
     }
 }

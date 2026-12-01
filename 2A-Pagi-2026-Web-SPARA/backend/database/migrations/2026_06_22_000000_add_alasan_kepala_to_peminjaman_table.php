@@ -1,22 +1,11 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
+// This migration is a no-op because head_reason is already included in
+// 2026_04_14_065651_create_peminjaman_table.php (loans table)
 return new class extends Migration
 {
-    public function up(): void
-    {
-        Schema::table('peminjaman', function (Blueprint $table) {
-            $table->text('alasan_kepala')->nullable()->after('keterangan');
-        });
-    }
-
-    public function down(): void
-    {
-        Schema::table('peminjaman', function (Blueprint $table) {
-            $table->dropColumn('alasan_kepala');
-        });
-    }
+    public function up(): void {}
+    public function down(): void {}
 };

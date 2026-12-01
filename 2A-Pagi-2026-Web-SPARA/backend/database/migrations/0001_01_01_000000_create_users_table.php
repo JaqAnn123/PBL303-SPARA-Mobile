@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('phone_number', 15);
             $table->string('password');
             $table->string('profile_picture')->nullable();
-            $table->enum('role', ['admin', 'lecturer', 'pic', 'mahasiswa', 'kepala'])->default('mahasiswa');
+            $table->enum('role', ['admin', 'lecturer', 'pic', 'student', 'head'])->default('student');
 
   
             $table->rememberToken();

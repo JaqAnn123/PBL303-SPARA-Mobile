@@ -7,44 +7,43 @@ use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 
 class Ruangan extends Model
 {
-    protected $table      = 'ruangans';
-    protected $primaryKey = 'id_ruangan';
+    protected $table      = 'rooms';
+    protected $primaryKey = 'room_id';
 
     protected $fillable = [
-        'kode_ruangan',
-        'name_ruangan',
-        'kapasitas',
-        'deskripsi_ruangan',
-        'status_ruangan',
-        'nomor_lantai',
-        'id_gedung',
-        'id_number_pic',
-        'path_foto',
+        'room_code',
+        'room_name',
+        'capacity',
+        'room_description',
+        'room_status',
+        'floor_number',
+        'building_id',
+        'pic_id_number',
+        'photo_path',
     ];
 
-    public function fasilitas(): HasMany
+    public function facilities(): HasMany
     {
-        return $this->hasMany(Fasilitas::class, 'id_ruangan', 'id_ruangan');
+        return $this->hasMany(Fasilitas::class, 'room_id', 'room_id');
     }
 
-    public function lantai(): BelongsTo
+    public function floor(): BelongsTo
     {
-        return $this->belongsTo(Lantai::class, 'nomor_lantai', 'nomor_lantai');
+        return $this->belongsTo(Lantai::class, 'floor_number', 'floor_number');
     }
 
-    public function gedung(): BelongsTo
+    public function building(): BelongsTo
     {
-        return $this->belongsTo(Gedungs::class, 'id_gedung', 'id_gedung');
+        return $this->belongsTo(Gedungs::class, 'building_id', 'building_id');
     }
 
-    /** Relasi langsung ke User (bypass tabel pics) */
     public function picUser(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'id_number_pic', 'id_number');
+        return $this->belongsTo(User::class, 'pic_id_number', 'id_number');
     }
 
-    public function peminjaman(): HasMany
+    public function loans(): HasMany
     {
-        return $this->hasMany(Peminjaman::class, 'id_ruangan', 'id_ruangan');
+        return $this->hasMany(Peminjaman::class, 'room_id', 'room_id');
     }
 }

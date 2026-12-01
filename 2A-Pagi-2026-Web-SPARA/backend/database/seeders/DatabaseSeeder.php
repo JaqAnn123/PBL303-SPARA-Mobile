@@ -10,19 +10,18 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UserSeeder::class,
-            departmentSeeder::class,
+            DepartmentSeeder::class,
             StudyProgramSeeder::class,
             LantaiSeeder::class,
             GedungSeeder::class,
             PicSeeder::class,
-            lecturerSeeder::class,
+            LecturerSeeder::class,
             mahasiswaSeeder::class,
             PegawaiSbumSeeder::class,
             AlatSeeder::class,
             RuanganSeeder::class,
             FasilitasSeeder::class,
             PeminjamanSeeder::class,
-            
         ]);
     }
 }

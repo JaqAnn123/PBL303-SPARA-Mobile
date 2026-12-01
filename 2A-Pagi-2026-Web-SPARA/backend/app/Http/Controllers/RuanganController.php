@@ -9,16 +9,12 @@ use App\Http\Resources\{RuanganResource, JadwaRuanganResource};
 
 class RuanganController extends Controller
 {
-
     public function getRuangan()
     {
-        $ruangan = Ruangan::with(['gedung', 'picUser', 'fasilitas'])->get();
+        $ruangan = Ruangan::with(['building', 'picUser', 'facilities'])->get();
         return RuanganResource::collection($ruangan);
     }
 
-    /**
-     * Daftar semua user yang bisa dijadikan PIC (lecturer & pic).
-     */
     public function getPicList()
     {
         $pics = DB::table('users')
@@ -32,83 +28,79 @@ class RuanganController extends Controller
 
     public function show(int $id)
     {
-        $ruangan = Ruangan::with(['gedung', 'picUser', 'fasilitas'])->findOrFail($id);
+        $ruangan = Ruangan::with(['building', 'picUser', 'facilities'])->findOrFail($id);
         return new RuanganResource($ruangan);
     }
 
     public function jadwalRuangan(int $id, string $tanggal)
     {
-        $peminjaman = Peminjaman::with('persetujuans')
-            ->where('id_ruangan', $id)
-            ->whereNotIn('status_persetujuan', ['ditolak', 'dibatalkan'])
+        $loans = Peminjaman::with('persetujuans')
+            ->where('room_id', $id)
+            ->whereNotIn('approval_status', ['rejected', 'cancelled'])
             ->where(function ($q) use ($tanggal) {
-                // Peminjaman 1 hari
-                $q->whereDate('hari_tanggal', $tanggal)
-                  // ATAU peminjaman multi-hari yang mencakup tanggal ini
+                $q->whereDate('activity_date', $tanggal)
                   ->orWhere(function ($q2) use ($tanggal) {
-                      $q2->whereDate('tanggal_mulai', '<=', $tanggal)
-                         ->whereDate('tanggal_selesai', '>=', $tanggal);
+                      $q2->whereDate('start_date', '<=', $tanggal)
+                         ->whereDate('end_date', '>=', $tanggal);
                   });
             })
             ->get();
 
-        return JadwaRuanganResource::collection($peminjaman);
+        return JadwaRuanganResource::collection($loans);
     }
 
     public function getGedung()
     {
-        $gedung = Gedungs::all(['id_gedung', 'name_gedung']);
-        return response()->json(['data' => $gedung]);
+        $buildings = Gedungs::all(['building_id', 'building_name']);
+        return response()->json(['data' => $buildings]);
     }
 
     public function getLantai()
     {
-        $lantai = Lantai::all(['nomor_lantai', 'name_lantai'])
-            ->sortBy('nomor_lantai')
-            ->values();
-        return response()->json(['data' => $lantai]);
+        $floors = Lantai::orderBy('floor_number')->get(['id', 'floor_number', 'floor_name']);
+        return response()->json(['data' => $floors]);
     }
 
     public function store(Request $request)
     {
         if ($request->user()?->role === 'pic') {
-            abort(403, 'PIC tidak diperbolehkan menambah ruangan.');
+            abort(403, 'PIC is not allowed to add rooms.');
         }
 
         $validated = $request->validate([
-            'kode_ruangan'      => 'required|unique:ruangans,kode_ruangan',
-            'name_ruangan'      => 'required|string|max:255',
-            'kapasitas'         => 'required|integer|min:1',
-            'fasilitas'         => 'required|string',
-            'deskripsi_ruangan' => 'nullable|string',
-            'status_ruangan'    => 'required|in:tersedia,maintenance,tidak_tersedia',
-            'nomor_lantai'      => 'required|exists:lantai,nomor_lantai',
-            'id_gedung'         => 'required|exists:gedungs,id_gedung',
-            'id_number_pic'   => 'required|exists:users,id_number',
-            'foto'              => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'room_code'        => 'required|unique:rooms,room_code',
+            'room_name'        => 'required|string|max:255',
+            'capacity'         => 'required|integer|min:1',
+            'facilities'       => 'required|string',
+            'room_description' => 'nullable|string',
+            'room_status'      => 'required|in:available,maintenance,unavailable',
+            'floor_number'     => 'required|exists:floors,floor_number',
+            'building_id'      => 'required|exists:buildings,building_id',
+            'pic_id_number'    => 'required|exists:users,id_number',
+            'foto'             => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         if ($request->hasFile('foto')) {
-            $validated['path_foto'] = $request->file('foto')
-                ->store('ruangan', 'public');
+            $validated['photo_path'] = $request->file('foto')->store('ruangan', 'public');
+        } else {
+            $validated['photo_path'] = $validated['photo_path'] ?? 'ruangan/default.jpg';
         }
         unset($validated['foto']);
 
-        $fasilitasRaw = $validated['fasilitas'];
-        unset($validated['fasilitas']);
+        $facilitiesRaw = $validated['facilities'];
+        unset($validated['facilities']);
 
         $ruangan = Ruangan::create($validated);
 
-        // Simpan fasilitas
-        $facilities = array_filter(array_map('trim', explode(',', $fasilitasRaw)));
-        foreach ($facilities as $facility) {
-            $ruangan->fasilitas()->create(['nama_fasilitas' => $facility]);
+        $items = array_filter(array_map('trim', explode(',', $facilitiesRaw)));
+        foreach ($items as $item) {
+            $ruangan->facilities()->create(['facility_name' => $item]);
         }
 
-        $ruangan->load(['gedung', 'picUser', 'fasilitas']);
+        $ruangan->load(['building', 'picUser', 'facilities']);
 
         return response()->json([
-            'message' => 'Ruangan berhasil ditambahkan',
+            'message' => 'Room added successfully',
             'data'    => new RuanganResource($ruangan),
         ], 201);
     }
@@ -118,76 +110,69 @@ class RuanganController extends Controller
         $ruangan = Ruangan::findOrFail($id);
 
         if ($request->user()?->role === 'pic') {
-            if (!in_array($request->status_ruangan, ['tersedia', 'maintenance'], true)) {
-                abort(403, 'PIC hanya boleh mengubah status menjadi tersedia atau maintenance.');
+            if (!in_array($request->room_status, ['available', 'maintenance'], true)) {
+                abort(403, 'PIC may only set status to available or maintenance.');
             }
 
             $validated = $request->validate([
-                'status_ruangan' => 'required|in:tersedia,maintenance',
+                'room_status' => 'required|in:available,maintenance',
             ]);
 
-            $ruangan->update([ 'status_ruangan' => $validated['status_ruangan'] ]);
-            $ruangan->load(['gedung', 'picUser', 'fasilitas']);
+            $ruangan->update(['room_status' => $validated['room_status']]);
 
             return response()->json([
-                'message' => 'Status ruangan berhasil diperbarui',
-                'data'    => new RuanganResource($ruangan->fresh()),
+                'message' => 'Room status updated',
+                'data'    => new RuanganResource($ruangan->fresh(['building', 'picUser', 'facilities'])),
             ]);
         }
 
         $validated = $request->validate([
-            'kode_ruangan'      => 'required|unique:ruangans,kode_ruangan,' . $id . ',id_ruangan',
-            'name_ruangan'      => 'required|string|max:255',
-            'kapasitas'         => 'required|integer|min:1',
-            'fasilitas'         => 'required|string',
-            'deskripsi_ruangan' => 'nullable|string',
-            'status_ruangan'    => 'required|in:tersedia,maintenance,tidak_tersedia',
-            'nomor_lantai'      => 'required|exists:lantai,nomor_lantai',
-            'id_gedung'         => 'required|exists:gedungs,id_gedung',
-            'id_number_pic'   => 'required|exists:users,id_number',
-            'foto'              => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'room_code'        => 'required|unique:rooms,room_code,' . $id . ',room_id',
+            'room_name'        => 'required|string|max:255',
+            'capacity'         => 'required|integer|min:1',
+            'facilities'       => 'required|string',
+            'room_description' => 'nullable|string',
+            'room_status'      => 'required|in:available,maintenance,unavailable',
+            'floor_number'     => 'required|exists:floors,floor_number',
+            'building_id'      => 'required|exists:buildings,building_id',
+            'pic_id_number'    => 'required|exists:users,id_number',
+            'foto'             => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         if ($request->hasFile('foto')) {
-            if ($ruangan->path_foto) {
-                Storage::disk('public')->delete($ruangan->path_foto);
+            if ($ruangan->photo_path && !str_starts_with($ruangan->photo_path, 'ruangan/default')) {
+                Storage::disk('public')->delete($ruangan->photo_path);
             }
-            $validated['path_foto'] = $request->file('foto')
-                ->store('ruangan', 'public');
+            $validated['photo_path'] = $request->file('foto')->store('ruangan', 'public');
         }
         unset($validated['foto']);
 
-        $fasilitasRaw = $validated['fasilitas'];
-        unset($validated['fasilitas']);
+        $facilitiesRaw = $validated['facilities'];
+        unset($validated['facilities']);
 
         $ruangan->update($validated);
 
-        // Sync fasilitas
-        $ruangan->fasilitas()->delete();
-        $facilities = array_filter(array_map('trim', explode(',', $fasilitasRaw)));
-        foreach ($facilities as $facility) {
-            $ruangan->fasilitas()->create(['nama_fasilitas' => $facility]);
+        $ruangan->facilities()->delete();
+        $items = array_filter(array_map('trim', explode(',', $facilitiesRaw)));
+        foreach ($items as $item) {
+            $ruangan->facilities()->create(['facility_name' => $item]);
         }
 
-        $ruangan->load(['gedung', 'picUser', 'fasilitas']);
-
         return response()->json([
-            'message' => 'Ruangan berhasil diperbarui',
-            'data'    => new RuanganResource($ruangan->fresh()),
+            'message' => 'Room updated successfully',
+            'data'    => new RuanganResource($ruangan->fresh(['building', 'picUser', 'facilities'])),
         ]);
     }
 
     public function destroy(int $id)
     {
         if (request()->user()?->role === 'pic') {
-            abort(403, 'PIC tidak diperbolehkan menghapus ruangan.');
+            abort(403, 'PIC is not allowed to delete rooms.');
         }
 
         $ruangan = Ruangan::findOrFail($id);
         $ruangan->delete();
 
-        return response()->json([
-            'message' => 'Ruangan berhasil dihapus'
-        ]);
+        return response()->json(['message' => 'Room deleted successfully']);
     }
 }

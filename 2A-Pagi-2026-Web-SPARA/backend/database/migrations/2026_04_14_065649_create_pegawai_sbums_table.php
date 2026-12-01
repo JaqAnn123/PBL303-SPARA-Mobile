@@ -6,24 +6,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('pegawai_sbums', function (Blueprint $table) {
+        Schema::create('sbum_employees', function (Blueprint $table) {
             $table->unsignedBigInteger('id_number')->primary();
             $table->foreign('id_number')->references('id_number')->on('users')->onDelete('cascade');
-            $table->enum('role', ['admin', 'ketua'])->nullable();
+            $table->enum('role', ['admin', 'chair'])->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('pegawai_sbums');
+        Schema::dropIfExists('sbum_employees');
     }
 };

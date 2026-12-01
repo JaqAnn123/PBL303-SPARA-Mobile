@@ -7,15 +7,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Gedungs extends Model
 {
-    protected $table = 'gedungs';
-    protected $primaryKey = 'id_gedung';
+    protected $table      = 'buildings';
+    protected $primaryKey = 'building_id';
 
     protected $fillable = [
-        'name_gedung',
+        'building_name',
     ];
 
-    public function lantai(): HasMany
+    public function rooms(): HasMany
     {
-        return $this->hasMany(Lantai::class, 'id_gedung', 'id_gedung');
+        return $this->hasMany(Ruangan::class, 'building_id', 'building_id');
     }
 }

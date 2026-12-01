@@ -12,273 +12,243 @@ class ApprovalTokenController extends Controller
     // ── GET /api/approve/{token} ───────────────────────────────────────────
     public function approve(string $token)
     {
-        $persetujuan = Persetujuan::where('approval_token', $token)->first();
+        $approval = Persetujuan::where('approval_token', $token)->first();
 
-        if (!$persetujuan) {
-            return $this->htmlResponse('❌ Link Tidak Valid', 'Token persetujuan tidak ditemukan.', 'error');
+        if (!$approval) {
+            return $this->htmlResponse('❌ Invalid Link', 'Approval token not found.', 'error');
         }
 
-        if ($persetujuan->token_expires_at && $persetujuan->token_expires_at->isPast()) {
-            return $this->htmlResponse('⏰ Link Kedaluwarsa', 'Link persetujuan ini sudah kedaluwarsa. Silakan login ke portal untuk menyetujui.', 'warning');
+        if ($approval->token_expires_at && $approval->token_expires_at->isPast()) {
+            return $this->htmlResponse('⏰ Link Expired', 'This approval link has expired. Please log in to the portal to approve.', 'warning');
         }
 
-        if ($persetujuan->status_persetujuan !== 'menunggu') {
-            $label = $persetujuan->status_persetujuan === 'disetujui' ? 'sudah disetujui' : 'sudah ditolak';
-            return $this->htmlResponse('ℹ️ Sudah Diproses', "Peminjaman ini {$label} sebelumnya.", 'info');
+        if ($approval->approval_status !== 'pending') {
+            $label = $approval->approval_status === 'approved' ? 'already approved' : 'already rejected';
+            return $this->htmlResponse('ℹ️ Already Processed', "This loan was {$label} previously.", 'info');
         }
 
-        $peminjaman = Peminjaman::with(['persetujuans', 'ruangan', 'alat', 'peminjam'])->find($persetujuan->id_peminjaman);
+        $loan = Peminjaman::with(['persetujuans', 'ruangan', 'alat', 'peminjam'])->find($approval->loan_id);
 
-        if (!$peminjaman) {
-            return $this->htmlResponse('❌ Data Tidak Ditemukan', 'Data peminjaman tidak ditemukan.', 'error');
+        if (!$loan) {
+            return $this->htmlResponse('❌ Not Found', 'Loan data not found.', 'error');
         }
 
-        if (in_array($peminjaman->status_persetujuan, ['ditolak', 'dibatalkan'])) {
-            return $this->htmlResponse('ℹ️ Tidak Dapat Diproses', 'Peminjaman ini sudah ditolak atau dibatalkan.', 'info');
+        if (in_array($loan->approval_status, ['rejected', 'cancelled'])) {
+            return $this->htmlResponse('ℹ️ Cannot Process', 'This loan has already been rejected or cancelled.', 'info');
         }
 
-        // ── Cek urutan: semua tahap sebelumnya harus sudah disetujui ──────
-        $allPersetujuan = $peminjaman->persetujuans->sortBy('id');
-        $currentIndex   = $allPersetujuan->search(fn($p) => (int) $p->id === (int) $persetujuan->id);
+        // Check order: all previous steps must be approved
+        $allApprovals = $loan->persetujuans->sortBy('id');
+        $currentIndex = $allApprovals->search(fn ($p) => (int) $p->id === (int) $approval->id);
 
         for ($i = 0; $i < $currentIndex; $i++) {
-            if ($allPersetujuan[$i]->status_persetujuan !== 'disetujui') {
-                return $this->htmlResponse('⚠️ Belum Giliran Anda', 'Tahap persetujuan sebelumnya belum selesai.', 'warning');
+            if ($allApprovals[$i]->approval_status !== 'approved') {
+                return $this->htmlResponse('⚠️ Not Your Turn', 'The previous approval step is not yet complete.', 'warning');
             }
         }
 
-        // ── Setujui ───────────────────────────────────────────────────────
-        $persetujuan->status_persetujuan = 'disetujui';
-        $persetujuan->approval_token     = null; // invalidate token setelah dipakai
-        $persetujuan->updated_at         = Carbon::now();
-        $persetujuan->save();
+        // Approve
+        $approval->approval_status = 'approved';
+        $approval->approval_token  = null; // invalidate token after use
+        $approval->updated_at      = Carbon::now();
+        $approval->save();
 
-        $itemName     = $peminjaman->ruangan?->name_ruangan ?? $peminjaman->alat?->name_alat ?? 'Item';
-        $approverName = optional($persetujuan->user)->name ?? 'Penyetuju';
+        $itemName     = $loan->ruangan?->room_name ?? $loan->alat?->equipment_name ?? 'Item';
+        $approverName = optional($approval->user)->name ?? 'Approver';
         $frontendUrl  = rtrim(env('FRONTEND_URL', env('APP_URL')), '/');
-        $tanggalFmt   = Carbon::parse($peminjaman->hari_tanggal)->translatedFormat('l, d F Y');
+        $dateFmt      = Carbon::parse($loan->activity_date)->translatedFormat('l, d F Y');
 
-        $semuaDisetujui = Persetujuan::where('id_peminjaman', $peminjaman->id_peminjaman)
-            ->where('status_persetujuan', '!=', 'disetujui')
+        $allApproved = Persetujuan::where('loan_id', $loan->loan_id)
+            ->where('approval_status', '!=', 'approved')
             ->doesntExist();
 
-        if ($semuaDisetujui) {
-            // ── Semua tahap selesai ────────────────────────────────────────
-            $peminjaman->status_persetujuan = 'disetujui';
-            $peminjaman->save();
+        if ($allApproved) {
+            $loan->approval_status = 'approved';
+            $loan->save();
 
             Notification::create([
-                'id_number'     => $peminjaman->id_peminjam,
-                'type'          => 'disetujui',
-                'judul'         => 'Peminjaman Disetujui ✅',
-                'pesan'         => "Peminjaman {$itemName} telah disetujui oleh semua pihak dan siap digunakan.",
-                'peminjaman_id' => $peminjaman->id_peminjaman,
+                'id_number' => $loan->borrower_id,
+                'type'      => 'approved',
+                'title'     => 'Loan Approved ✅',
+                'message'   => "Loan of {$itemName} has been approved by all parties and is ready to use.",
+                'loan_id'   => $loan->loan_id,
             ]);
 
-            $peminjamUser = User::where('id_number', $peminjaman->id_peminjam)->first();
-            if ($peminjamUser?->email) {
+            $borrower = User::where('id_number', $loan->borrower_id)->first();
+            if ($borrower?->email) {
                 try {
-                    Mail::to($peminjamUser->email)->send(new PeminjamanSelesaiMail(
-                        namaPeminjam: $peminjamUser->name,
+                    Mail::to($borrower->email)->send(new PeminjamanSelesaiMail(
+                        namaPeminjam: $borrower->name,
                         itemName:     $itemName,
                         link:         $frontendUrl . '/riwayat',
                     ));
                 } catch (\Throwable $e) {
-                    Log::warning('Gagal kirim email selesai ke peminjam', ['exception' => $e->getMessage()]);
+                    Log::warning('Failed to send completed email', ['error' => $e->getMessage()]);
                 }
             }
 
-            return $this->htmlResponse(
-                '✅ Disetujui',
-                "Peminjaman <strong>{$itemName}</strong> telah disetujui. Peminjam akan mendapat notifikasi.",
-                'success'
-            );
+            return $this->htmlResponse('✅ Approved', "Loan of <strong>{$itemName}</strong> has been approved. The borrower will be notified.", 'success');
         }
 
-        // ── Masih ada tahap berikutnya — kirim notifikasi progress ke peminjam ──
+        // Progress notification to borrower
         Notification::create([
-            'id_number'     => $peminjaman->id_peminjam,
-            'type'          => 'progress',
-            'judul'         => 'Persetujuan Diproses',
-            'pesan'         => "{$itemName} telah disetujui oleh {$approverName}. Menunggu persetujuan tahap berikutnya.",
-            'peminjaman_id' => $peminjaman->id_peminjaman,
+            'id_number' => $loan->borrower_id,
+            'type'      => 'progress',
+            'title'     => 'Approval in Progress',
+            'message'   => "{$itemName} approved by {$approverName}. Waiting for next step.",
+            'loan_id'   => $loan->loan_id,
         ]);
 
-        // ── Masih ada tahap berikutnya ─────────────────────────────────────
-        $next = Persetujuan::where('id_peminjaman', $peminjaman->id_peminjaman)
-            ->where('id', '>', $persetujuan->id)
-            ->orderBy('id')
-            ->first();
+        // Send to next approver
+        $next = Persetujuan::where('loan_id', $loan->loan_id)
+            ->where('id', '>', $approval->id)
+            ->orderBy('id')->first();
 
         if ($next) {
-            // Generate token baru untuk approver berikutnya
-            $nextToken = $this->generateToken($next);
+            $nextToken = self::generateToken($next);
 
-            if ($next->id_number_penyetuju) {
-                // PIC
-                $nextUser = User::where('id_number', $next->id_number_penyetuju)->first();
+            if ($next->approver_id_number) {
+                $nextUser = User::where('id_number', $next->approver_id_number)->first();
 
                 Notification::create([
-                    'id_number'     => $next->id_number_penyetuju,
-                    'type'          => 'menunggu',
-                    'judul'         => 'Perlu Persetujuan',
-                    'pesan'         => "{$itemName} disetujui oleh {$approverName}, menunggu persetujuan Anda.",
-                    'peminjaman_id' => $peminjaman->id_peminjaman,
+                    'id_number' => $next->approver_id_number,
+                    'type'      => 'pending',
+                    'title'     => 'Approval Required',
+                    'message'   => "{$itemName} approved by {$approverName}, needs your approval.",
+                    'loan_id'   => $loan->loan_id,
                 ]);
 
                 if ($nextUser?->email) {
-                    $peranNext = match ($nextUser->role) {
-                        'pic'   => 'PIC',
-                        'admin' => 'Admin',
-                        default => ucfirst($nextUser->role),
-                    };
+                    $role = match ($nextUser->role) { 'pic' => 'PIC', 'admin' => 'Admin', default => ucfirst($nextUser->role) };
                     try {
                         Mail::to($nextUser->email)->send(new ApprovalRequestMail(
                             namaApprover: $nextUser->name,
-                            namaPeminjam: $peminjaman->peminjam?->name ?? 'Peminjam',
+                            namaPeminjam: $loan->peminjam?->name ?? 'Borrower',
                             itemName:     $itemName,
-                            namaKegiatan: $peminjaman->name_kegiatan,
-                            tanggal:      $tanggalFmt,
-                            jamMulai:     $peminjaman->jam_mulai,
-                            jamSelesai:   $peminjaman->jam_selesai,
-                            peran:        $peranNext,
+                            namaKegiatan: $loan->activity_name,
+                            tanggal:      $dateFmt,
+                            jamMulai:     $loan->start_time,
+                            jamSelesai:   $loan->end_time,
+                            peran:        $role,
                             linkSetujui:  url("/api/approve/{$nextToken}"),
                             linkTolak:    url("/api/tolak/{$nextToken}"),
                         ));
                     } catch (\Throwable $e) {
-                        Log::warning('Gagal kirim email approval ke PIC', ['exception' => $e->getMessage()]);
+                        Log::warning('Failed to send approval email', ['error' => $e->getMessage()]);
                     }
                 }
             } else {
-                // Admin — kirim ke semua admin
-                $admins = User::where('role', 'admin')->get();
-                foreach ($admins as $adminUser) {
-                    // Setiap admin dapat token yang sama (row persetujuan sama)
+                foreach (User::where('role', 'admin')->get() as $admin) {
                     Notification::create([
-                        'id_number'     => $adminUser->id_number,
-                        'type'          => 'menunggu',
-                        'judul'         => 'Perlu Persetujuan Admin',
-                        'pesan'         => "{$itemName} disetujui oleh {$approverName}, menunggu persetujuan Admin.",
-                        'peminjaman_id' => $peminjaman->id_peminjaman,
+                        'id_number' => $admin->id_number,
+                        'type'      => 'pending',
+                        'title'     => 'Admin Approval Required',
+                        'message'   => "{$itemName} approved by {$approverName}, waiting for Admin approval.",
+                        'loan_id'   => $loan->loan_id,
                     ]);
 
-                    if ($adminUser->email) {
+                    if ($admin->email) {
                         try {
-                            Mail::to($adminUser->email)->send(new ApprovalRequestMail(
-                                namaApprover: $adminUser->name,
-                                namaPeminjam: $peminjaman->peminjam?->name ?? 'Peminjam',
+                            Mail::to($admin->email)->send(new ApprovalRequestMail(
+                                namaApprover: $admin->name,
+                                namaPeminjam: $loan->peminjam?->name ?? 'Borrower',
                                 itemName:     $itemName,
-                                namaKegiatan: $peminjaman->name_kegiatan,
-                                tanggal:      $tanggalFmt,
-                                jamMulai:     $peminjaman->jam_mulai,
-                                jamSelesai:   $peminjaman->jam_selesai,
+                                namaKegiatan: $loan->activity_name,
+                                tanggal:      $dateFmt,
+                                jamMulai:     $loan->start_time,
+                                jamSelesai:   $loan->end_time,
                                 peran:        'Admin',
                                 linkSetujui:  url("/api/approve/{$nextToken}"),
                                 linkTolak:    url("/api/tolak/{$nextToken}"),
                             ));
                         } catch (\Throwable $e) {
-                            Log::warning('Gagal kirim email approval ke admin', ['exception' => $e->getMessage()]);
+                            Log::warning('Failed to send admin approval email', ['error' => $e->getMessage()]);
                         }
                     }
                 }
             }
         }
 
-        return $this->htmlResponse(
-            '✅ Disetujui',
-            "Peminjaman <strong>{$itemName}</strong> berhasil Anda setujui. Permintaan persetujuan diteruskan ke tahap berikutnya.",
-            'success'
-        );
+        return $this->htmlResponse('✅ Approved', "Loan of <strong>{$itemName}</strong> approved. Request forwarded to the next step.", 'success');
     }
 
     // ── GET /api/tolak/{token} ─────────────────────────────────────────────
     public function tolak(string $token)
     {
-        $persetujuan = Persetujuan::where('approval_token', $token)->first();
+        $approval = Persetujuan::where('approval_token', $token)->first();
 
-        if (!$persetujuan) {
-            return $this->htmlResponse('❌ Link Tidak Valid', 'Token persetujuan tidak ditemukan.', 'error');
+        if (!$approval) {
+            return $this->htmlResponse('❌ Invalid Link', 'Approval token not found.', 'error');
         }
 
-        if ($persetujuan->token_expires_at && $persetujuan->token_expires_at->isPast()) {
-            return $this->htmlResponse('⏰ Link Kedaluwarsa', 'Link penolakan ini sudah kedaluwarsa.', 'warning');
+        if ($approval->token_expires_at && $approval->token_expires_at->isPast()) {
+            return $this->htmlResponse('⏰ Link Expired', 'This rejection link has expired.', 'warning');
         }
 
-        if ($persetujuan->status_persetujuan !== 'menunggu') {
-            $label = $persetujuan->status_persetujuan === 'disetujui' ? 'sudah disetujui' : 'sudah ditolak';
-            return $this->htmlResponse('ℹ️ Sudah Diproses', "Peminjaman ini {$label} sebelumnya.", 'info');
+        if ($approval->approval_status !== 'pending') {
+            $label = $approval->approval_status === 'approved' ? 'already approved' : 'already rejected';
+            return $this->htmlResponse('ℹ️ Already Processed', "This loan was {$label} previously.", 'info');
         }
 
-        $peminjaman = Peminjaman::with(['ruangan', 'alat', 'peminjam'])->find($persetujuan->id_peminjaman);
+        $loan = Peminjaman::with(['ruangan', 'alat', 'peminjam'])->find($approval->loan_id);
 
-        // ── Tolak ─────────────────────────────────────────────────────────
-        $persetujuan->status_persetujuan = 'ditolak';
-        $persetujuan->approval_token     = null;
-        $persetujuan->updated_at         = Carbon::now();
-        $persetujuan->save();
+        $approval->approval_status = 'rejected';
+        $approval->approval_token  = null;
+        $approval->updated_at      = Carbon::now();
+        $approval->save();
 
-        if ($peminjaman && $peminjaman->status_persetujuan !== 'ditolak') {
-            $peminjaman->status_persetujuan = 'ditolak';
-            $peminjaman->save();
+        if ($loan && $loan->approval_status !== 'rejected') {
+            $loan->approval_status = 'rejected';
+            $loan->save();
         }
 
-        $itemName     = $peminjaman?->ruangan?->name_ruangan ?? $peminjaman?->alat?->name_alat ?? 'Item';
-        $penolakName  = optional($persetujuan->user)->name ?? 'Penyetuju';
+        $itemName    = $loan?->ruangan?->room_name ?? $loan?->alat?->equipment_name ?? 'Item';
+        $rejectorName = optional($approval->user)->name ?? 'Approver';
         $frontendUrl  = rtrim(env('FRONTEND_URL', env('APP_URL')), '/');
 
-        // ── Notifikasi & email ke peminjam ───────────────────────────────
-        if ($peminjaman) {
+        if ($loan) {
             Notification::create([
-                'id_number'     => $peminjaman->id_peminjam,
-                'type'          => 'ditolak',
-                'judul'         => 'Peminjaman Ditolak',
-                'pesan'         => "Peminjaman {$itemName} ditolak oleh {$penolakName}.",
-                'peminjaman_id' => $peminjaman->id_peminjaman,
+                'id_number' => $loan->borrower_id,
+                'type'      => 'rejected',
+                'title'     => 'Loan Rejected',
+                'message'   => "Loan of {$itemName} was rejected by {$rejectorName}.",
+                'loan_id'   => $loan->loan_id,
             ]);
 
-            $peminjamUser = User::where('id_number', $peminjaman->id_peminjam)->first();
-            $penolaRole   = optional($persetujuan->user)->role ?? 'admin';
-            $tahapLabel   = match ($penolaRole) {
-                'pic'      => 'PIC',
-                'admin'    => 'Admin',
-                'lecturer' => 'Penanggung Jawab',
-                default    => ucfirst($penolaRole),
-            };
+            $borrower = User::where('id_number', $loan->borrower_id)->first();
+            $role     = optional($approval->user)->role ?? 'admin';
+            $tahap    = match ($role) { 'pic' => 'PIC', 'admin' => 'Admin', 'lecturer' => 'Responsible Party', default => ucfirst($role) };
 
-            if ($peminjamUser?->email) {
+            if ($borrower?->email) {
                 try {
-                    Mail::to($peminjamUser->email)->send(new PersetujuanDitolakMail(
-                        namaPeminjam: $peminjamUser->name,
+                    Mail::to($borrower->email)->send(new PersetujuanDitolakMail(
+                        namaPeminjam: $borrower->name,
                         itemName:     $itemName,
-                        penolaName:   $penolakName,
-                        tahap:        $tahapLabel,
+                        penolaName:   $rejectorName,
+                        tahap:        $tahap,
                         link:         $frontendUrl . '/riwayat',
                     ));
                 } catch (\Throwable $e) {
-                    Log::warning('Gagal kirim email penolakan ke peminjam', ['exception' => $e->getMessage()]);
+                    Log::warning('Failed to send rejection email', ['error' => $e->getMessage()]);
                 }
             }
         }
 
-        return $this->htmlResponse(
-            '❌ Ditolak',
-            "Peminjaman <strong>{$itemName}</strong> berhasil Anda tolak. Peminjam akan mendapat notifikasi.",
-            'error'
-        );
+        return $this->htmlResponse('❌ Rejected', "Loan of <strong>{$itemName}</strong> has been rejected. The borrower will be notified.", 'error');
     }
 
-    // ── Helper: generate & simpan token ke row persetujuan ────────────────
-    public static function generateToken(Persetujuan $persetujuan): string
+    // ── Static helper: generate & save token ──────────────────────────────
+    public static function generateToken(Persetujuan $approval): string
     {
-        $token = bin2hex(random_bytes(32)); // 64 karakter hex
-        $persetujuan->update([
+        $token = bin2hex(random_bytes(32));
+        $approval->update([
             'approval_token'   => $token,
-            'token_expires_at' => Carbon::now()->addDays(7), // kadaluarsa 7 hari
+            'token_expires_at' => Carbon::now()->addDays(7),
         ]);
         return $token;
     }
 
-    // ── Helper: kembalikan halaman HTML sederhana sebagai response ─────────
+    // ── HTML response helper ───────────────────────────────────────────────
     private function htmlResponse(string $title, string $message, string $type): \Illuminate\Http\Response
     {
         $colors = [
@@ -293,67 +263,30 @@ class ApprovalTokenController extends Controller
 
         $html = <<<HTML
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>{$title} — {$appName}</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f3f4f6;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-    .card {
-      background: {$c['bg']};
-      border: 2px solid {$c['border']};
-      border-radius: 16px;
-      padding: 40px 48px;
-      max-width: 480px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-    }
-    .icon {
-      width: 64px; height: 64px;
-      background: {$c['icon_bg']};
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px;
-      margin: 0 auto 20px;
-    }
-    h1 { color: {$c['text']}; font-size: 22px; font-weight: 700; margin-bottom: 12px; }
-    p  { color: #374151; font-size: 15px; line-height: 1.6; margin-bottom: 24px; }
-    .btn {
-      display: inline-block;
-      background: {$c['border']};
-      color: #fff;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      padding: 11px 28px;
-      border-radius: 8px;
-    }
-    .footer { margin-top: 28px; color: #9ca3af; font-size: 12px; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f3f4f6;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{background:{$c['bg']};border:2px solid {$c['border']};border-radius:16px;padding:40px 48px;max-width:480px;width:100%;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+    h1{color:{$c['text']};font-size:22px;font-weight:700;margin-bottom:12px}
+    p{color:#374151;font-size:15px;line-height:1.6;margin-bottom:24px}
+    .btn{display:inline-block;background:{$c['border']};color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 28px;border-radius:8px}
+    .footer{margin-top:28px;color:#9ca3af;font-size:12px}
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="icon">{$title[0]}</div>
     <h1>{$title}</h1>
     <p>{$message}</p>
-    <a class="btn" href="{$frontendUrl}">Kembali ke Portal</a>
+    <a class="btn" href="{$frontendUrl}">Back to Portal</a>
     <div class="footer">&copy; {$appName}</div>
   </div>
 </body>
 </html>
 HTML;
-
         return response($html, 200)->header('Content-Type', 'text/html');
     }
 }

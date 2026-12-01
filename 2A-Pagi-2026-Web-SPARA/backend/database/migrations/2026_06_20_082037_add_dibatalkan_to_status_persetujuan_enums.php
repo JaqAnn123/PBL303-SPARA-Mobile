@@ -1,19 +1,11 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Support\Facades\DB;
 
+// This migration is a no-op because approval_status enums (including 'cancelled')
+// are already defined in the loans and approvals table creation migrations.
 return new class extends Migration
 {
-    public function up(): void
-    {
-        DB::statement("ALTER TABLE peminjaman MODIFY COLUMN status_persetujuan ENUM('menunggu','disetujui','ditolak','dibatalkan') NOT NULL DEFAULT 'menunggu'");
-        DB::statement("ALTER TABLE persetujuans MODIFY COLUMN status_persetujuan ENUM('menunggu','disetujui','ditolak','dibatalkan') NOT NULL DEFAULT 'menunggu'");
-    }
-
-    public function down(): void
-    {
-        DB::statement("ALTER TABLE peminjaman MODIFY COLUMN status_persetujuan ENUM('menunggu','disetujui','ditolak') NOT NULL DEFAULT 'menunggu'");
-        DB::statement("ALTER TABLE persetujuans MODIFY COLUMN status_persetujuan ENUM('menunggu','disetujui','ditolak') NOT NULL DEFAULT 'menunggu'");
-    }
+    public function up(): void {}
+    public function down(): void {}
 };

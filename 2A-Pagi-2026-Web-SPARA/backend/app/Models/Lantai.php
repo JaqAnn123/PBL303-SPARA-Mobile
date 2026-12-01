@@ -3,25 +3,20 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Lantai extends Model
 {
-     protected $table = 'lantai';
-    protected $primaryKey = 'nomor_lantai';
+    protected $table      = 'floors';
+    protected $primaryKey = 'id';
 
     protected $fillable = [
-        'nomor_lantai',
-        'id_gedung',
+        'floor_number',
+        'floor_name',
     ];
 
-    public function gedung(): BelongsTo
+    public function rooms(): HasMany
     {
-        return $this->belongsTo(Gedungs::class, 'id_gedung', 'id_gedung');
-    }
-
-    public function ruangan(): HasMany
-    {
-        return $this->hasMany(Ruangan::class, 'nomor_lantai', 'nomor_lantai');
+        return $this->hasMany(Ruangan::class, 'floor_number', 'floor_number');
     }
 }

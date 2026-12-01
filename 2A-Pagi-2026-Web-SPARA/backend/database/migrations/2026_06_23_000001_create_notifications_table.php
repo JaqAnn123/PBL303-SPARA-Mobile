@@ -11,15 +11,15 @@ return new class extends Migration
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('id_number');
-            $table->string('type'); // 'disetujui', 'ditolak', 'dibatalkan', 'menunggu'
-            $table->string('judul');
-            $table->text('pesan');
-            $table->unsignedBigInteger('peminjaman_id')->nullable();
+            $table->string('type');
+            $table->string('title');
+            $table->text('message');
+            $table->unsignedBigInteger('loan_id')->nullable();
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
 
             $table->foreign('id_number')->references('id_number')->on('users')->onDelete('cascade');
-            $table->foreign('peminjaman_id')->references('id_peminjaman')->on('peminjaman')->onDelete('cascade');
+            $table->foreign('loan_id')->references('loan_id')->on('loans')->onDelete('cascade');
             $table->index('id_number');
         });
     }

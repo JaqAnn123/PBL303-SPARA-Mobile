@@ -1,25 +1,11 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
+// This migration is a no-op because start_date and end_date are already
+// included in 2026_04_14_065651_create_peminjaman_table.php (loans table)
 return new class extends Migration
 {
-    public function up(): void
-    {
-        Schema::table('peminjaman', function (Blueprint $table) {
-            // tanggal_mulai & tanggal_selesai untuk peminjaman multi-hari
-            // hari_tanggal tetap ada (diisi = tanggal_mulai) agar backward-compatible
-            $table->date('tanggal_mulai')->nullable()->after('hari_tanggal');
-            $table->date('tanggal_selesai')->nullable()->after('tanggal_mulai');
-        });
-    }
-
-    public function down(): void
-    {
-        Schema::table('peminjaman', function (Blueprint $table) {
-            $table->dropColumn(['tanggal_mulai', 'tanggal_selesai']);
-        });
-    }
+    public function up(): void {}
+    public function down(): void {}
 };

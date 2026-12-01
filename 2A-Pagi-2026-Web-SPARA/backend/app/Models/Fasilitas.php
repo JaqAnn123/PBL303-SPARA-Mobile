@@ -7,16 +7,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Fasilitas extends Model
 {
-    protected $table = 'fasilitas';
-    protected $primaryKey = 'id_fasilitas';
+    protected $table      = 'facilities';
+    protected $primaryKey = 'facility_id';
 
     protected $fillable = [
-        'nama_fasilitas',
-        'id_ruangan',
+        'facility_name',
+        'room_id',
     ];
 
-    public function ruangan(): BelongsTo
+    public function room(): BelongsTo
     {
-        return $this->belongsTo(Ruangan::class, 'id_ruangan', 'id_ruangan');
+        return $this->belongsTo(Ruangan::class, 'room_id', 'room_id');
     }
 }

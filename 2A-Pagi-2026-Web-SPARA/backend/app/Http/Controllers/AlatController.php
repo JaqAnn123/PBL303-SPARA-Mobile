@@ -3,47 +3,45 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Alat;
-use App\Models\Peminjaman;
-use App\Http\Resources\AlatResource;
-use App\Http\Resources\JadwaRuanganResource;
+use Illuminate\Support\Facades\Storage;
+use App\Models\{Alat, Peminjaman};
+use App\Http\Resources\{AlatResource, JadwaRuanganResource};
 
 class AlatController extends Controller
 {
     public function getAlat()
     {
-        $alat = Alat::all();
+        $alat = Alat::with('picUser')->get();
         return AlatResource::collection($alat);
     }
 
     public function show($id)
     {
-        $alat = Alat::findOrFail($id);
+        $alat = Alat::with('picUser')->findOrFail($id);
         return new AlatResource($alat);
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'kode_alat'        => 'required|unique:alats,kode_alat',
-            'name_alat'        => 'required|string|max:255',
-            'deskripsi_alat'   => 'nullable|string',
-            'status_alat'      => 'required|in:tersedia,maintenance',
-            'id_number_pic'  => 'nullable|exists:users,id_number',
-            'foto'            => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'equipment_code'        => 'required|unique:equipment,equipment_code',
+            'equipment_name'        => 'required|string|max:255',
+            'equipment_description' => 'nullable|string',
+            'equipment_status'      => 'required|in:available,maintenance',
+            'pic_id_number'         => 'nullable|exists:users,id_number',
+            'foto'                  => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         if ($request->hasFile('foto')) {
-            $validated['path_foto'] = $request->file('foto')
-                ->store('alat', 'public');
+            $validated['photo_path'] = $request->file('foto')->store('alat', 'public');
         }
         unset($validated['foto']);
 
         $alat = Alat::create($validated);
 
         return response()->json([
-            'message' => 'Alat berhasil ditambahkan',
-            'data'    => $alat
+            'message' => 'Equipment added successfully',
+            'data'    => $alat,
         ], 201);
     }
 
@@ -52,48 +50,45 @@ class AlatController extends Controller
         $alat = Alat::findOrFail($id);
 
         $validated = $request->validate([
-            'kode_alat'        => 'required|unique:alats,kode_alat,' . $id . ',id_alat',
-            'name_alat'        => 'required|string|max:255',
-            'deskripsi_alat'   => 'nullable|string',
-            'status_alat'      => 'required|in:tersedia,maintenance',
-            'id_number_pic'  => 'nullable|exists:users,id_number',
-            'foto'            => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'equipment_code'        => 'required|unique:equipment,equipment_code,' . $id . ',equipment_id',
+            'equipment_name'        => 'required|string|max:255',
+            'equipment_description' => 'nullable|string',
+            'equipment_status'      => 'required|in:available,maintenance',
+            'pic_id_number'         => 'nullable|exists:users,id_number',
+            'foto'                  => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         if ($request->hasFile('foto')) {
-            if ($alat->path_foto) {
-                Storage::disk('public')->delete($alat->path_foto);
+            if ($alat->photo_path) {
+                Storage::disk('public')->delete($alat->photo_path);
             }
-            $validated['path_foto'] = $request->file('foto')
-                ->store('alat', 'public');
+            $validated['photo_path'] = $request->file('foto')->store('alat', 'public');
         }
         unset($validated['foto']);
 
         $alat->update($validated);
 
         return response()->json([
-            'message' => 'Alat berhasil diperbarui',
-            'data'    => $alat
+            'message' => 'Equipment updated successfully',
+            'data'    => $alat,
         ]);
     }
 
     public function jadwalAlat(int $id, string $tanggal)
     {
-        $peminjaman = Peminjaman::with('persetujuans')
-            ->where('id_alat', $id)
-            ->whereNotIn('status_persetujuan', ['ditolak', 'dibatalkan'])
+        $loans = Peminjaman::with('persetujuans')
+            ->where('equipment_id', $id)
+            ->whereNotIn('approval_status', ['rejected', 'cancelled'])
             ->where(function ($q) use ($tanggal) {
-                // Peminjaman 1 hari
-                $q->whereDate('hari_tanggal', $tanggal)
-                  // ATAU peminjaman multi-hari yang mencakup tanggal ini
+                $q->whereDate('activity_date', $tanggal)
                   ->orWhere(function ($q2) use ($tanggal) {
-                      $q2->whereDate('tanggal_mulai', '<=', $tanggal)
-                         ->whereDate('tanggal_selesai', '>=', $tanggal);
+                      $q2->whereDate('start_date', '<=', $tanggal)
+                         ->whereDate('end_date', '>=', $tanggal);
                   });
             })
             ->get();
 
-        return JadwaRuanganResource::collection($peminjaman);
+        return JadwaRuanganResource::collection($loans);
     }
 
     public function destroy($id)
@@ -101,8 +96,6 @@ class AlatController extends Controller
         $alat = Alat::findOrFail($id);
         $alat->delete();
 
-        return response()->json([
-            'message' => 'Alat berhasil dihapus'
-        ]);
+        return response()->json(['message' => 'Equipment deleted successfully']);
     }
 }

@@ -60,7 +60,9 @@ class AuthController extends Controller
 
         if (!$token = auth()->attempt($credentials)) {
             return response()->json([
-                'message' => 'Login gagal'
+                'message' => 'Login gagal',
+               
+
             ], 401);
         }
 

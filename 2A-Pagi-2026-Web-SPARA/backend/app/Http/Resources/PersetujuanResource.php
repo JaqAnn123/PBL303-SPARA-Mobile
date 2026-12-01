@@ -7,19 +7,16 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class PersetujuanResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
         return [
-            'id_peminjaman'  => $this->id_peminjaman,
-            'status_persetujuan' => $this->status_persetujuan,
-            'penyetuju'      => $this->user?->name ?? null,
-            'role_penyetuju' => $this->user?->role ?? null,
-            'phone_penyetuju' => $this->user?->phone_number ?? null,
+            'id'              => $this->id,
+            'loan_id'         => $this->loan_id,
+            'approval_status' => $this->approval_status,
+            'rejection_reason'=> $this->rejection_reason,
+            'approver'        => $this->user?->name ?? null,
+            'approver_role'   => $this->user?->role ?? null,
+            'approver_phone'  => $this->user?->phone_number ?? null,
         ];
     }
 }

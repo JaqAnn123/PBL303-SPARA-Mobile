@@ -3,66 +3,59 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany, HasOne};
+use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 
 class Peminjaman extends Model
 {
-   protected $table = 'peminjaman';
-    protected $primaryKey = 'id_peminjaman';
+    protected $table      = 'loans';
+    protected $primaryKey = 'loan_id';
 
     protected $fillable = [
-        'name_kegiatan',
-        'jenis_kegiatan',
-        'hari_tanggal',
-        'tanggal_mulai',
-        'tanggal_selesai',
-        'jam_mulai',
-        'jam_selesai',
-        'keterangan',
-        'status_persetujuan',
-        'id_peminjam',
-        'id_alat',
-        'id_ruangan',
-        'dibuat_pada',
-        'diubah_pada',
-        'alasan_kepala',
+        'activity_name',
+        'activity_type',
+        'activity_date',
+        'start_date',
+        'end_date',
+        'start_time',
+        'end_time',
+        'notes',
+        'head_reason',
+        'approval_status',
+        'borrower_id',
+        'equipment_id',
+        'room_id',
+        'created_on',
+        'modified_on',
     ];
 
     protected function casts(): array
     {
         return [
-            'hari_tanggal'    => 'date',
-            'tanggal_mulai'   => 'date',
-            'tanggal_selesai' => 'date',
-            'dibuat_pada'     => 'datetime',
-            'diubah_pada'     => 'datetime',
+            'activity_date' => 'date',
+            'start_date'    => 'date',
+            'end_date'      => 'date',
+            'created_on'    => 'datetime',
+            'modified_on'   => 'datetime',
         ];
     }
 
     public function peminjam(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'id_peminjam', 'id_number');
+        return $this->belongsTo(User::class, 'borrower_id', 'id_number');
     }
 
     public function alat(): BelongsTo
     {
-        return $this->belongsTo(Alat::class, 'id_alat', 'id_alat');
+        return $this->belongsTo(Alat::class, 'equipment_id', 'equipment_id');
     }
 
     public function ruangan(): BelongsTo
     {
-        return $this->belongsTo(Ruangan::class, 'id_ruangan', 'id_ruangan');
+        return $this->belongsTo(Ruangan::class, 'room_id', 'room_id');
     }
 
     public function persetujuans(): HasMany
     {
-        return $this->hasMany(Persetujuan::class, 'id_peminjaman', 'id_peminjaman');
+        return $this->hasMany(Persetujuan::class, 'loan_id', 'loan_id');
     }
-
-    // public function persetujuan(): BelongsTo
-    // {
-    //     return $this->belongsTo(Persetujuan::class, 'id_peminjaman', 'id_peminjaman');
-    // }
-
-    
 }

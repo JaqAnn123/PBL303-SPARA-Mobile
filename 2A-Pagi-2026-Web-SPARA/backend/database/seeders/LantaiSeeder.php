@@ -9,19 +9,19 @@ class LantaiSeeder extends Seeder
 {
     public function run(): void
     {
-        $lantai = [
-            ['nomor_lantai' => 1, 'name_lantai' => 'Lantai 1'],
-            ['nomor_lantai' => 2, 'name_lantai' => 'Lantai 2'],
-            ['nomor_lantai' => 3, 'name_lantai' => 'Lantai 3'],
-            ['nomor_lantai' => 4, 'name_lantai' => 'Lantai 4'],
-            ['nomor_lantai' => 5, 'name_lantai' => 'Lantai 5'],
-            ['nomor_lantai' => 6, 'name_lantai' => 'Lantai 6'],
+        $floors = [
+            ['floor_number' => 1, 'floor_name' => 'Floor 1'],
+            ['floor_number' => 2, 'floor_name' => 'Floor 2'],
+            ['floor_number' => 3, 'floor_name' => 'Floor 3'],
+            ['floor_number' => 4, 'floor_name' => 'Floor 4'],
+            ['floor_number' => 5, 'floor_name' => 'Floor 5'],
+            ['floor_number' => 6, 'floor_name' => 'Floor 6'],
         ];
 
-        foreach ($lantai as $data) {
-            DB::table('lantai')->updateOrInsert(
-                ['nomor_lantai' => $data['nomor_lantai']],
-                ['name_lantai' => $data['name_lantai'], 'created_at' => now(), 'updated_at' => now()]
+        foreach ($floors as $floor) {
+            DB::table('floors')->updateOrInsert(
+                ['floor_number' => $floor['floor_number']],
+                ['floor_name' => $floor['floor_name'], 'created_at' => now(), 'updated_at' => now()]
             );
         }
     }

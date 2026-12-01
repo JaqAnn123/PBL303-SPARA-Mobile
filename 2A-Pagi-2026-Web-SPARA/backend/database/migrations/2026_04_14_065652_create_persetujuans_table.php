@@ -6,29 +6,27 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('persetujuans', function (Blueprint $table) {
+        Schema::create('approvals', function (Blueprint $table) {
             $table->id();
 
-            $table->unsignedBigInteger('id_peminjaman');
-            $table->unsignedBigInteger('id_number_penyetuju')->nullable();
-            $table->enum('status_persetujuan', ['menunggu', 'disetujui', 'ditolak'])->default('menunggu');
-            $table->string('alasan_penolakan')->nullable();
-            $table->foreign('id_peminjaman')->references('id_peminjaman')->on('peminjaman')->onDelete('cascade');
-            $table->foreign('id_number_penyetuju')->references('id_number')->on('users')->onDelete('cascade');
+            $table->unsignedBigInteger('loan_id');
+            $table->unsignedBigInteger('approver_id_number')->nullable();
+            $table->enum('approval_status', ['pending', 'approved', 'rejected', 'cancelled'])->default('pending');
+            $table->string('rejection_reason')->nullable();
+            $table->string('approval_token', 64)->nullable()->unique();
+            $table->timestamp('token_expires_at')->nullable();
+
+            $table->foreign('loan_id')->references('loan_id')->on('loans')->onDelete('cascade');
+            $table->foreign('approver_id_number')->references('id_number')->on('users')->onDelete('cascade');
+
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('persetujuans');
+        Schema::dropIfExists('approvals');
     }
 };

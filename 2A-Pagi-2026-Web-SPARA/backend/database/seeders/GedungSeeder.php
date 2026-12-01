@@ -9,18 +9,18 @@ class GedungSeeder extends Seeder
 {
     public function run(): void
     {
-        $gedungs = [
-            ['id_gedung' => 1, 'name_gedung' => 'Gedung A'],
-            ['id_gedung' => 2, 'name_gedung' => 'Gedung B'],
-            ['id_gedung' => 3, 'name_gedung' => 'Gedung C'],
-            ['id_gedung' => 4, 'name_gedung' => 'Gedung D'],
-            ['id_gedung' => 5, 'name_gedung' => 'Gedung E'],
+        $buildings = [
+            ['building_id' => 1, 'building_name' => 'Building A'],
+            ['building_id' => 2, 'building_name' => 'Building B'],
+            ['building_id' => 3, 'building_name' => 'Building C'],
+            ['building_id' => 4, 'building_name' => 'Building D'],
+            ['building_id' => 5, 'building_name' => 'Building E'],
         ];
 
-        foreach ($gedungs as $gedung) {
-            DB::table('gedungs')->updateOrInsert(
-                ['id_gedung' => $gedung['id_gedung']],
-                ['name_gedung' => $gedung['name_gedung'], 'created_at' => now(), 'updated_at' => now()]
+        foreach ($buildings as $building) {
+            DB::table('buildings')->updateOrInsert(
+                ['building_id' => $building['building_id']],
+                ['building_name' => $building['building_name'], 'created_at' => now(), 'updated_at' => now()]
             );
         }
     }

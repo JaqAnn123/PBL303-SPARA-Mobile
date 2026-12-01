@@ -3,15 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Persetujuan extends Model
 {
-      protected $table   = 'persetujuans';
+    protected $table = 'approvals';
+
     protected $fillable = [
-        'id_peminjaman',
-        'id_number_penyetuju',
-        'status_persetujuan',
-        'alasan_penolakan',
+        'loan_id',
+        'approver_id_number',
+        'approval_status',
+        'rejection_reason',
         'approval_token',
         'token_expires_at',
     ];
@@ -20,16 +22,19 @@ class Persetujuan extends Model
         'token_expires_at' => 'datetime',
     ];
 
-    public function peminjam()
+    public function loan(): BelongsTo
     {
-        return $this->belongsTo(Peminjaman::class, 'id_peminjaman');
+        return $this->belongsTo(Peminjaman::class, 'loan_id', 'loan_id');
     }
-    public function user()
+
+    /** @deprecated use loan() */
+    public function peminjaman(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'id_number_penyetuju', 'id_number');
+        return $this->loan();
     }
-    public function peminjaman()
+
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(Peminjaman::class, 'id_peminjaman');
+        return $this->belongsTo(User::class, 'approver_id_number', 'id_number');
     }
 }

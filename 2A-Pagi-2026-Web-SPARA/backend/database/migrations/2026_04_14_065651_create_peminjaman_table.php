@@ -6,40 +6,37 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('peminjaman', function (Blueprint $table) {
-            $table->id('id_peminjaman');
-            $table->string('name_kegiatan');
-            $table->enum('jenis_kegiatan', ['akademik', 'non-akademik']);
-            $table->date('hari_tanggal');
-            $table->time('jam_mulai')->nullable();
-            $table->time('jam_selesai')->nullable();
-            $table->text('keterangan')->nullable();
-            $table->enum('status_persetujuan', ['menunggu', 'disetujui', 'ditolak'])->default('menunggu');
+        Schema::create('loans', function (Blueprint $table) {
+            $table->id('loan_id');
+            $table->string('activity_name');
+            $table->enum('activity_type', ['academic', 'non-academic']);
+            $table->date('activity_date');
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
+            $table->time('start_time')->nullable();
+            $table->time('end_time')->nullable();
+            $table->text('notes')->nullable();
+            $table->text('head_reason')->nullable();
+            $table->enum('approval_status', ['pending', 'approved', 'rejected', 'cancelled'])->default('pending');
 
-            $table->unsignedBigInteger('id_peminjam');
-            $table->unsignedBigInteger('id_alat')->nullable();
-            $table->unsignedBigInteger('id_ruangan')->nullable();
+            $table->unsignedBigInteger('borrower_id');
+            $table->unsignedBigInteger('equipment_id')->nullable();
+            $table->unsignedBigInteger('room_id')->nullable();
 
-            $table->foreign('id_peminjam')->references('id_number')->on('users')->onDelete('cascade');
-            $table->foreign('id_alat')->references('id_alat')->on('alats')->onDelete('set null');
-            $table->foreign('id_ruangan')->references('id_ruangan')->on('ruangans')->onDelete('set null');
-            
-            $table->timestamp('dibuat_pada')->nullable();
-            $table->timestamp('diubah_pada')->nullable();
+            $table->foreign('borrower_id')->references('id_number')->on('users')->onDelete('cascade');
+            $table->foreign('equipment_id')->references('equipment_id')->on('equipment')->onDelete('set null');
+            $table->foreign('room_id')->references('room_id')->on('rooms')->onDelete('set null');
+
+            $table->timestamp('created_on')->nullable();
+            $table->timestamp('modified_on')->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('peminjaman');
+        Schema::dropIfExists('loans');
     }
 };

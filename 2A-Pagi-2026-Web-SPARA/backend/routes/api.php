@@ -25,6 +25,7 @@ Route::get('/public-stats', function () {
     ]);
 });
 
+<<<<<<< Updated upstream
 // Daftar program studi untuk form registrasi mobile (no auth required)
 Route::get('/get-program-studi', function () {
     $programs = \Illuminate\Support\Facades\DB::table('study_programs as sp')
@@ -45,7 +46,10 @@ Route::get('/get-program-studi', function () {
 });
 
 Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
+=======
+>>>>>>> Stashed changes
 Route::middleware('auth:api')->group(function () {
+Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
     Route::get('/test', [AuthController::class, 'test']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);

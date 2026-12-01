@@ -1,41 +1,11 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
+// This migration is now a no-op because approvals table is created fully in
+// 2026_04_14_065652_create_persetujuans_table.php
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
-    {
-        Schema::table('persetujuans', function (Blueprint $table) {
-            if (!Schema::hasColumn('persetujuans', 'id_number_penyetuju')) {
-                $table->unsignedBigInteger('id_number_penyetuju')->nullable()->after('id_peminjaman');
-                $table->foreign('id_number_penyetuju')->references('id_number')->on('users')->onDelete('cascade');
-            }
-
-            if (!Schema::hasColumn('persetujuans', 'status_persetujuan')) {
-                $table->enum('status_persetujuan', ['menunggu', 'disetujui', 'ditolak'])->default('menunggu')->after('id_number_penyetuju');
-            }
-        });
-    }
-
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::table('persetujuans', function (Blueprint $table) {
-            if (Schema::hasColumn('persetujuans', 'status_persetujuan')) {
-                $table->dropColumn('status_persetujuan');
-            }
-            if (Schema::hasColumn('persetujuans', 'id_number_penyetuju')) {
-                $table->dropForeign(['id_number_penyetuju']);
-                $table->dropColumn('id_number_penyetuju');
-            }
-        });
-    }
+    public function up(): void {}
+    public function down(): void {}
 };

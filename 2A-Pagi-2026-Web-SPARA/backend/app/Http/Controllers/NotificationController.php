@@ -10,7 +10,7 @@ class NotificationController extends Controller
     public function index()
     {
         $notifications = Notification::where('id_number', auth('api')->user()->id_number)
-            ->with('peminjaman')
+            ->with('loan')
             ->orderBy('created_at', 'desc')
             ->limit(20)
             ->get();
@@ -33,7 +33,7 @@ class NotificationController extends Controller
             ->where('id_number', auth('api')->user()->id_number)
             ->update(['read_at' => now()]);
 
-        return response()->json(['message' => 'Berhasil ditandai dibaca']);
+        return response()->json(['message' => 'Marked as read']);
     }
 
     public function markAllRead()
@@ -42,6 +42,6 @@ class NotificationController extends Controller
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
 
-        return response()->json(['message' => 'Semua notifikasi dibaca']);
+        return response()->json(['message' => 'All notifications marked as read']);
     }
 }
