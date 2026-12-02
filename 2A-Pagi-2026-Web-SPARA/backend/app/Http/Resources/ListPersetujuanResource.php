@@ -14,29 +14,37 @@ class ListPersetujuanResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $loan = $this->loan;
+        $room = $loan?->ruangan;
+        $equipment = $loan?->alat;
+        $borrower = $loan?->peminjam;
+        $status = [
+            'pending' => 'menunggu',
+            'approved' => 'disetujui',
+            'rejected' => 'ditolak',
+        ][$this->approval_status] ?? $this->approval_status;
+
         return [
             'id_persetujuan' => $this->id,
-            'name_kegiatan' => $this->peminjaman?->name_kegiatan ?? null,
-            'jenis_kegiatan' => $this->peminjaman?->jenis_kegiatan ?? null,
-            'hari_tanggal' => $this->peminjaman?->hari_tanggal ?? null,
-            'jam_mulai' => $this->peminjaman?->jam_mulai ?? null,
-            'jam_selesai' => $this->peminjaman?->jam_selesai ?? null,
-            'id_alat' => $this->peminjaman?->id_alat ?? null,
-            'id_ruangan' => $this->peminjaman?->id_ruangan ?? null,
-            'kode_alat' => $this->peminjaman?->alat?->kode_alat ?? null,
-            'kode_ruangan' => $this->peminjaman?->ruangan?->kode_ruangan ?? null,
-            'name_ruangan' => $this->peminjaman?->ruangan?->name_ruangan ?? null,
-            'pic' => $this->peminjaman?->ruangan?->picUser?->name
-                ?? $this->peminjaman?->alat?->picUser?->name
-                ?? null,
-            'status_persetujuan' => $this->status_persetujuan,
-            'peminjam' => $this->peminjaman?->peminjam?->name ?? null,
-            'email_peminjam' => $this->peminjaman?->peminjam?->email ?? null,
-            'nomor_telephone_peminjam' => $this->peminjaman?->peminjam?->phone_number ?? null,
-            'role_peminjam' => $this->peminjaman?->peminjam?->role ?? null,
-            'keterangan' => $this->peminjaman?->keterangan ?? null,
-            'penyetuju' => $this->user?->name ?? null,
-            'role_penyetuju' => $this->user?->role ?? null,
+            'name_kegiatan' => $loan?->activity_name,
+            'jenis_kegiatan' => $loan?->activity_type,
+            'hari_tanggal' => $loan?->activity_date?->toDateString(),
+            'jam_mulai' => $loan?->start_time,
+            'jam_selesai' => $loan?->end_time,
+            'id_alat' => $loan?->equipment_id,
+            'id_ruangan' => $loan?->room_id,
+            'kode_alat' => $equipment?->equipment_code,
+            'kode_ruangan' => $room?->room_code,
+            'name_ruangan' => $room?->room_name,
+            'pic' => $room?->picUser?->name ?? $equipment?->picUser?->name,
+            'status_persetujuan' => $status,
+            'peminjam' => $borrower?->name,
+            'email_peminjam' => $borrower?->email,
+            'nomor_telephone_peminjam' => $borrower?->phone_number,
+            'role_peminjam' => $borrower?->role,
+            'keterangan' => $loan?->notes,
+            'penyetuju' => $this->user?->name,
+            'role_penyetuju' => $this->user?->role,
         ];
     }
 }

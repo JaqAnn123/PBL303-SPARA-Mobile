@@ -480,7 +480,9 @@ const Pagination = ({ current, total, onChange }) => {
 const PersetujuanPeminjaman = () => {
   const [data, setData]                   = useState([]);
   const [loading, setLoading]             = useState(true);
-  const [filterType, setFilterType]       = useState("alat");
+  const [fetchError, setFetchError]       = useState(false);
+  const [fetchAttempt, setFetchAttempt]   = useState(0);
+  const [filterType, setFilterType]       = useState("semua");
   const [statusFilter, setStatusFilter]   = useState("");
   const [statusOpen, setStatusOpen]       = useState(false);
   const [search, setSearch]               = useState("");
@@ -496,12 +498,36 @@ const PersetujuanPeminjaman = () => {
   const statusRef = useRef(null);
 
   useEffect(() => {
-    setLoading(true);
+    let active = true;
+
     axiosClient.get("/list-persetujuan")
-      .then(({ data: res }) => setData(res.persetujuan_list ?? []))
-      .catch((err) => console.error("Gagal memuat data persetujuan:", err))
-      .finally(() => setLoading(false));
-  }, []);
+      .then(({ data: res }) => {
+        if (!Array.isArray(res.persetujuan_list)) {
+          throw new Error("Respons daftar persetujuan tidak valid.");
+        }
+        if (active) {
+          setData(res.persetujuan_list);
+          setFetchError(false);
+        }
+      })
+      .catch((err) => {
+        console.error("Gagal memuat data persetujuan:", err);
+        if (active) setFetchError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [fetchAttempt]);
+
+  const retryFetch = () => {
+    setLoading(true);
+    setFetchError(false);
+    setFetchAttempt((attempt) => attempt + 1);
+  };
 
   useEffect(() => {
     const handler = (e) => { if (statusRef.current && !statusRef.current.contains(e.target)) setStatusOpen(false); };
@@ -510,9 +536,11 @@ const PersetujuanPeminjaman = () => {
   }, []);
 
   const stats = useMemo(() => {
-    const scope = filterType === "ruangan"
-      ? data.filter((d) => d.id_ruangan !== null)
-      : data.filter((d) => d.id_alat !== null);
+    const scope = filterType === "semua"
+      ? data
+      : filterType === "ruangan"
+        ? data.filter((d) => d.id_ruangan != null)
+        : data.filter((d) => d.id_alat != null);
     return {
       approved: scope.filter((d) => d.status_persetujuan === "disetujui").length,
       waiting:  scope.filter((d) => d.status_persetujuan === "menunggu").length,
@@ -522,8 +550,9 @@ const PersetujuanPeminjaman = () => {
 
   const filtered = useMemo(() => {
     return data.filter((d) => {
-      const isRuangan   = d.id_ruangan !== null;
-      const matchType   = filterType === "ruangan" ? isRuangan : !isRuangan;
+      const isRuangan   = d.id_ruangan != null;
+      const isAlat      = d.id_alat != null;
+      const matchType   = filterType === "semua" || (filterType === "ruangan" ? isRuangan : isAlat);
       const matchStatus = !statusFilter || d.status_persetujuan === statusFilter.toLowerCase();
       const matchSearch = !search
         || (d.name_ruangan ?? d.kode_alat ?? "").toLowerCase().includes(search.toLowerCase())
@@ -543,10 +572,11 @@ const PersetujuanPeminjaman = () => {
           d.id_persetujuan === item.id_persetujuan ? { ...d, status_persetujuan: "disetujui" } : d
         ));
         setModalSetujui(null);
+        showToast("Persetujuan berhasil diberikan.", "green");
       })
       .catch((err) => {
         setModalSetujui(null);
-        alert(err.response.data.message);
+        showToast(err?.response?.data?.message || "Gagal menyetujui peminjaman.", "red");
       })
       .finally(() => setActionLoading(false));
   };
@@ -559,11 +589,11 @@ const PersetujuanPeminjaman = () => {
           d.id_persetujuan === item.id_persetujuan ? { ...d, status_persetujuan: "ditolak" } : d
         ));
         setModalTolak(null);
+        showToast("Peminjaman berhasil ditolak.", "green");
       })
       .catch((err) => {
         setModalTolak(null);
-        const msg = err?.response?.data?.message || "Gagal menolak";
-        alert(msg);
+        showToast(err?.response?.data?.message || "Gagal menolak peminjaman.", "red");
       })
       .finally(() => setActionLoading(false));
   };
@@ -596,12 +626,12 @@ const PersetujuanPeminjaman = () => {
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-sm font-bold text-[#C92B58] m-0 tracking-wide">DATA PERSETUJUAN TERKINI</h3>
               <div className="flex border-2 border-[#C92B58] rounded-full overflow-hidden">
-                {["alat", "ruangan"].map((t) => (
+                {["semua", "alat", "ruangan"].map((t) => (
                   <button
                     key={t}
                     onClick={() => handleFilterType(t)}
                     className={`px-5 py-1.5 text-xs font-bold uppercase border-none cursor-pointer transition-all ${filterType === t ? "bg-[#C92B58] text-white" : "bg-transparent text-[#C92B58] hover:bg-[#FDEAF0]"}`}
-                  >{t}</button>
+                  >{t === "semua" ? "Semua" : t}</button>
                 ))}
               </div>
             </div>
@@ -628,12 +658,12 @@ const PersetujuanPeminjaman = () => {
           {/* Filter Bar */}
           <div className="flex items-center gap-2.5 flex-wrap mb-5">
             <div className="flex bg-[#6B1028] rounded-full p-[3px]">
-              {["alat", "ruangan"].map((t) => (
+              {["semua", "alat", "ruangan"].map((t) => (
                 <button
                   key={t}
                   onClick={() => handleFilterType(t)}
                   className={`px-5 py-2 rounded-full text-[13px] font-bold uppercase border-none cursor-pointer transition-all ${filterType === t ? "bg-[#E9E9E9] text-[#701A32]" : "bg-transparent text-[#C8909A] hover:text-white"}`}
-                >{t}</button>
+                >{t === "semua" ? "Semua" : t}</button>
               ))}
             </div>
 
@@ -682,7 +712,14 @@ const PersetujuanPeminjaman = () => {
               Memuat data...
             </div>
           ) : pageData.length === 0 ? (
-            <div className="text-center py-16 text-gray-400 text-sm">Tidak ada data ditemukan.</div>
+            fetchError ? (
+              <div className="text-center py-16 text-red-500 text-sm">
+                <p>Gagal memuat data persetujuan.</p>
+                <button onClick={retryFetch} className="mt-2 underline">Coba lagi</button>
+              </div>
+            ) : (
+              <div className="text-center py-16 text-gray-400 text-sm">Tidak ada data ditemukan.</div>
+            )
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {pageData.map((item, idx) => (

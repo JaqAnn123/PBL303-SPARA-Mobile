@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Icon } from '@iconify/react';
 import axiosClient from '../axios';
 import Sidebar from '../Components/Sidebar';
@@ -10,6 +10,9 @@ const MONTH_NAMES = [
   'Juli','Agustus','September','Oktober','November','Desember',
 ];
 const pad = (v) => String(v).padStart(2, '0');
+const API_STATUS = { menunggu: 'pending', disetujui: 'approved', ditolak: 'rejected' };
+const UI_STATUS = { pending: 'menunggu', approved: 'disetujui', rejected: 'ditolak', cancelled: 'dibatalkan' };
+const isStudentRole = (role) => ['mahasiswa', 'student'].includes(role?.toLowerCase());
 
 const STATUS_DOT   = { disetujui: 'bg-emerald-500', menunggu: 'bg-amber-400', ditolak: 'bg-red-500' };
 const STATUS_BADGE = { disetujui: 'bg-emerald-100 text-emerald-800', menunggu: 'bg-amber-100 text-amber-800', ditolak: 'bg-red-100 text-red-800' };
@@ -17,14 +20,14 @@ const STATUS_LABEL = { disetujui: 'Disetujui', menunggu: 'Menunggu', ditolak: 'D
 
 export default function KalenderUser() {
   const { currentUser } = useStateContext();
-  const isMahasiswa = currentUser?.role?.toLowerCase() === 'mahasiswa';
+  const isMahasiswa = isStudentRole(currentUser?.role);
 
   const [month, setMonth]   = useState(() => new Date().getMonth());
   const [year, setYear]     = useState(() => new Date().getFullYear());
   const [jenis, setJenis]   = useState('semua');
   // Mahasiswa selalu lihat yang disetujui saja, role lain bisa filter
   const [status, setStatus] = useState(() =>
-    (currentUser?.role?.toLowerCase() === 'mahasiswa') ? 'disetujui' : ''
+    isStudentRole(currentUser?.role) ? 'disetujui' : ''
   );
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -33,29 +36,39 @@ export default function KalenderUser() {
 
   // Sync status default saat currentUser tersedia
   useEffect(() => {
-    if (currentUser?.role?.toLowerCase() === 'mahasiswa') {
+    if (isStudentRole(currentUser?.role)) {
       setStatus('disetujui');
     }
   }, [currentUser]);
 
   // Fetch kalender dari endpoint /api/kalender (semua role)
-  const fetchEvents = async () => {
+  const fetchEvents = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const params = { bulan: month + 1, tahun: year };
       if (jenis !== 'semua') params.jenis = jenis;
-      if (status) params.status = status;
+      if (status) params.status = API_STATUS[status] ?? status;
       const { data } = await axiosClient.get('/kalender', { params });
-      setEvents(data.data || []);
+      if (!Array.isArray(data.data)) {
+        throw new Error('Respons kalender tidak valid.');
+      }
+      setEvents(data.data.map((event) => ({
+        ...event,
+        id_peminjaman: event.loan_id,
+        hari_tanggal: event.activity_date,
+        jam_mulai: event.start_time,
+        jam_selesai: event.end_time,
+        status_persetujuan: UI_STATUS[event.approval_status] ?? event.approval_status,
+      })));
     } catch (err) {
       setError(err.response?.data?.message ?? 'Gagal memuat kalender.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [month, year, jenis, status]);
 
-  useEffect(() => { fetchEvents(); }, [month, year, jenis, status]);
+  useEffect(() => { fetchEvents(); }, [fetchEvents]);
 
   const byDate = useMemo(() => events.reduce((acc, e) => {
     if (!e.hari_tanggal) return acc;

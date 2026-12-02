@@ -35,13 +35,36 @@ const fmtDate = (iso) =>
 
 const fmtTime = (t) => (t ? t.slice(0, 5) : '-');
 
-export default function DashboardAdmin() {
+const toDateString = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
+const normalizeHeadLoan = (loan) => ({
+    ...loan,
+    loan_id: loan.loan_id,
+    peminjam: loan.name_peminjam ? { name: loan.name_peminjam } : null,
+    alat: loan.equipment_name ? {
+        equipment_name: loan.equipment_name,
+        equipment_code: loan.equipment_code,
+    } : null,
+    ruangan: loan.room_name ? {
+        room_name: loan.room_name,
+        room_code: loan.room_code,
+    } : null,
+});
+
+export default function DashboardAdmin({ isHead = false }) {
     const [filter, setFilter]         = useState('seminggu');
     const [tanggal, setTanggal]       = useState('');
     const [status, setStatus]         = useState('');
     const [data, setData]             = useState([]);
     const [meta, setMeta]             = useState(null);
     const [pagination, setPagination] = useState(null);
+    const [summary, setSummary]       = useState(null);
+    const [page, setPage]             = useState(1);
     const [loading, setLoading]       = useState(false);
     const [error, setError]           = useState(null);
 
@@ -49,7 +72,48 @@ export default function DashboardAdmin() {
         setLoading(true);
         setError(null);
 
-        const payload = {};
+        const anchorDate = tanggal ? new Date(`${tanggal}T00:00:00`) : new Date();
+        let payload = {};
+
+        if (isHead) {
+            if (filter === 'seminggu') {
+                const start = new Date(anchorDate);
+                const weekday = start.getDay() || 7;
+                start.setDate(start.getDate() - weekday + 1);
+                const end = new Date(start);
+                end.setDate(start.getDate() + 6);
+                payload = {
+                    tanggal_mulai: toDateString(start),
+                    tanggal_selesai: toDateString(end),
+                };
+            } else if (filter === 'sebulan') {
+                payload = {
+                    bulan: anchorDate.getMonth() + 1,
+                    tahun: anchorDate.getFullYear(),
+                };
+            } else if (tanggal) {
+                payload.tanggal = tanggal;
+            }
+
+            if (status) payload.status = status;
+
+            axiosClient.get('/kepala/monitoring-peminjaman', { params: payload })
+                .then((res) => {
+                    if (!Array.isArray(res.data?.data)) {
+                        throw new Error('Respons monitoring ketua tidak valid.');
+                    }
+                    setData(res.data.data.map(normalizeHeadLoan));
+                    setMeta(null);
+                    setPagination(null);
+                    setSummary(null);
+                })
+                .catch((err) => {
+                    console.error('Gagal mengambil data dashboard ketua:', err);
+                    setError(err.response?.data?.message ?? 'Gagal memuat data.');
+                })
+                .finally(() => setLoading(false));
+            return;
+        }
 
         if (filter === 'seminggu' || filter === 'sebulan') {
             payload.filter = filter;
@@ -59,12 +123,18 @@ export default function DashboardAdmin() {
         }
 
         if (status) payload.status = status;
+        payload.page = page;
 
         axiosClient.post('/peminjaman-rekapitulasi', payload)
             .then((res) => {
-                setData(res.data.data.data);
+                const rows = res.data?.data?.data;
+                if (!Array.isArray(rows) || !res.data?.data?.current_page || !res.data?.summary) {
+                    throw new Error('Respons rekapitulasi tidak valid.');
+                }
+                setData(rows);
                 setMeta(res.data.meta);
                 setPagination(res.data.data);
+                setSummary(res.data.summary);
             })
             .catch((err) => {
                 console.error('Gagal mengambil data peminjaman:', err);
@@ -73,7 +143,7 @@ export default function DashboardAdmin() {
             .finally(() => {
                 setLoading(false);
             });
-    }, [filter, tanggal, status]);
+    }, [filter, tanggal, status, page, isHead]);
 
     useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -81,24 +151,26 @@ export default function DashboardAdmin() {
     // value (including ones not in STATUS_CONFIG) is still counted correctly.
     const counts = useMemo(() => {
         const base = {
-            total:    pagination?.total ?? data.length,
+            total:    summary?.total ?? pagination?.total ?? data.length,
             approved: 0,
             pending:  0,
             rejected: 0,
             cancelled: 0,
         };
 
-        data.forEach((x) => {
-            const key = x.approval_status;
-            if (key in base) {
-                base[key] += 1;
-            } else {
+        if (summary?.by_status) {
+            Object.entries(summary.by_status).forEach(([key, count]) => {
+                base[key] = Number(count);
+            });
+        } else {
+            data.forEach((x) => {
+                const key = x.approval_status;
                 base[key] = (base[key] ?? 0) + 1;
-            }
-        });
+            });
+        }
 
         return base;
-    }, [data, pagination]);
+    }, [data, pagination, summary]);
 
     const statusChartData = useMemo(() => {
         // Union of known statuses + any unexpected ones present in the data,
@@ -116,33 +188,29 @@ export default function DashboardAdmin() {
             .filter((item) => item.value > 0);
     }, [counts]);
 
+    const summaryByDate = summary?.by_date;
+
     const dailyChartData = useMemo(() => {
         const grouped = {};
 
-        data.forEach((p) => {
-            const tgl = p.activity_date?.slice(0, 10);
+        const chartRows = summaryByDate ?? data.map((loan) => ({
+            activity_date: loan.activity_date,
+            approval_status: loan.approval_status,
+            total: 1,
+        }));
+
+        chartRows.forEach((row) => {
+            const tgl = row.activity_date?.slice(0, 10);
             if (!tgl) return;
-            if (!grouped[tgl]) {
-                grouped[tgl] = {
-                    tanggal: tgl,
-                    approved: 0,
-                    pending: 0,
-                    rejected: 0,
-                    cancelled: 0,
-                };
-            }
-            const key = p.approval_status;
-            if (key in grouped[tgl]) {
-                grouped[tgl][key] += 1;
-            } else {
-                grouped[tgl][key] = (grouped[tgl][key] ?? 0) + 1;
-            }
+            if (!grouped[tgl]) grouped[tgl] = { tanggal: tgl };
+            const key = row.approval_status;
+            grouped[tgl][key] = (grouped[tgl][key] ?? 0) + Number(row.total);
         });
 
         return Object.values(grouped)
             .sort((a, b) => a.tanggal.localeCompare(b.tanggal))
             .map((item) => ({ ...item, label: fmtDate(item.tanggal) }));
-    }, [data]);
+    }, [data, summaryByDate]);
 
     return (
         <>
@@ -165,7 +233,11 @@ export default function DashboardAdmin() {
                 ].map(({ key, label }) => (
                     <button
                         key={key}
-                        onClick={() => { setFilter(key); if (key !== 'custom') setTanggal(''); }}
+                        onClick={() => {
+                            setFilter(key);
+                            setPage(1);
+                            if (key !== 'custom') setTanggal('');
+                        }}
                         className={`px-4 py-1.5 rounded-full text-sm font-medium border transition
                             ${filter === key
                                 ? 'bg-[#D85A30] text-white border-[#D85A30]'
@@ -178,19 +250,20 @@ export default function DashboardAdmin() {
                 <input
                     type="date"
                     value={tanggal}
-                    onChange={(e) => setTanggal(e.target.value)}
+                    onChange={(e) => { setTanggal(e.target.value); setPage(1); }}
                     className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700"
                 />
 
                 <select
                     value={status}
-                    onChange={(e) => setStatus(e.target.value)}
+                    onChange={(e) => { setStatus(e.target.value); setPage(1); }}
                     className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700"
                 >
                     <option value="">Semua status</option>
                     <option value="pending">Menunggu</option>
                     <option value="approved">Disetujui</option>
                     <option value="rejected">Ditolak</option>
+                    {isHead && <option value="cancelled">Dibatalkan</option>}
                 </select>
 
                 <button
@@ -329,10 +402,28 @@ export default function DashboardAdmin() {
 
             {/* ── Pagination info ────────────────────────────────── */}
             {pagination && pagination.last_page > 1 && (
-                <p className="text-xs text-center text-gray-400 mt-4">
-                    Halaman {pagination.current_page} dari {pagination.last_page}
-                    {' '}· {pagination.total} total
-                </p>
+                <div className="flex items-center justify-center gap-3 mt-4 text-xs text-gray-500">
+                    <button
+                        type="button"
+                        onClick={() => setPage((current) => Math.max(1, current - 1))}
+                        disabled={pagination.current_page <= 1 || loading}
+                        className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 disabled:opacity-40"
+                    >
+                        Sebelumnya
+                    </button>
+                    <span>
+                        Halaman {pagination.current_page} dari {pagination.last_page}
+                        {' '}· {pagination.total} total
+                    </span>
+                    <button
+                        type="button"
+                        onClick={() => setPage((current) => Math.min(pagination.last_page, current + 1))}
+                        disabled={pagination.current_page >= pagination.last_page || loading}
+                        className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 disabled:opacity-40"
+                    >
+                        Berikutnya
+                    </button>
+                </div>
             )}
         </>
     );

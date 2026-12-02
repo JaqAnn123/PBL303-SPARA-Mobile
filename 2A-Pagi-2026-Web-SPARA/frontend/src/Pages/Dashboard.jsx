@@ -21,7 +21,7 @@ const Dashboard = () => {
       <div className="min-w-[300px] min-h-screen flex flex-col px-3">
         <div className="md:p-[50px] p-4 lg:ml-[300px]">
           {role === "admin" || role === "kepala" ? (
-            <DashboardAdmin />
+            <DashboardAdmin isHead={role === "kepala"} />
           ) : (
             <DashboardPeminjam />
           )}

@@ -1,0 +1,606 @@
+.register-shell {
+  position: relative;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 28px 20px;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 9% 12%, rgb(32 169 154 / 28%), transparent 34%),
+    radial-gradient(ellipse at 92% 88%, rgb(18 106 100 / 46%), transparent 35%),
+    linear-gradient(135deg, #061917 0%, #0c3935 48%, #126a64 100%);
+  color: #202b2d;
+  font-family: Poppins, ui-sans-serif, system-ui, sans-serif;
+}
+
+.register-shell::before,
+.register-shell::after {
+  position: fixed;
+  z-index: -1;
+  width: min(52vw, 560px);
+  aspect-ratio: 1;
+  border: 1px solid rgb(222 243 239 / 10%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 46px rgb(222 243 239 / 2%);
+  content: "";
+  pointer-events: none;
+}
+
+.register-shell::before {
+  top: -34%;
+  left: -18%;
+  animation: register-orbit 55s linear infinite;
+}
+
+.register-shell::after {
+  right: -24%;
+  bottom: -55%;
+}
+
+.register-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(720px, 100%);
+  max-height: calc(100svh - 56px);
+  overflow-y: auto;
+  border: 1px solid rgb(255 255 255 / 62%);
+  border-radius: 26px;
+  background: #fbf7ee;
+  box-shadow:
+    0 34px 90px rgb(0 20 18 / 34%),
+    0 8px 26px rgb(0 20 18 / 16%);
+  animation: register-modal-enter 650ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+.register-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 30px 34px 20px;
+}
+
+.register-modal-header h1 {
+  margin: 0;
+  color: #202b2d;
+  font-size: clamp(27px, 4vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}
+
+.register-intro {
+  margin: 9px 0 0;
+  color: #757f7c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.register-close {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border: 1px solid #e1e9e6;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 70%);
+  color: #55706b;
+  text-decoration: none;
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.register-close:hover {
+  transform: rotate(4deg);
+  background: #eaf6f4;
+  color: #126a64;
+}
+
+.register-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 34px 22px;
+}
+
+.register-step-segment {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.register-step-indicator {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  color: #99a6a2;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.register-step-number {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border: 1px solid #dfe8e4;
+  border-radius: 50%;
+  background: #fffdfa;
+  color: #879590;
+  transition:
+    border-color 220ms ease,
+    background 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.register-step-indicator.is-current {
+  color: #126a64;
+}
+
+.register-step-indicator.is-current .register-step-number {
+  border-color: #16877d;
+  background: #126a64;
+  box-shadow: 0 0 0 4px rgb(32 169 154 / 12%);
+  color: white;
+}
+
+.register-step-indicator.is-complete {
+  color: #52756f;
+}
+
+.register-step-indicator.is-complete .register-step-number {
+  border-color: #20a99a;
+  background: #e4f7f3;
+  color: #126a64;
+}
+
+.register-step-connector {
+  height: 1px;
+  min-width: 12px;
+  flex: 0 1 clamp(14px, 5vw, 52px);
+  background: #dfe8e4;
+  transition: background 220ms ease;
+}
+
+.register-step-connector.is-complete {
+  background: #20a99a;
+}
+
+.register-form {
+  padding: 0 34px 26px;
+}
+
+.register-step-panel {
+  min-height: 185px;
+  animation: register-step-enter 380ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+.register-step-heading {
+  margin-bottom: 20px;
+}
+
+.register-step-heading h2 {
+  margin: 0;
+  color: #263634;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.register-step-heading p {
+  margin: 6px 0 0;
+  color: #7d8985;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.register-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 18px;
+}
+
+.register-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  color: #34413e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.register-input-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 50px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  border: 1px solid #e1e8e5;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 82%);
+  color: #66807b;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease;
+}
+
+.register-input-wrap:focus-within {
+  border-color: #20a99a;
+  background: white;
+  box-shadow: 0 0 0 4px rgb(32 169 154 / 12%);
+}
+
+.register-input-wrap.has-error {
+  border-color: #c75158;
+}
+
+.register-input-wrap > svg:first-child {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+}
+
+.register-input-wrap input,
+.register-input-wrap select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #263634;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.register-input-wrap input::placeholder {
+  color: #a2aaa8;
+}
+
+.register-input-wrap select {
+  appearance: none;
+  padding-right: 18px;
+  cursor: pointer;
+}
+
+.register-input-wrap select:disabled {
+  color: #9aa5a1;
+  cursor: not-allowed;
+}
+
+.register-select-chevron {
+  position: absolute;
+  right: 12px;
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+}
+
+.register-field-hint {
+  color: #84918d;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.register-field-error {
+  color: #b9434b;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.register-program-error {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  border: 1px solid #f1d0ca;
+  border-radius: 11px;
+  background: #fff4f1;
+  color: #9d4646;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.register-program-error span {
+  flex: 1;
+}
+
+.register-program-error button {
+  border: 0;
+  background: transparent;
+  color: #126a64;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.register-actions {
+  display: flex;
+  min-height: 48px;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.register-back-button,
+.register-next-button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 20px;
+  border-radius: 12px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease;
+}
+
+.register-back-button {
+  border: 1px solid #dce7e3;
+  background: #fffdfa;
+  color: #56716b;
+}
+
+.register-back-button:hover:not(:disabled) {
+  background: #eaf6f4;
+}
+
+.register-next-button {
+  min-width: 142px;
+  border: 0;
+  background: linear-gradient(105deg, #126a64, #20a99a);
+  box-shadow: 0 8px 20px rgb(18 106 100 / 20%);
+  color: white;
+}
+
+.register-next-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgb(18 106 100 / 27%);
+}
+
+.register-back-button:disabled,
+.register-next-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.register-button-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgb(255 255 255 / 45%);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: register-spinner 700ms linear infinite;
+}
+
+.register-modal-footer {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  padding: 16px 24px 21px;
+  border-top: 1px solid #e9eee9;
+  color: #7b8582;
+  font-size: 11px;
+}
+
+.register-modal-footer a {
+  color: #126a64;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.register-modal-footer a:hover {
+  color: #20a99a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.register-close:focus-visible,
+.register-back-button:focus-visible,
+.register-next-button:focus-visible,
+.register-program-error button:focus-visible,
+.register-modal-footer a:focus-visible {
+  outline: 3px solid rgb(32 169 154 / 42%);
+  outline-offset: 3px;
+}
+
+@keyframes register-modal-enter {
+  from {
+    transform: translateY(18px) scale(0.985);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes register-step-enter {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes register-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes register-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .register-shell {
+    align-content: start;
+    padding: 16px;
+  }
+
+  .register-shell::before,
+  .register-shell::after {
+    position: absolute;
+    width: 80vw;
+  }
+
+  .register-dialog {
+    max-height: none;
+    border-radius: 22px;
+  }
+
+  .register-modal-header {
+    padding: 24px 24px 17px;
+  }
+
+  .register-stepper {
+    padding: 0 24px 20px;
+  }
+
+  .register-form {
+    padding: 0 24px 23px;
+  }
+
+  .register-step-panel {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .register-shell {
+    padding: 12px;
+  }
+
+  .register-dialog {
+    border-radius: 19px;
+  }
+
+  .register-modal-header {
+    gap: 12px;
+    padding: 22px 19px 16px;
+  }
+
+  .register-modal-header h1 {
+    font-size: 28px;
+  }
+
+  .register-intro {
+    max-width: 250px;
+    font-size: 12px;
+  }
+
+  .register-close {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .register-stepper {
+    padding: 0 19px 19px;
+  }
+
+  .register-step-segment {
+    gap: 4px;
+  }
+
+  .register-step-indicator {
+    gap: 4px;
+    font-size: 9px;
+  }
+
+  .register-step-number {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+
+  .register-step-connector {
+    min-width: 8px;
+    flex-basis: 12px;
+  }
+
+  .register-form {
+    padding: 0 19px 20px;
+  }
+
+  .register-fields-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .register-step-heading {
+    margin-bottom: 17px;
+  }
+
+  .register-step-heading h2 {
+    font-size: 19px;
+  }
+
+  .register-program-error {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .register-actions {
+    margin-top: 18px;
+  }
+
+  .register-back-button,
+  .register-next-button {
+    min-height: 44px;
+    padding: 0 15px;
+  }
+
+  .register-next-button {
+    min-width: 126px;
+  }
+
+  .register-modal-footer {
+    padding: 15px 18px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

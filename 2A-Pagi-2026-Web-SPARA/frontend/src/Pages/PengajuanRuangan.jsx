@@ -276,26 +276,37 @@ const PeminjamanRuangan = () => {
   const [gedungList, setGedungList] = useState([]);
   const [lantaiPerGedung, setLantaiPerGedung] = useState({});
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
+  const [fetchAttempt, setFetchAttempt] = useState(0);
 
   useEffect(() => {
+    let active = true;
+
     axiosClient.get('/get-ruangan')
       .then(({ data }) => {
+        if (!Array.isArray(data.data)) {
+          throw new Error("Respons daftar ruangan tidak valid.");
+        }
+
         const mapped = data.data.map((r) => ({
           id         : r.id,
-          id_ruangan : r.id,
+          id_ruangan : r.id_ruangan ?? r.id,
           kode       : r.kode_ruangan,
           name       : r.name_ruangan,
           gedung     : r.name_gedung,
-          lantai     : `Lantai ${r.nomor_lantai}`,
+          lantai     : `Lantai ${r.nomor_lantai ?? "-"}`,
           kapasitas  : r.kapasitas,
           fasilitas  : Array.isArray(r.fasilitas) ? r.fasilitas : (r.fasilitas ? r.fasilitas.split(', ') : []),
           deskripsi  : r.deskripsi_ruangan,
-          status     : r.status_ruangan.toUpperCase().replace('_', ' '),
+          status     : ({
+            tersedia: "TERSEDIA",
+            maintenance: "MAINTENANCE",
+            tidak_tersedia: "TIDAK TERSEDIA",
+          }[r.status_ruangan] ?? String(r.status_ruangan ?? "").toUpperCase().replace("_", " ")),
           path_foto  : r.path_foto,
           name_pic   : r.id_number_pic,
         }));
-        
-        
+
         const gedungSet = [...new Set(mapped.map((r) => r.gedung))];
 
         const lantaiMap = {};
@@ -309,17 +320,29 @@ const PeminjamanRuangan = () => {
           ].sort((a, b) => parseInt(a.replace('Lantai ', '')) - parseInt(b.replace('Lantai ', '')));
         });
 
+        if (!active) return;
         setRuanganData(mapped);
         setGedungList(gedungSet);
         setLantaiPerGedung(lantaiMap);
       })
-      .catch(({ res }) => {
-        console.log(res);
+      .catch((error) => {
+        console.error("Gagal memuat data ruangan:", error);
+        if (active) setFetchError(true);
       })
       .finally(() => {
-        setLoading(false);
+        if (active) setLoading(false);
       });
-  }, []);
+
+    return () => {
+      active = false;
+    };
+  }, [fetchAttempt]);
+
+  const retryFetchRuangan = () => {
+    setLoading(true);
+    setFetchError(false);
+    setFetchAttempt((attempt) => attempt + 1);
+  };
 
   const handleFilterGedung = (val) => {
     setFilterGedung(val);
@@ -446,6 +469,14 @@ const PeminjamanRuangan = () => {
             <div className="flex flex-col items-center justify-center py-16 text-gray-400">
               <Icon icon="mdi:loading" width={48} className="mb-3 opacity-50 animate-spin" />
               <p className="text-[14px] font-semibold">Memuat data ruangan...</p>
+            </div>
+          ) : fetchError ? (
+            <div className="flex flex-col items-center justify-center py-16 text-red-500">
+              <Icon icon="mdi:alert-circle-outline" width={40} className="mb-3" />
+              <p className="text-[14px] font-semibold">Gagal memuat data ruangan</p>
+              <button onClick={retryFetchRuangan} className="mt-2 text-[12px] underline">
+                Coba lagi
+              </button>
             </div>
           ) : paginated.length > 0 ? (
             <div className="grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 gap-4 mb-6">

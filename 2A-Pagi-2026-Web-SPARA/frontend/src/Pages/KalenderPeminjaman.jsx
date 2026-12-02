@@ -25,6 +25,22 @@ const getYearOptions = () => {
 const statusColors = { disetujui:'bg-emerald-100 text-emerald-800', menunggu:'bg-amber-100 text-amber-800', ditolak:'bg-red-100 text-red-800' };
 const statusDot    = { disetujui:'bg-emerald-500', menunggu:'bg-amber-500', ditolak:'bg-red-500' };
 const statusLabel  = { disetujui:'Disetujui', menunggu:'Menunggu', ditolak:'Ditolak' };
+const API_STATUS   = { menunggu:'pending', disetujui:'approved', ditolak:'rejected' };
+const UI_STATUS    = { pending:'menunggu', approved:'disetujui', rejected:'ditolak', cancelled:'dibatalkan' };
+
+const mapCalendarEvent = (event) => ({
+  ...event,
+  id_peminjaman: event.loan_id,
+  hari_tanggal: event.activity_date,
+  jam_mulai: event.start_time,
+  jam_selesai: event.end_time,
+  name_kegiatan: event.activity_name,
+  jenis_kegiatan: event.activity_type,
+  keterangan: event.notes,
+  status_persetujuan: UI_STATUS[event.approval_status] ?? event.approval_status,
+  name_ruangan: event.room_name,
+  name_alat: event.equipment_name,
+});
 
 /* ── Modal Detail ───────────────────────────────────────────────────────── */
 function ModalDetailPeminjaman({ item, onClose }) {
@@ -130,10 +146,19 @@ export default function KalenderPeminjaman() {
     try {
       const params = buildDateParams();
       if (filterJenis !== 'semua') params.jenis = filterJenis;
-      if (filterStatus) params.status = filterStatus;
+      if (filterStatus) params.status = API_STATUS[filterStatus] ?? filterStatus;
       const res = await axiosClient.get('/kepala/monitoring-peminjaman', { params });
-      setEvents(res.data.data || []);
-      setStats(res.data.stats || null);
+      if (!Array.isArray(res.data?.data)) {
+        throw new Error('Respons kalender tidak valid.');
+      }
+      setEvents(res.data.data.map(mapCalendarEvent));
+      const apiStats = res.data.stats;
+      setStats(apiStats ? {
+        total: apiStats.total,
+        menunggu: apiStats.pending,
+        disetujui: apiStats.approved,
+        ruangan: apiStats.ruangan,
+      } : null);
       setSelectedDate(cur => cur || todayIso());
     } catch (err) {
       setError(err.response?.data?.message ?? 'Gagal memuat data kalender.');
@@ -176,7 +201,7 @@ export default function KalenderPeminjaman() {
         : '/kepala/rekap-peminjaman/export-excel';
       const params = buildDateParams();
       if (filterJenis !== 'semua') params.jenis = filterJenis;
-      if (filterStatus) params.status = filterStatus;
+      if (filterStatus) params.status = API_STATUS[filterStatus] ?? filterStatus;
       const res = await axiosClient.get(endpoint, { params, responseType:'blob' });
       const ext  = type==='pdf' ? 'pdf' : 'xlsx';
       const name = filterTanggalMode==='tanggal'
