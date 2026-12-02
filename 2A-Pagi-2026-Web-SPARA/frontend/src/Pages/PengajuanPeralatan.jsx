@@ -4,6 +4,7 @@ import { Icon } from "@iconify/react";
 import ModalPengajuan from "../Components/ModalPengajuanPeralatan";
 import axiosClient from "../axios";
 import peralatanImg from "../assets/peralatan.jpg";
+import { useStateContext } from "../Contexts/context.jsx";
 
 const statusStyles = {
   tersedia: { bg: "bg-green-500", text: "TERSEDIA" },
@@ -12,7 +13,7 @@ const statusStyles = {
 };
 
 
-const EquipmentCard = ({ name, deskripsi, status, onDetail, onAjukan }) => {
+const EquipmentCard = ({ name, deskripsi, status, onDetail, onAjukan, isPic = false }) => {
   const normalizedStatus = status?.toLowerCase();
   const s = statusStyles[normalizedStatus] || { bg: "bg-gray-500", text: "STATUS TIDAK DIKETAHUI" };
   const canApply = normalizedStatus === "tersedia" || normalizedStatus === "available";
@@ -51,7 +52,7 @@ const EquipmentCard = ({ name, deskripsi, status, onDetail, onAjukan }) => {
 
           <button
             onClick={onDetail}
-            className="flex-1 flex items-center justify-center gap-1 border border-pink-300 text-pink-200 text-[10px] px-2 py-1 rounded-full hover:bg-pink-800/30 transition"
+            className={`flex-1 flex items-center justify-center gap-1 border ${isPic ? "border-[#e8fff9] text-[#e8fff9] hover:bg-[#1b4f4a]" : "border-pink-300 text-pink-200 hover:bg-pink-800/30"} text-[10px] px-2 py-1 rounded-full transition`}
           >
             <Icon icon="mdi:information-outline" width={11} />
             Detail
@@ -60,7 +61,7 @@ const EquipmentCard = ({ name, deskripsi, status, onDetail, onAjukan }) => {
           {canApply ? (
             <button
               onClick={onAjukan}
-              className="flex-1 flex items-center justify-center gap-1 border border-pink-300 text-pink-200 text-[10px] px-2 py-1 rounded-full hover:bg-pink-800/30 transition">
+              className={`flex-1 flex items-center justify-center gap-1 border ${isPic ? "border-[#e8fff9] text-[#e8fff9] hover:bg-[#1b4f4a]" : "border-pink-300 text-pink-200 hover:bg-pink-800/30"} text-[10px] px-2 py-1 rounded-full transition`}>
               <Icon icon="mdi:plus" width={11} />
               Ajukan
             </button>
@@ -82,6 +83,8 @@ const EquipmentCard = ({ name, deskripsi, status, onDetail, onAjukan }) => {
 
 /* MAIN PAGE */
 const PeminjamanPeralatan = () => {
+  const { currentUser } = useStateContext();
+  const isPic = currentUser?.role?.toLowerCase() === "pic";
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedEquipment, setSelectedEquipment] = useState(null);
@@ -140,7 +143,7 @@ const PeminjamanPeralatan = () => {
   ];
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
+    <div data-pic-theme={isPic ? "true" : undefined} className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
       <Sidebar />
 
       {/* ================= MODAL ================= */}
@@ -277,6 +280,7 @@ const PeminjamanPeralatan = () => {
                 <EquipmentCard
                   key={item.kode}
                   {...item}
+                  isPic={isPic}
                   onDetail={() => setSelectedEquipment(item)}
                   onAjukan={() => {
                     setSelectedItem(item);

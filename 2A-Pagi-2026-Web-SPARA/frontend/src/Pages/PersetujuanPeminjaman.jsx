@@ -493,7 +493,8 @@ const PersetujuanPeminjaman = () => {
   const [modalDetail, setModalDetail]     = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
 
-  const {showToast} = useStateContext();
+  const {showToast, currentUser} = useStateContext();
+  const isPic = currentUser?.role?.toLowerCase() === "pic";
 
   const statusRef = useRef(null);
 
@@ -602,7 +603,7 @@ const PersetujuanPeminjaman = () => {
   const handleFilterType = (t) => { setFilterType(t); setPage(1); };
 
   return (
-    <>
+    <div data-pic-theme={isPic ? "true" : undefined}>
       <style>{`
         @keyframes fadeIn  { from { opacity: 0 } to { opacity: 1 } }
         @keyframes slideUp { from { transform: translateY(24px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
@@ -610,7 +611,7 @@ const PersetujuanPeminjaman = () => {
         .animate-slideUp { animation: slideUp .22s cubic-bezier(.34,1.56,.64,1); }
       `}</style>
 
-      <div className="min-h-screen flex bg-gradient-to-b from-[#FFF6F1] to-[#FFD1D1] font-poppins">
+      <div data-pic-theme={isPic ? "true" : undefined} className="min-h-screen flex bg-gradient-to-b from-[#FFF6F1] to-[#FFD1D1] font-poppins">
         <Sidebar />
 
         <div className="md:p-[50px] p-4 lg:ml-[300px] flex-1 lg:p-12">
@@ -755,7 +756,7 @@ const PersetujuanPeminjaman = () => {
         item={modalDetail}
         onClose={() => setModalDetail(null)}
       />
-    </>
+    </div>
   );
 };
 

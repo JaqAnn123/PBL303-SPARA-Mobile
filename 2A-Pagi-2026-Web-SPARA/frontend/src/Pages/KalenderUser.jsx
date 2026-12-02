@@ -21,6 +21,7 @@ const STATUS_LABEL = { disetujui: 'Disetujui', menunggu: 'Menunggu', ditolak: 'D
 export default function KalenderUser() {
   const { currentUser } = useStateContext();
   const isMahasiswa = isStudentRole(currentUser?.role);
+  const isPic = currentUser?.role?.toLowerCase() === "pic";
 
   const [month, setMonth]   = useState(() => new Date().getMonth());
   const [year, setYear]     = useState(() => new Date().getFullYear());
@@ -93,7 +94,7 @@ export default function KalenderUser() {
   const selectedEvents = selected ? byDate[selected] ?? [] : [];
 
   return (
-    <div className="bg-gradient-to-b from-[#FFF6F1] to-[#FFD1D1] min-h-screen">
+    <div data-pic-theme={isPic ? "true" : undefined} className="bg-gradient-to-b from-[#FFF6F1] to-[#FFD1D1] min-h-screen">
       <Sidebar />
       <div className="lg:ml-[300px] flex-1 lg:p-10 p-4">
 

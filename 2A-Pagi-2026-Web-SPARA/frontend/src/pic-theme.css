@@ -1,0 +1,167 @@
+[data-pic-theme="true"] {
+  background-color: #f3f8f6 !important;
+  background-image: none !important;
+}
+
+/* Scoped overrides adapt legacy page palettes without changing other roles. */
+[data-pic-theme="true"] [class~="bg-white/70"],
+[data-pic-theme="true"] [class~="bg-white/80"],
+[data-pic-theme="true"] [class~="bg-[#F5EDED]"] {
+  background-color: #fff !important;
+}
+
+[data-pic-theme="true"] [class~="bg-pink-50"],
+[data-pic-theme="true"] [class~="bg-pink-100"],
+[data-pic-theme="true"] [class~="bg-[#FDEAF0]"],
+[data-pic-theme="true"] [class~="bg-[#FFF6F8]"],
+[data-pic-theme="true"] [class~="bg-[#FEF5EE]"],
+[data-pic-theme="true"] [class~="bg-[#FFF2E9]"],
+[data-pic-theme="true"] [class~="bg-[#F5C6D8]"],
+[data-pic-theme="true"] [class~="bg-[#f9d5e0]"] {
+  background-color: #e8f5f1 !important;
+}
+
+[data-pic-theme="true"] [class~="border-pink-100"],
+[data-pic-theme="true"] [class~="border-pink-200"],
+[data-pic-theme="true"] [class~="border-pink-300"],
+[data-pic-theme="true"] [class~="border-[#F0D0DA]"],
+[data-pic-theme="true"] [class~="border-[#F0C0D0]"],
+[data-pic-theme="true"] [class~="border-[#F5C6D8]"],
+[data-pic-theme="true"] [class~="border-[#F5E0E8]"],
+[data-pic-theme="true"] [class~="border-[#C0254A]"],
+[data-pic-theme="true"] [class~="border-[#C92B58]"],
+[data-pic-theme="true"] [class~="border-[#D85A30]"],
+[data-pic-theme="true"] [class~="border-[#D85A30]/30"],
+[data-pic-theme="true"] [class~="border-[#D85A30]/50"],
+[data-pic-theme="true"] [class~="border-[#8F2A4A]"] {
+  border-color: #c9e2da !important;
+}
+
+[data-pic-theme="true"] [class~="text-pink-200"],
+[data-pic-theme="true"] [class~="text-pink-300"] {
+  color: #e8fff9 !important;
+}
+
+[data-pic-theme="true"] [class~="text-[#2D0A18]"],
+[data-pic-theme="true"] [class~="text-[#3D0C1F]"],
+[data-pic-theme="true"] [class~="text-[#481020]"],
+[data-pic-theme="true"] [class~="text-[#C0254A]"],
+[data-pic-theme="true"] [class~="text-[#C92B58]"],
+[data-pic-theme="true"] [class~="text-[#A3264C]"],
+[data-pic-theme="true"] [class~="text-[#D85A30]"],
+[data-pic-theme="true"] [class~="text-[#701A32]"] {
+  color: #064b45 !important;
+}
+
+[data-pic-theme="true"] [class~="text-[#C8909A]"] {
+  color: #a4c5bb !important;
+}
+
+[data-pic-theme="true"] [class~="text-pink-500"],
+[data-pic-theme="true"] [class~="hover:text-pink-400"] {
+  color: #126a64 !important;
+}
+
+[data-pic-theme="true"] svg[style*="201, 43, 88"],
+[data-pic-theme="true"] svg[style*="192, 37, 74"] {
+  color: #126a64 !important;
+}
+
+[data-pic-theme="true"] [class~="bg-[#3D0C1F]"],
+[data-pic-theme="true"] [class~="bg-[#A3264C]"],
+[data-pic-theme="true"] [class~="bg-[#E84D7A]"],
+[data-pic-theme="true"] [class~="bg-[#862440]"],
+[data-pic-theme="true"] [class~="bg-[#C0254A]"],
+[data-pic-theme="true"] [class~="bg-[#C92B58]"],
+[data-pic-theme="true"] [class~="bg-[#DC4C75]"],
+[data-pic-theme="true"] [class~="bg-[#6B1028]"],
+[data-pic-theme="true"] [class~="bg-[#701A32]"],
+[data-pic-theme="true"] [class~="bg-[#8F2A4A]"],
+[data-pic-theme="true"] [class~="bg-[#80243F]"],
+[data-pic-theme="true"] [class~="bg-[#D85A30]"] {
+  background-color: #126a64 !important;
+  background-image: none !important;
+}
+
+[data-pic-theme="true"] [class~="from-[#C0254A]"],
+[data-pic-theme="true"] [class~="from-[#C92B58]"],
+[data-pic-theme="true"] [class~="from-[#A3264C]"],
+[data-pic-theme="true"] [class~="from-[#7A0B28]"] {
+  background-image: linear-gradient(135deg, #126a64, #064b45) !important;
+}
+
+[data-pic-theme="true"] [class~="from-sky-300"] {
+  background-image: linear-gradient(135deg, #20a99a, #126a64) !important;
+}
+
+[data-pic-theme="true"] [class~="to-[#E11D48]"],
+[data-pic-theme="true"] [class~="to-[#C92B58]"] {
+  --tw-gradient-to: #064b45 !important;
+}
+
+[data-pic-theme="true"] [class~="hover:bg-pink-50"],
+[data-pic-theme="true"] [class~="hover:bg-pink-100"],
+[data-pic-theme="true"] [class~="hover:bg-pink-800/30"],
+[data-pic-theme="true"] [class~="hover:bg-orange-50/60"],
+[data-pic-theme="true"] [class~="hover:bg-[#FFE4D2]"] {
+  --tw-bg-opacity: 1;
+  background-color: #e8f5f1 !important;
+}
+
+[data-pic-theme="true"] [class~="hover:bg-[#a01e3e]"] {
+  background-color: #064b45 !important;
+}
+
+[data-pic-theme="true"] [class~="hover:bg-[#6e1d35]"],
+[data-pic-theme="true"] [class~="hover:bg-[#80243F]"] {
+  background-color: #064b45 !important;
+}
+
+[data-pic-theme="true"] [class~="hover:bg-[#f9d5e0]"],
+[data-pic-theme="true"] [class~="hover:bg-[#F5C6D8]"] {
+  background-color: #d7eee7 !important;
+}
+
+[data-pic-theme="true"] [class~="hover:border-pink-200"] {
+  border-color: #20a99a !important;
+}
+
+[data-pic-theme="true"] [class~="hover:border-[#C92B58]"] {
+  border-color: #20a99a !important;
+}
+
+[data-pic-theme="true"] [class~="hover:text-[#C92B58]"] {
+  color: #126a64 !important;
+}
+
+[data-pic-theme="true"] [class~="focus:border-[#C0254A]"] {
+  border-color: #20a99a !important;
+}
+
+[data-pic-theme="true"] [class~="focus:ring-pink-300"] {
+  --tw-ring-color: #20a99a !important;
+}
+
+[data-pic-theme="true"] [class~="focus:ring-[#D85A30]/40"] {
+  --tw-ring-color: #20a99a !important;
+}
+
+[data-pic-theme="true"] [class~="focus-visible:ring-[#D85A30]"] {
+  --tw-ring-color: #20a99a !important;
+}
+
+[data-pic-theme="true"] [class~="border-[#701A32]"] {
+  border-color: #126a64 !important;
+}
+
+[data-pic-theme="true"] [class~="bg-[rgba(72,16,32,0.45)]"] {
+  background-color: rgb(6 75 69 / 45%) !important;
+}
+
+[data-pic-theme="true"] .custom-scroll::-webkit-scrollbar-thumb {
+  background-color: #20a99a;
+}
+
+[data-pic-theme="true"] .custom-scroll::-webkit-scrollbar-track {
+  background: #e8f5f1;
+}

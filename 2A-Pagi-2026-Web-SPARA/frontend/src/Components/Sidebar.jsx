@@ -132,7 +132,7 @@ const roleAliases = {
   head: "kepala",
 };
 
-const Sidebar = ({ greenTheme = false }) => {
+const Sidebar = ({ greenTheme: greenThemeOverride }) => {
   const { currentUser, setCurrentUser, setToken } = useStateContext();
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -141,6 +141,7 @@ const Sidebar = ({ greenTheme = false }) => {
 
   const backendRole = currentUser?.role?.toLowerCase();
   const role = roleAliases[backendRole] || backendRole || "loading";
+  const greenTheme = greenThemeOverride ?? role === "pic";
   const menus = menuByRole[role] || menuByRole["loading"];
   const currentPath = window.location.pathname;
   const sidebarBackground = greenTheme ? "bg-[#064b45]" : "bg-[#862440]";
@@ -241,7 +242,7 @@ const Sidebar = ({ greenTheme = false }) => {
             {currentUser?.name || "Nama Pengguna"}
           </h1>
           <span className={`inline-block mt-0.5 ${greenTheme ? "bg-[#126a64] text-[#e8fff9]" : "bg-[#682B3C] text-[#FFEDDD]"} text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize`}>
-            {role}
+            {role === "pic" ? "PIC" : role}
           </span>
         </div>
 

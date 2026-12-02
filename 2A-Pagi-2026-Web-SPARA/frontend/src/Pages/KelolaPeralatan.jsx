@@ -3,6 +3,7 @@ import Sidebar from "../Components/Sidebar";
 import { Icon } from "@iconify/react";
 import peralatanImg from "../assets/peralatan.jpg";
 import axiosClient from "../axios";
+import { useStateContext } from "../Contexts/context.jsx";
 
 const STATUS_STYLES = {
   tersedia:    { badge: "bg-emerald-500",  label: "Tersedia" },
@@ -435,6 +436,8 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
 };
 
 const KelolaPeralatan = () => {
+  const { currentUser } = useStateContext();
+  const isPic = currentUser?.role?.toLowerCase() === "pic";
   const [alat, setAlat]               = useState([]);
   const [showModal, setShowModal]     = useState(false);
   const [editData, setEditData]       = useState(null);
@@ -576,7 +579,7 @@ const KelolaPeralatan = () => {
   );
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
+    <div data-pic-theme={isPic ? "true" : undefined} className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
       <Sidebar />
 
       <div className="ml-[300px] flex flex-col flex-1 p-6 lg:p-10 min-w-0">
@@ -593,7 +596,7 @@ const KelolaPeralatan = () => {
           </div>
           <button
             onClick={() => setShowModal(true)}
-            className="self-start sm:self-auto flex items-center gap-2 bg-orange-400 hover:bg-orange-500 text-white px-5 py-2.5 rounded-xl text-[13px] font-semibold transition shadow-md hover:shadow-lg"
+            className={`self-start sm:self-auto flex items-center gap-2 ${isPic ? "bg-[#EA6A0A] hover:bg-[#D85F08]" : "bg-orange-400 hover:bg-orange-500"} text-white px-5 py-2.5 rounded-xl text-[13px] font-semibold transition shadow-md hover:shadow-lg`}
           >
             <Icon icon="mdi:plus" width={16} />
             Tambah Alat
@@ -607,16 +610,16 @@ const KelolaPeralatan = () => {
               label: "Peralatan Tersedia",
               value: tersedia,
               sub: "Dapat dipinjam",
-              from: "#8B1E3F",
-              to: "#C0254A",
+              from: isPic ? "#126a64" : "#8B1E3F",
+              to: isPic ? "#064b45" : "#C0254A",
               icon: "mdi:check-circle-outline",
             },
             {
               label: "Tidak Tersedia",
               value: maintenance,
               sub: "Rusak / Maintenance",
-              from: "#FF4D8D",
-              to: "#F8BFA6",
+              from: isPic ? "#20a99a" : "#FF4D8D",
+              to: isPic ? "#126a64" : "#F8BFA6",
               icon: "mdi:tools",
             },
           ].map((s) => (
@@ -644,7 +647,7 @@ const KelolaPeralatan = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari name, kode, atau PIC..."
+            placeholder="Cari nama, kode, atau PIC..."
             className="flex-1 text-[13px] outline-none text-gray-700 placeholder-gray-400 bg-transparent"
           />
           {searchQuery && (

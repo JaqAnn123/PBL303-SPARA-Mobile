@@ -4,10 +4,11 @@ import { Icon } from "@iconify/react";
 import ModalPengajuan from "../Components/ModalPengajuanRuangan";
 import gedung_utama from '../assets/gu601.jpeg';
 import axiosClient from "../axios";
+import { useStateContext } from "../Contexts/context.jsx";
 
 const ITEMS_PER_PAGE = 10;
 
-const Dropdown = ({ label, icon, options, value, onChange, disabled }) => {
+const Dropdown = ({ label, icon, options, value, onChange, disabled, isPic = false }) => {
   const [open, setOpen] = useState(false);
   return (
     <div className="relative">
@@ -16,10 +17,10 @@ const Dropdown = ({ label, icon, options, value, onChange, disabled }) => {
         onClick={() => setOpen((v) => !v)}
         className={`flex items-center gap-2 border rounded-full px-4 py-1.5 text-[13px] font-semibold transition shadow-sm ${
           disabled
-            ? "border-pink-100 text-pink-200 bg-white cursor-not-allowed"
+            ? isPic ? "border-[#c9e2da] text-[#a4c5bb] bg-white cursor-not-allowed" : "border-pink-100 text-pink-200 bg-white cursor-not-allowed"
             : value
-            ? "border-[#C0254A] text-white bg-[#C0254A]"
-            : "border-pink-300 text-[#C0254A] bg-white hover:bg-pink-50"
+            ? isPic ? "border-[#126a64] text-white bg-[#126a64]" : "border-[#C0254A] text-white bg-[#C0254A]"
+            : isPic ? "border-[#c9e2da] text-[#126a64] bg-white hover:bg-[#e8f5f1]" : "border-pink-300 text-[#C0254A] bg-white hover:bg-pink-50"
         }`}
       >
         <Icon icon={icon} width={14} />
@@ -28,7 +29,7 @@ const Dropdown = ({ label, icon, options, value, onChange, disabled }) => {
       </button>
 
       {open && (
-        <div className="absolute top-full mt-1 left-0 z-30 bg-white border border-pink-100 rounded-2xl shadow-xl min-w-[180px] py-1 overflow-hidden">
+        <div className={`absolute top-full mt-1 left-0 z-30 bg-white border ${isPic ? "border-[#c9e2da]" : "border-pink-100"} rounded-2xl shadow-xl min-w-[180px] py-1 overflow-hidden`}>
           {value && (
             <button
               onClick={() => { onChange(null); setOpen(false); }}
@@ -41,8 +42,8 @@ const Dropdown = ({ label, icon, options, value, onChange, disabled }) => {
             <button
               key={opt}
               onClick={() => { onChange(opt); setOpen(false); }}
-              className={`w-full text-left px-4 py-2 text-[12px] hover:bg-pink-50 ${
-                value === opt ? "text-[#C0254A] font-bold" : "text-gray-700"
+              className={`w-full text-left px-4 py-2 text-[12px] ${isPic ? "hover:bg-[#e8f5f1]" : "hover:bg-pink-50"} ${
+                value === opt ? `${isPic ? "text-[#126a64]" : "text-[#C0254A]"} font-bold` : "text-gray-700"
               }`}
             >
               {opt}
@@ -54,7 +55,7 @@ const Dropdown = ({ label, icon, options, value, onChange, disabled }) => {
   );
 };
 
-const FilterKapasitas = ({ value, onChange }) => {
+const FilterKapasitas = ({ value, onChange, isPic = false }) => {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState(value ?? "");
 
@@ -78,8 +79,8 @@ const FilterKapasitas = ({ value, onChange }) => {
         onClick={() => setOpen((v) => !v)}
         className={`flex items-center gap-2 border rounded-full px-4 py-1.5 text-[13px] font-semibold transition shadow-sm ${
           value !== null && value !== undefined
-            ? "border-[#C0254A] text-white bg-[#C0254A]"
-            : "border-pink-300 text-[#C0254A] bg-white hover:bg-pink-50"
+            ? isPic ? "border-[#126a64] text-white bg-[#126a64]" : "border-[#C0254A] text-white bg-[#C0254A]"
+            : isPic ? "border-[#c9e2da] text-[#126a64] bg-white hover:bg-[#e8f5f1]" : "border-pink-300 text-[#C0254A] bg-white hover:bg-pink-50"
         }`}
       >
         <Icon icon="mdi:account-group" width={14} />
@@ -88,7 +89,7 @@ const FilterKapasitas = ({ value, onChange }) => {
       </button>
 
       {open && (
-        <div className="absolute top-full mt-1 left-0 z-30 bg-white border border-pink-100 rounded-2xl shadow-xl p-4 min-w-[220px]">
+        <div className={`absolute top-full mt-1 left-0 z-30 bg-white border ${isPic ? "border-[#c9e2da]" : "border-pink-100"} rounded-2xl shadow-xl p-4 min-w-[220px]`}>
           <p className="text-[11px] text-gray-400 mb-2">
             Tampilkan ruangan dengan kapasitas minimal:
           </p>
@@ -100,16 +101,16 @@ const FilterKapasitas = ({ value, onChange }) => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Contoh: 65"
-              className="flex-1 border border-pink-200 rounded-full px-3 py-1.5 text-[13px] outline-none focus:border-[#C0254A] text-center"
+              className={`flex-1 border ${isPic ? "border-[#c9e2da] focus:border-[#20a99a]" : "border-pink-200 focus:border-[#C0254A]"} rounded-full px-3 py-1.5 text-[13px] outline-none text-center`}
             />
             <span className="text-[12px] text-gray-400">orang</span>
           </div>
           <p className="text-[10px] text-gray-300 mb-3">Maks. input: 100</p>
           <div className="flex gap-2">
-            <button onClick={handleClear} className="flex-1 border border-pink-300 text-[#C0254A] text-[12px] font-semibold rounded-full py-1.5 hover:bg-pink-50 transition">
+            <button onClick={handleClear} className={`flex-1 border ${isPic ? "border-[#c9e2da] text-[#126a64] hover:bg-[#e8f5f1]" : "border-pink-300 text-[#C0254A] hover:bg-pink-50"} text-[12px] font-semibold rounded-full py-1.5 transition`}>
               Hapus
             </button>
-            <button onClick={handleApply} className="flex-1 bg-[#C0254A] text-white text-[12px] font-semibold rounded-full py-1.5 hover:opacity-90 transition">
+            <button onClick={handleApply} className={`flex-1 ${isPic ? "bg-[#126a64]" : "bg-[#C0254A]"} text-white text-[12px] font-semibold rounded-full py-1.5 hover:opacity-90 transition`}>
               Terapkan
             </button>
           </div>
@@ -119,7 +120,7 @@ const FilterKapasitas = ({ value, onChange }) => {
   );
 };
 
-const ModalDetail = ({ ruangan, onClose, onAjukan }) => {
+const ModalDetail = ({ ruangan, onClose, onAjukan, isPic = false }) => {
   if (!ruangan) return null;
   const canApply = ruangan.status === "TERSEDIA";
   const statusStyles = {
@@ -132,10 +133,10 @@ const ModalDetail = ({ ruangan, onClose, onAjukan }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
       <div className="bg-white rounded-2xl overflow-hidden w-[400px] max-w-[100vw] shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="bg-[#3D0C1F] p-4 flex items-start justify-between">
+        <div className={`${isPic ? "bg-[#126a64]" : "bg-[#3D0C1F]"} p-4 flex items-start justify-between`}>
           <div>
             <h2 className="text-white font-bold text-[18px] leading-snug max-w-[270px]">{ruangan.name}</h2>
-            <p className="text-pink-300 text-[15px] mt-0.5">Kode: {ruangan.kode}</p>
+            <p className={`${isPic ? "text-[#e8fff9]" : "text-pink-300"} text-[15px] mt-0.5`}>Kode: {ruangan.kode}</p>
           </div>
           <button onClick={onClose} className="text-white bg-white/20 rounded-full w-7 h-7 flex items-center justify-center text-lg leading-none hover:bg-white/30 transition">
             ×
@@ -156,39 +157,39 @@ const ModalDetail = ({ ruangan, onClose, onAjukan }) => {
             { icon: "mdi:office-building", label: "Gedung", value: ruangan.gedung },
             { icon: "mdi:account-group", label: "Kapasitas", value: `${ruangan.kapasitas} orang` },
           ].map(({ icon, label, value }) => (
-            <div key={label} className="flex justify-between items-center border-b border-pink-100 pb-2">
+            <div key={label} className={`flex justify-between items-center border-b ${isPic ? "border-[#c9e2da]" : "border-pink-100"} pb-2`}>
               <span className="flex items-center gap-1.5 text-gray-400 text-[11px]">
-                <Icon icon={icon} className="text-[#C0254A]" />
+                <Icon icon={icon} className={isPic ? "text-[#126a64]" : "text-[#C0254A]"} />
                 {label}
               </span>
-              <span className="text-[#2D0A18] text-[12px] font-semibold text-right max-w-[55%]">{value}</span>
+              <span className={`${isPic ? "text-[#064b45]" : "text-[#2D0A18]"} text-[12px] font-semibold text-right max-w-[55%]`}>{value}</span>
             </div>
           ))}
 
-          <div className="flex justify-between items-start border-b border-pink-100 pb-2">
+          <div className={`flex justify-between items-start border-b ${isPic ? "border-[#c9e2da]" : "border-pink-100"} pb-2`}>
             <span className="flex items-center gap-1.5 text-gray-400 text-[11px]">
-              <Icon icon="mdi:star-check" className="text-[#C0254A]" />
+              <Icon icon="mdi:star-check" className={isPic ? "text-[#126a64]" : "text-[#C0254A]"} />
               Fasilitas
             </span>
             <div className="flex flex-wrap gap-1 justify-end max-w-[65%]">
               {ruangan.fasilitas.map((f) => (
-                <span key={f} className="bg-pink-100 text-[#C0254A] text-[10px] px-2 py-0.5 rounded-full font-semibold">{f}</span>
+                <span key={f} className={`${isPic ? "bg-[#e8f5f1] text-[#126a64]" : "bg-pink-100 text-[#C0254A]"} text-[10px] px-2 py-0.5 rounded-full font-semibold`}>{f}</span>
               ))}
             </div>
           </div>
 
-          <p className="text-[11px] text-gray-500 leading-relaxed bg-pink-50 rounded-lg p-2.5">{ruangan.deskripsi}</p>
+          <p className={`text-[11px] text-gray-500 leading-relaxed ${isPic ? "bg-[#e8f5f1]" : "bg-pink-50"} rounded-lg p-2.5`}>{ruangan.deskripsi}</p>
         </div>
 
         <div className="px-4 pb-4 flex gap-2">
-          <button onClick={onClose} className="flex-1 border border-pink-300 text-[#C0254A] rounded-full py-2 text-[12px] font-bold hover:bg-pink-50 transition">
+          <button onClick={onClose} className={`flex-1 border ${isPic ? "border-[#c9e2da] text-[#126a64] hover:bg-[#e8f5f1]" : "border-pink-300 text-[#C0254A] hover:bg-pink-50"} rounded-full py-2 text-[12px] font-bold transition`}>
             Tutup
           </button>
           <button
             disabled={!canApply}
             onClick={() => onAjukan(ruangan)}
             className={`flex-1 rounded-full py-2 text-[12px] font-bold transition ${
-              canApply ? "bg-gradient-to-r from-[#C0254A] to-[#E11D48] text-white hover:opacity-90" : "bg-gray-200 text-gray-400 cursor-not-allowed"
+              canApply ? `${isPic ? "bg-gradient-to-r from-[#126a64] to-[#20a99a]" : "bg-gradient-to-r from-[#C0254A] to-[#E11D48]"} text-white hover:opacity-90` : "bg-gray-200 text-gray-400 cursor-not-allowed"
             }`}
           >
             Ajukan Peminjaman
@@ -199,7 +200,7 @@ const ModalDetail = ({ ruangan, onClose, onAjukan }) => {
   );
 };
 
-const GedungCard = ({ ruangan, onDetail, onAjukan }) => {
+const GedungCard = ({ ruangan, onDetail, onAjukan, isPic = false }) => {
   const { name, gedung, lantai, status } = ruangan;
   const canApply = status === "TERSEDIA";
 
@@ -211,8 +212,8 @@ const GedungCard = ({ ruangan, onDetail, onAjukan }) => {
   const s = statusStyles[status] || statusStyles["TERSEDIA"];
 
   return (
-    <div className="bg-white rounded-2xl overflow-hidden border border-pink-100 shadow-[0_6px_20px_rgba(0,0,0,0.07)] flex flex-col hover:scale-[1.02] hover:shadow-xl transition duration-300">
-      <div className="relative h-[155px] bg-gradient-to-br from-sky-300 to-blue-500 overflow-hidden">
+    <div className={`bg-white rounded-2xl overflow-hidden border ${isPic ? "border-[#c9e2da]" : "border-pink-100"} shadow-[0_6px_20px_rgba(0,0,0,0.07)] flex flex-col hover:scale-[1.02] hover:shadow-xl transition duration-300`}>
+      <div className={`relative h-[155px] ${isPic ? "bg-gradient-to-br from-[#20a99a] to-[#126a64]" : "bg-gradient-to-br from-sky-300 to-blue-500"} overflow-hidden`}>
         <div className="absolute inset-0 flex items-end justify-center pb-3">
           <img src={gedung_utama} className="absolute inset-0 w-full h-full object-cover" />
         </div>
@@ -221,15 +222,15 @@ const GedungCard = ({ ruangan, onDetail, onAjukan }) => {
         </div>
       </div>
 
-      <div className="bg-[#3D0C1F] p-3 flex-1 flex flex-col gap-2">
+      <div className={`${isPic ? "bg-[#126a64]" : "bg-[#3D0C1F]"} p-3 flex-1 flex flex-col gap-2`}>
         <h3 className="text-white font-bold text-[12px] leading-tight line-clamp-2">{name}</h3>
 
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-1 text-pink-200 text-[10px]">
+        <div className={`flex items-center gap-1 ${isPic ? "text-[#e8fff9]" : "text-pink-200"} text-[10px]`}>
             <Icon icon="mdi:office-building" width={11} />
             <span className="truncate">{gedung}</span>
           </div>
-          <div className="flex items-center gap-1 text-pink-200 text-[10px]">
+          <div className={`flex items-center gap-1 ${isPic ? "text-[#e8fff9]" : "text-pink-200"} text-[10px]`}>
             <Icon icon="mdi:stairs" width={11} />
             <span>{lantai}</span>
           </div>
@@ -238,7 +239,7 @@ const GedungCard = ({ ruangan, onDetail, onAjukan }) => {
         <div className="flex gap-1.5 mt-1">
           <button
             onClick={() => onDetail(ruangan)}
-            className="flex items-center gap-1 border border-pink-300 text-pink-200 text-[10px] px-2.5 py-1 rounded-full hover:bg-pink-800/30 transition"
+            className={`flex items-center gap-1 border ${isPic ? "border-[#e8fff9] text-[#e8fff9] hover:bg-[#1b4f4a]" : "border-pink-300 text-pink-200 hover:bg-pink-800/30"} text-[10px] px-2.5 py-1 rounded-full transition`}
           >
             <Icon icon="mdi:information-outline" width={11} />
             Detail
@@ -247,12 +248,12 @@ const GedungCard = ({ ruangan, onDetail, onAjukan }) => {
           {canApply ? (
             <button
               onClick={() => onAjukan(ruangan)}
-              className="flex items-center gap-1 border border-pink-300 text-pink-200 text-[10px] px-2.5 py-1 rounded-full hover:bg-pink-800/30 transition">
+              className={`flex items-center gap-1 border ${isPic ? "border-[#e8fff9] text-[#e8fff9] hover:bg-[#1b4f4a]" : "border-pink-300 text-pink-200 hover:bg-pink-800/30"} text-[10px] px-2.5 py-1 rounded-full transition`}>
               <Icon icon="mdi:plus" width={11} />
               Ajukan
             </button>
           ) : (
-            <button disabled className="flex items-center gap-1 border border-pink-300/30 text-pink-200/30 text-[10px] px-2.5 py-1 rounded-full cursor-not-allowed">
+            <button disabled className={`flex items-center gap-1 border ${isPic ? "border-[#e8fff9]/30 text-[#e8fff9]/30" : "border-pink-300/30 text-pink-200/30"} text-[10px] px-2.5 py-1 rounded-full cursor-not-allowed`}>
               <Icon icon="mdi:cancel" width={11} />
               {status === "MAINTENANCE" ? "Maintenance" : "Tidak Tersedia"}
             </button>
@@ -264,6 +265,8 @@ const GedungCard = ({ ruangan, onDetail, onAjukan }) => {
 };
 
 const PeminjamanRuangan = () => {
+  const { currentUser } = useStateContext();
+  const isPic = currentUser?.role?.toLowerCase() === "pic";
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedRoom, setSelectedRoom] = useState(null);
@@ -389,13 +392,17 @@ const PeminjamanRuangan = () => {
   }, [currentPage, totalPages]);
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
+    <div
+      data-pic-theme={isPic ? "true" : undefined}
+      className={`flex min-h-screen ${isPic ? "bg-gradient-to-br from-[#fbf7ee] via-[#eff7f4] to-[#e5f1ed]" : "bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]"}`}
+    >
       <Sidebar />
 
       {selectedRoom && (
         <ModalDetail
           ruangan={selectedRoom}
           onClose={() => setSelectedRoom(null)}
+          isPic={isPic}
           onAjukan={(room) => {
             setSelectedRoom(null);
             setSelectedPengajuanRoom(room);
@@ -413,16 +420,16 @@ const PeminjamanRuangan = () => {
 
       <div className="lg:ml-[300px] flex-1 lg:p-10 p-4 overflow-y-auto">
         <div className="mb-8">
-          <h1 className="text-[#2D0A18] text-[32px] lg:mt-2 mt-12 font-extrabold">Daftar Ruangan</h1>
+          <h1 className={`${isPic ? "text-[#064b45]" : "text-[#2D0A18]"} text-[32px] lg:mt-2 mt-12 font-extrabold`}>Daftar Ruangan</h1>
           <p className="text-gray-500 text-[14px] mt-1">
             Memilih ruangan yang tersedia berdasarkan jadwal dan kapasitas
           </p>
         </div>
 
-        <div className="bg-white/70 backdrop-blur-md border border-white/40 rounded-3xl p-6 shadow-lg">
+        <div className={`backdrop-blur-md border rounded-3xl p-6 shadow-lg ${isPic ? "bg-white border-[#c9e2da]" : "bg-white/70 border-white/40"}`}>
 
           <div className="flex items-center mb-5">
-            <div className="flex-1 flex items-center bg-white rounded-full px-4 py-2 shadow-inner border border-pink-100">
+            <div className={`flex-1 flex items-center bg-white rounded-full px-4 py-2 shadow-inner border ${isPic ? "border-[#c9e2da]" : "border-pink-100"}`}>
               <input
                 type="text"
                 placeholder="Telusuri name ruangan..."
@@ -435,7 +442,7 @@ const PeminjamanRuangan = () => {
                   <Icon icon="mdi:close" width={16} />
                 </button>
               )}
-              <button className="bg-gradient-to-r from-[#C0254A] to-[#E11D48] text-white rounded-full w-9 h-9 flex items-center justify-center hover:scale-105 transition flex-shrink-0">
+              <button className={`bg-gradient-to-r ${isPic ? "from-[#126a64] to-[#20a99a]" : "from-[#C0254A] to-[#E11D48]"} text-white rounded-full w-9 h-9 flex items-center justify-center hover:scale-105 transition flex-shrink-0`}>
                 <Icon icon="mdi:magnify" />
               </button>
             </div>
@@ -448,6 +455,7 @@ const PeminjamanRuangan = () => {
               options={gedungList}
               value={filterGedung}
               onChange={handleFilterGedung}
+              isPic={isPic}
             />
             <Dropdown
               label="Lantai"
@@ -456,8 +464,9 @@ const PeminjamanRuangan = () => {
               value={filterLantai}
               onChange={handleFilterLantai}
               disabled={!filterGedung}
+              isPic={isPic}
             />
-            <FilterKapasitas value={filterKapasitas} onChange={handleFilterKapasitas} />
+            <FilterKapasitas value={filterKapasitas} onChange={handleFilterKapasitas} isPic={isPic} />
 
             <span className="ml-auto text-[12px] text-gray-400">
               {filtered.length} ruangan ditemukan
@@ -484,6 +493,7 @@ const PeminjamanRuangan = () => {
                 <GedungCard
                   key={i}
                   ruangan={r}
+                  isPic={isPic}
                   onDetail={setSelectedRoom}
                   onAjukan={(room) => {
                     setSelectedPengajuanRoom(room);
@@ -505,55 +515,57 @@ const PeminjamanRuangan = () => {
               <button
                 onClick={() => setCurrentPage(1)}
                 disabled={currentPage === 1}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40"
+                className={`w-9 h-9 rounded-full ${isPic ? "bg-[#126a64]" : "bg-[#C0254A]"} text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40`}
               >
                 <Icon icon="mdi:chevron-double-left" />
               </button>
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40"
+                className={`w-9 h-9 rounded-full ${isPic ? "bg-[#126a64]" : "bg-[#C0254A]"} text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40`}
               >
                 <Icon icon="mdi:chevron-left" />
               </button>
 
-              {pageRange[0] > 1 && <span className="text-[#C0254A] font-semibold">...</span>}
+              {pageRange[0] > 1 && <span className={`${isPic ? "text-[#126a64]" : "text-[#C0254A]"} font-semibold`}>...</span>}
 
               {pageRange.map((p) => (
                 <button
                   key={p}
                   onClick={() => setCurrentPage(p)}
                   className={`w-9 h-9 rounded-full text-[13px] font-semibold transition ${
-                    currentPage === p ? "bg-[#C0254A] text-white shadow-md" : "text-[#C0254A] hover:bg-pink-100"
+                    currentPage === p
+                      ? `${isPic ? "bg-[#126a64]" : "bg-[#C0254A]"} text-white shadow-md`
+                      : `${isPic ? "text-[#126a64] hover:bg-[#e8f5f1]" : "text-[#C0254A] hover:bg-pink-100"}`
                   }`}
                 >
                   {p}
                 </button>
               ))}
 
-              {pageRange[pageRange.length - 1] < totalPages && <span className="text-[#C0254A] font-semibold">...</span>}
+              {pageRange[pageRange.length - 1] < totalPages && <span className={`${isPic ? "text-[#126a64]" : "text-[#C0254A]"} font-semibold`}>...</span>}
 
               <button
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40"
+                className={`w-9 h-9 rounded-full ${isPic ? "bg-[#126a64]" : "bg-[#C0254A]"} text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40`}
               >
                 <Icon icon="mdi:chevron-right" />
               </button>
               <button
                 onClick={() => setCurrentPage(totalPages)}
                 disabled={currentPage === totalPages}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40"
+                className={`w-9 h-9 rounded-full ${isPic ? "bg-[#126a64]" : "bg-[#C0254A]"} text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40`}
               >
                 <Icon icon="mdi:chevron-double-right" />
               </button>
 
-              <span className="text-[#3D0C1F] text-[13px] font-semibold ml-2">Go To</span>
+              <span className={`${isPic ? "text-[#064b45]" : "text-[#3D0C1F]"} text-[13px] font-semibold ml-2`}>Go To</span>
               <input
                 type="number"
                 min={1}
                 max={totalPages}
-                className="w-16 rounded-full bg-[#3D0C1F] text-white text-center text-[13px] px-2 py-1 outline-none shadow-inner"
+                className={`w-16 rounded-full ${isPic ? "bg-[#126a64]" : "bg-[#3D0C1F]"} text-white text-center text-[13px] px-2 py-1 outline-none shadow-inner`}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     const val = parseInt(e.target.value, 10);
@@ -561,7 +573,7 @@ const PeminjamanRuangan = () => {
                   }
                 }}
               />
-              <span className="text-[#3D0C1F] text-[13px] font-semibold">Page</span>
+              <span className={`${isPic ? "text-[#064b45]" : "text-[#3D0C1F]"} text-[13px] font-semibold`}>Page</span>
             </div>
           )}
         </div>
