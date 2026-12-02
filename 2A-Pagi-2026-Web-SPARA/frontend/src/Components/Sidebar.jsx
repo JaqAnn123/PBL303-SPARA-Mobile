@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import logo2 from "../Pages/Assets/logo2.png";
+import logoGelap from "../assets/logo_gelap.png";
 import { Icon } from "@iconify/react";
 import { useStateContext } from "../Contexts/context.jsx";
 import axiosClient from "../axios";
@@ -144,7 +145,7 @@ const Sidebar = ({ tealTheme: tealThemeOverride } = {}) => {
     tealThemeOverride ?? (role === "admin" || role === "kepala");
   const menus = menuByRole[role] || menuByRole["loading"];
   const currentPath = window.location.pathname;
-  const sidebarColors = tealTheme
+const sidebarColors = tealTheme
     ? {
         background: "bg-[#1B4F4A]",
         hover: "hover:bg-[#126A64]",
@@ -206,7 +207,13 @@ const Sidebar = ({ tealTheme: tealThemeOverride } = {}) => {
       {/* Header / Logo */}
       <div className="flex flex-row items-center justify-between pt-3 pb-2">
         <div className="flex flex-row items-center">
-          <img src={logo2} className="w-[88px]" alt="Logo" />
+          {greenTheme ? (
+            <div className="w-[76px] h-[48px] rounded-lg overflow-hidden">
+              <img src={logoGelap} className="w-full h-full object-cover scale-[1.22]" alt="Logo SPARA" />
+            </div>
+          ) : (
+            <img src={logo2} className="w-[88px]" alt="Logo" />
+          )}
           <div>
             <h1 className="text-xl font-bold">SPARA</h1>
             <h3 className="text-[#B1B1B1] text-[12px]">
@@ -292,9 +299,9 @@ const Sidebar = ({ tealTheme: tealThemeOverride } = {}) => {
       <div className="mt-auto mb-5 px-1">
         <button
           onClick={handleLogoutClick}
-          className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-white/15
+          className={`flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-white/15
                      text-white/70 text-[13px] font-medium
-                     hover:bg-red-700/30 hover:text-white hover:border-red-400/40 transition-all duration-200"
+                     ${greenTheme ? "hover:bg-[#126a64] hover:text-white hover:border-[#20a99a]" : "hover:bg-red-700/30 hover:text-white hover:border-red-400/40"} transition-all duration-200`}
         >
           <Icon icon="material-symbols:logout-rounded" width="18" />
           Keluar Aplikasi
@@ -324,7 +331,13 @@ const Sidebar = ({ tealTheme: tealThemeOverride } = {}) => {
           <Icon icon="mdi:menu" width="30" />
         </button>
         <div className="flex flex-row items-center ml-3 gap-1">
-          <img src={logo2} className="w-[44px]" alt="Logo" />
+          {greenTheme ? (
+            <div className="w-[44px] h-[34px] rounded-md overflow-hidden">
+              <img src={logoGelap} className="w-full h-full object-cover scale-[1.22]" alt="Logo SPARA" />
+            </div>
+          ) : (
+            <img src={logo2} className="w-[44px]" alt="Logo" />
+          )}
           <div>
             <h1 className="text-[15px] font-bold leading-tight">SPARA</h1>
             <h3 className="text-[#B1B1B1] text-[9px] leading-tight">

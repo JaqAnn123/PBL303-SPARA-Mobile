@@ -4,6 +4,7 @@ import '../models/facility_model.dart';
 import '../services/api_client.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
+import '../widgets/page_header.dart';
 
 const _teal = Color(0xFF08766C);
 const _pageBackground = Color(0xFFF5F4EE);
@@ -99,7 +100,10 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            const PageHeader(
+  title: 'Pencarian',
+  subtitle: 'Temukan ruangan dan peralatan yang kamu butuhkan',
+),
             _buildSearchRow(),
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 22, 20, 0),
