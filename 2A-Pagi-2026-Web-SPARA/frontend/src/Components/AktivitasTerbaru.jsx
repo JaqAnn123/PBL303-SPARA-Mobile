@@ -5,7 +5,7 @@ import axiosClient from "../axios";
 const POLL_INTERVAL = 15000; // refresh tiap 15 detik
 
 const TYPE_CONFIG = {
-  disetujui: {
+  approved: {
     icon: "mingcute:check-circle-fill",
     color: "text-[#4DB04A]",
     bg: "bg-[#ecfdf5]",
@@ -19,19 +19,26 @@ const TYPE_CONFIG = {
     dot: "bg-[#F2A31A]",
     label: "Diproses",
   },
-  menunggu: {
+  pending: {
     icon: "mingcute:time-fill",
     color: "text-[#999999]",
     bg: "bg-[#f5f5f5]",
     dot: "bg-[#999999]",
     label: "Menunggu",
   },
-  ditolak: {
+  rejected: {
     icon: "mingcute:close-circle-fill",
     color: "text-[#B16666]",
     bg: "bg-[#fef2f2]",
     dot: "bg-[#B16666]",
     label: "Ditolak",
+  },
+  cancelled: {
+    icon: "mingcute:warning-fill",
+    color: "text-[#f59e0b]",
+    bg: "bg-[#fffbeb]",
+    dot: "bg-[#f59e0b]",
+    label: "Dibatalkan",
   },
   dibatalkan: {
     icon: "mingcute:warning-fill",
@@ -56,6 +63,7 @@ const formatDate = (date) => {
 const AktivitasTerbaru = () => {
   const [notifs, setNotifs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [newIds, setNewIds] = useState(new Set()); // id notif yang baru masuk
   const prevIdsRef = useRef(new Set());
   const intervalRef = useRef(null);
@@ -64,7 +72,10 @@ const AktivitasTerbaru = () => {
     axiosClient
       .get("/notifications")
       .then(({ data }) => {
-        const fresh = data.data || [];
+        if (!Array.isArray(data.data)) {
+          throw new Error("Format notifikasi dari server tidak valid.");
+        }
+        const fresh = data.data;
         const freshIds = new Set(fresh.map((n) => n.id));
 
         if (!isInitial) {
@@ -79,8 +90,12 @@ const AktivitasTerbaru = () => {
 
         prevIdsRef.current = freshIds;
         setNotifs(fresh);
+        setError("");
       })
-      .catch(() => {})
+      .catch((err) => {
+        console.error("Gagal memuat notifikasi:", err);
+        setError("Gagal memuat aktivitas.");
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -95,19 +110,22 @@ const AktivitasTerbaru = () => {
     return () => clearInterval(intervalRef.current);
   }, [fetchNotifs]);
 
-  const handleMarkRead = (id) => {
-    // Hapus dari badge baru
-    setNewIds((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
-    // Tandai dibaca ke backend (fire-and-forget)
-    axiosClient.post(`/notifications/${id}/read`).catch(() => {});
-    // Update read_at lokal
-    setNotifs((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read_at: new Date().toISOString() } : n))
-    );
+  const handleMarkRead = async (id) => {
+    try {
+      await axiosClient.post(`/notifications/${id}/read`);
+      setNewIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      setNotifs((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, read_at: new Date().toISOString() } : n))
+      );
+      setError("");
+    } catch (err) {
+      console.error("Gagal menandai notifikasi sebagai dibaca:", err);
+      setError("Gagal memperbarui status aktivitas.");
+    }
   };
 
   const unreadCount = notifs.filter((n) => !n.read_at).length;
@@ -139,16 +157,24 @@ const AktivitasTerbaru = () => {
 
       {/* List */}
       <div className="custom-scroll mt-3 max-h-[324px] overflow-y-auto pr-1 space-y-2">
+        {error && notifs.length > 0 && (
+          <p role="alert" className="text-center text-red-600 py-2 text-sm">{error}</p>
+        )}
         {loading ? (
           <div className="flex items-center justify-center py-10 gap-2 text-[#999]">
             <Icon icon="mingcute:loading-3-fill" className="animate-spin" width="20" />
             <span className="text-sm">Memuat aktivitas...</span>
           </div>
+        ) : error && notifs.length === 0 ? (
+          <div className="text-center text-red-600 py-8 text-sm" role="alert">
+            <p>{error}</p>
+            <button onClick={() => fetchNotifs(true)} className="mt-2 underline">Coba lagi</button>
+          </div>
         ) : notifs.length === 0 ? (
           <p className="text-center text-[#999] py-8 text-sm">Belum ada aktivitas.</p>
         ) : (
           notifs.slice(0, 8).map((item) => {
-            const cfg = TYPE_CONFIG[item.type] ?? TYPE_CONFIG.menunggu;
+            const cfg = TYPE_CONFIG[item.type] ?? TYPE_CONFIG.pending;
             const isNew = newIds.has(item.id);
             const isUnread = !item.read_at;
 
@@ -171,7 +197,7 @@ const AktivitasTerbaru = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <h4 className={`font-semibold text-[#471020] text-[13px] truncate ${isUnread ? "font-bold" : ""}`}>
-                      {item.judul}
+                      {item.title}
                     </h4>
                     {isUnread && (
                       <span className={`shrink-0 w-2 h-2 rounded-full ${cfg.dot}`} />
@@ -182,7 +208,7 @@ const AktivitasTerbaru = () => {
                       </span>
                     )}
                   </div>
-                  <p className="text-[12px] text-[#606060] mt-0.5 line-clamp-2">{item.pesan}</p>
+                  <p className="text-[12px] text-[#606060] mt-0.5 line-clamp-2">{item.message}</p>
                   <div className="flex items-center gap-1 mt-1">
                     <Icon icon="mingcute:time-fill" className="text-[#A3A3A3]" width="12" />
                     <p className="text-[11px] text-[#A3A3A3]">{formatDate(item.created_at)}</p>

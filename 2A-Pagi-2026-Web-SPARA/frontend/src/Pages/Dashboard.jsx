@@ -12,7 +12,8 @@ const Dashboard = () => {
     return <Navigate to="/login" />;
   }
 
-  const role = currentUser?.role?.toLowerCase() || "";
+  const backendRole = currentUser?.role?.toLowerCase() || "";
+  const role = backendRole === "head" ? "kepala" : backendRole;
 
   return (
     <div className="bg-gradient-to-b from-[#FFF6F1] to-[#FFD1D1] min-h-screen">

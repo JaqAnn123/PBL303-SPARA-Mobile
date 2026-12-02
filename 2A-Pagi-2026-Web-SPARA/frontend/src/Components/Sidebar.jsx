@@ -126,14 +126,20 @@ const menuByRole = {
   loading: [{ label: "loading" }],
 };
 
+const roleAliases = {
+  student: "mahasiswa",
+  head: "kepala",
+};
+
 const Sidebar = () => {
-  const { currentUser, setUserToken } = useStateContext();
+  const { currentUser, setCurrentUser, setToken } = useStateContext();
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
 
-  const role = currentUser?.role?.toLowerCase() || "loading";
+  const backendRole = currentUser?.role?.toLowerCase();
+  const role = roleAliases[backendRole] || backendRole || "loading";
   const menus = menuByRole[role] || menuByRole["loading"];
   const currentPath = window.location.pathname;
 
@@ -155,12 +161,12 @@ const Sidebar = () => {
     axiosClient
       .post("/logout")
       .then(() => {
-        navigate("/login");
-        setUserToken(null);
+        setToken(null);
         setCurrentUser(null);
+        navigate("/login");
       })
-      .catch(({ res }) => {
-        console.log(res);
+      .catch((error) => {
+        console.error("Gagal keluar dari aplikasi:", error.response?.data ?? error);
       });
     setShowLogoutModal(false);
   };
@@ -170,7 +176,7 @@ const Sidebar = () => {
   };
 
   // Konten sidebar — dipakai ulang untuk desktop & mobile drawer
-  const SidebarContent = () => (
+  const renderSidebarContent = () => (
     <div className="flex flex-col h-full px-3">
       {/* Header / Logo */}
       <div className="flex flex-row items-center justify-between pt-3 pb-2">
@@ -272,7 +278,7 @@ const Sidebar = () => {
     <>
       {/* ── DESKTOP SIDEBAR (lg ke atas) ── */}
       <div className="hidden lg:flex min-w-[300px] w-[300px] h-screen fixed top-0 left-0 overflow-y-auto bg-[#862440] text-white flex-col ">
-        <SidebarContent />
+        {renderSidebarContent()}
       </div>
 
       {/* ── MOBILE: TOPBAR dengan tombol hamburger ── */}
@@ -311,7 +317,7 @@ const Sidebar = () => {
                     transform transition-transform duration-300 ease-in-out
                     ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
-        <SidebarContent />
+        {renderSidebarContent()}
       </div>
 
       {/* ── MODAL KONFIRMASI LOGOUT ── */}

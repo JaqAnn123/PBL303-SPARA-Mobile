@@ -9,6 +9,7 @@ const DashboardPeminjam = () => {
   const [peminjaman, setPeminjaman] = useState([]);
   const [stats, setStats] = useState({ total_alat: 0, total_ruangan: 0, alat_dipinjam: 0, ruangan_dipinjam: 0, perlu_disetujui: 0 });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -21,6 +22,7 @@ const DashboardPeminjam = () => {
       })
       .catch((err) => {
         console.error("Gagal mengambil data dashboard:", err);
+        setError("Gagal memuat data dashboard. Silakan coba lagi.");
       })
       .finally(() => {
         setLoading(false);
@@ -29,10 +31,12 @@ const DashboardPeminjam = () => {
 
   const getStatusStyle = (status) => {
     switch (status) {
-      case "disetujui":
+      case "approved":
         return { bg: "bg-[#8BB166]", label: "DISETUJUI" };
-      case "ditolak":
+      case "rejected":
         return { bg: "bg-[#B16666]", label: "DITOLAK" };
+      case "cancelled":
+        return { bg: "bg-[#F2A31A]", label: "DIBATALKAN" };
       default:
         return { bg: "bg-[#999999]", label: "MENUNGGU" };
     }
@@ -68,10 +72,10 @@ const DashboardPeminjam = () => {
               TOTAL PERALATAN
             </h3>
             <h1 className="text-[#EEEEEE] text-[64px] font-extrabold leading-none mt-2">
-              {loading ? "..." : stats.total_alat}
+              {loading ? "..." : error ? "—" : stats.total_alat}
             </h1>
             <h1 className="text-[#EEEEEE] text-[14px] italic font-thin text-end leading-none">
-              {stats.alat_dipinjam} Dalam peminjaman
+              {loading ? "..." : error ? "—" : stats.alat_dipinjam} Dalam peminjaman
             </h1>
           </div>
         </div>
@@ -87,10 +91,10 @@ const DashboardPeminjam = () => {
               TOTAL RUANGAN
             </h3>
             <h1 className="text-[#EEEEEE] text-[64px] font-extrabold leading-none mt-2">
-              {loading ? "..." : stats.total_ruangan}
+              {loading ? "..." : error ? "—" : stats.total_ruangan}
             </h1>
             <h1 className="text-[#EEEEEE] text-[14px] italic font-thin text-end leading-none">
-              {stats.ruangan_dipinjam} Dalam peminjaman
+              {loading ? "..." : error ? "—" : stats.ruangan_dipinjam} Dalam peminjaman
             </h1>
           </div>
         </div>
@@ -106,7 +110,7 @@ const DashboardPeminjam = () => {
               PERLU DISETUJUI
             </h3>
             <h1 className="text-[#EEEEEE] text-[64px] font-extrabold leading-none mt-2">
-              {loading ? "..." : stats.perlu_disetujui}
+              {loading ? "..." : error ? "—" : stats.perlu_disetujui}
             </h1>
             <h1 className="text-[#EEEEEE] text-[14px] italic font-thin text-end leading-none">
               Menunggu Disetujui
@@ -132,16 +136,18 @@ const DashboardPeminjam = () => {
             <div className="custom-scroll bg-[#EEEEEE] relative p-4 rounded-2xl mt-4 max-h-[324px] overflow-y-auto pr-3 space-y-3">
               {loading ? (
                 <p className="text-center text-[#999] py-8">Memuat data...</p>
+              ) : error ? (
+                <p className="text-center text-red-600 py-8">{error}</p>
               ) : peminjaman.length === 0 ? (
                 <p className="text-center text-[#999] py-8">Belum ada peminjaman.</p>
               ) : (
-                peminjaman.map((item, index) => {
-                  const { bg, label } = getStatusStyle(item.status_persetujuan);
-                  const isAlat = item.id_alat !== null && item.id_ruangan === null;
+                peminjaman.map((item) => {
+                  const { bg, label } = getStatusStyle(item.approval_status);
+                  const isAlat = item.equipment_id !== null && item.room_id === null;
 
                   return (
                     <div
-                      key={index}
+                      key={item.loan_id}
                       className="flex items-start justify-between p-3 rounded-xl bg-[#ECDFE3] shadow-sm"
                     >
                       <div className="flex items-center gap-4">
@@ -153,16 +159,16 @@ const DashboardPeminjam = () => {
                         </div>
                         <div>
                           <h4 className="font-semibold text-[#471020]">
-                            {item.ruangan || item.alat || (item.id_ruangan ? "Ruangan #" + item.id_ruangan : item.id_alat ? "Alat #" + item.id_alat : "-")}
+                            {item.room || item.equipment || "-"}
                           </h4>
                           <p className="text-[12px] text-[#606060]">
                             PIC: {item.pic ?? "-"}
                           </p>
                           <p className="text-[12px] text-[#606060] mt-1">
-                            {item.name_kegiatan}
+                            {item.activity_name}
                           </p>
                           <p className="text-[12px] text-[#606060]">
-                            {formatTanggal(item.hari_tanggal)} · {item.jam_mulai?.slice(0, 5)} - {item.jam_selesai?.slice(0, 5)}
+                            {formatTanggal(item.activity_date)} · {item.start_time?.slice(0, 5)} - {item.end_time?.slice(0, 5)}
                           </p>
                         </div>
                       </div>
