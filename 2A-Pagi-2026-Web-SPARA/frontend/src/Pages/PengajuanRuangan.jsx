@@ -213,7 +213,7 @@ const GedungCard = ({ ruangan, onDetail, onAjukan, isPic = false }) => {
 
   return (
     <div className={`bg-white rounded-2xl overflow-hidden border ${isPic ? "border-[#c9e2da]" : "border-pink-100"} shadow-[0_6px_20px_rgba(0,0,0,0.07)] flex flex-col hover:scale-[1.02] hover:shadow-xl transition duration-300`}>
-      <div className={`relative h-[155px] ${isPic ? "bg-gradient-to-br from-[#126a64] to-[#064b45]" : "bg-gradient-to-br from-sky-300 to-blue-500"} overflow-hidden`}>
+      <div className={`relative h-[155px] ${isPic ? "bg-gradient-to-br from-[#20a99a] to-[#126a64]" : "bg-gradient-to-br from-sky-300 to-blue-500"} overflow-hidden`}>
         <div className="absolute inset-0 flex items-end justify-center pb-3">
           <img src={gedung_utama} className="absolute inset-0 w-full h-full object-cover" />
         </div>
@@ -222,7 +222,7 @@ const GedungCard = ({ ruangan, onDetail, onAjukan, isPic = false }) => {
         </div>
       </div>
 
-      <div className={`${isPic ? "bg-[#064b45]" : "bg-[#3D0C1F]"} p-3 flex-1 flex flex-col gap-2`}>
+      <div className={`${isPic ? "bg-[#126a64]" : "bg-[#3D0C1F]"} p-3 flex-1 flex flex-col gap-2`}>
         <h3 className="text-white font-bold text-[12px] leading-tight line-clamp-2">{name}</h3>
 
         <div className="flex flex-col gap-1">

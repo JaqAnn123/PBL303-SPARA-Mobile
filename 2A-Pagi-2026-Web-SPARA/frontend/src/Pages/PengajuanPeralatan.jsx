@@ -34,7 +34,7 @@ const EquipmentCard = ({ name, deskripsi, status, onDetail, onAjukan, isPic = fa
       </div>
 
       {/* CONTENT */}
-      <div className={`${isPic ? "bg-[#064b45]" : "bg-[#3D0C1F]"} p-3 flex flex-col gap-2`}>
+      <div className="bg-[#3D0C1F] p-3 flex flex-col gap-2">
 
         <h3 className="text-white font-bold text-[12px] leading-tight line-clamp-2">
           {name}
