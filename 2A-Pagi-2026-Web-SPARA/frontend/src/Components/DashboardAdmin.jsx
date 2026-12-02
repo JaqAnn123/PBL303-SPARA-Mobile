@@ -216,7 +216,7 @@ export default function DashboardAdmin({ isHead = false }) {
         <>
             {/* ── Header ─────────────────────────────────────────── */}
             <div className="mb-6">
-                <h1 className="text-[#2D0A18] text-[26px] lg:text-[32px] font-extrabold leading-tight">
+                <h1 className="text-[#1B4F4A] text-[26px] lg:text-[32px] font-extrabold leading-tight">
                     Dashboard
                 </h1>
                 <p className="text-sm text-gray-500 mt-1">
@@ -240,8 +240,8 @@ export default function DashboardAdmin({ isHead = false }) {
                         }}
                         className={`px-4 py-1.5 rounded-full text-sm font-medium border transition
                             ${filter === key
-                                ? 'bg-[#D85A30] text-white border-[#D85A30]'
-                                : 'bg-white text-gray-600 border-gray-200 hover:bg-orange-50'}`}
+                                ? 'bg-[#126A64] text-white border-[#126A64]'
+                                : 'bg-white text-gray-600 border-[#DCE7E3] hover:bg-[#E8F4F1]'}`}
                     >
                         {label}
                     </button>
@@ -251,13 +251,13 @@ export default function DashboardAdmin({ isHead = false }) {
                     type="date"
                     value={tanggal}
                     onChange={(e) => { setTanggal(e.target.value); setPage(1); }}
-                    className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700"
+                    className="text-sm px-3 py-1.5 rounded-lg border border-[#DCE7E3] bg-white text-gray-700 focus:border-[#20A99A] focus:outline-none"
                 />
 
                 <select
                     value={status}
                     onChange={(e) => { setStatus(e.target.value); setPage(1); }}
-                    className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700"
+                    className="text-sm px-3 py-1.5 rounded-lg border border-[#DCE7E3] bg-white text-gray-700 focus:border-[#20A99A] focus:outline-none"
                 >
                     <option value="">Semua status</option>
                     <option value="pending">Menunggu</option>
@@ -268,7 +268,7 @@ export default function DashboardAdmin({ isHead = false }) {
 
                 <button
                     onClick={fetchData}
-                    className="px-4 py-1.5 rounded-lg bg-white border border-gray-200 text-sm text-gray-600 hover:bg-orange-50"
+                    className="px-4 py-1.5 rounded-lg bg-white border border-[#DCE7E3] text-sm text-gray-600 hover:bg-[#E8F4F1]"
                 >
                     ↻ Muat ulang
                 </button>
@@ -276,7 +276,7 @@ export default function DashboardAdmin({ isHead = false }) {
 
             {/* ── Meta rentang ───────────────────────────────────── */}
             {meta && (
-                <div className="text-xs text-gray-500 bg-white/60 border-l-4 border-[#D85A30] rounded px-3 py-2 mb-4">
+                <div className="text-xs text-gray-500 bg-white/70 border-l-4 border-[#20A99A] rounded px-3 py-2 mb-4">
                     {meta.filter_aktif === 'seminggu' && `Minggu: ${meta.dari} – ${meta.sampai}`}
                     {meta.filter_aktif === 'sebulan'  && `Bulan: ${meta.dari} – ${meta.sampai}`}
                     {meta.filter_aktif === 'custom'   && (meta.tanggal
@@ -289,13 +289,13 @@ export default function DashboardAdmin({ isHead = false }) {
             {/* ── Stat cards ─────────────────────────────────────── */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
                 {[
-                    { key: 'total',     label: 'Total',      color: 'text-gray-800'    },
+                    { key: 'total',     label: 'Total',      color: 'text-[#1B4F4A]'   },
                     { key: 'approved',  label: 'Disetujui',  color: 'text-emerald-700' },
                     { key: 'pending',   label: 'Menunggu',   color: 'text-amber-700'   },
                     { key: 'rejected',  label: 'Ditolak',    color: 'text-red-700'     },
                     { key: 'cancelled', label: 'Dibatalkan', color: 'text-gray-500'    },
                 ].map(({ key, label, color }) => (
-                    <div key={key} className="bg-white/70 rounded-xl p-4 shadow-sm">
+                    <div key={key} className="bg-white/80 border border-[#E1EAE6] rounded-xl p-4 shadow-sm">
                         <p className="text-xs text-gray-500 mb-1">{label}</p>
                         <p className={`text-2xl font-semibold ${color}`}>{counts[key] ?? 0}</p>
                     </div>
@@ -305,7 +305,7 @@ export default function DashboardAdmin({ isHead = false }) {
             {/* ── Grafik ─────────────────────────────────────────── */}
             {!loading && !error && data.length > 0 && (
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 mb-5">
-                    <div className="lg:col-span-2 bg-white/70 rounded-xl p-4 shadow-sm">
+                    <div className="lg:col-span-2 bg-white/80 border border-[#E1EAE6] rounded-xl p-4 shadow-sm">
                         <p className="text-sm font-medium text-gray-700 mb-2">Distribusi Status</p>
                         <ResponsiveContainer width="100%" height={220}>
                             <PieChart>
@@ -327,7 +327,7 @@ export default function DashboardAdmin({ isHead = false }) {
                         </ResponsiveContainer>
                     </div>
 
-                    <div className="lg:col-span-3 bg-white/70 rounded-xl p-4 shadow-sm">
+                    <div className="lg:col-span-3 bg-white/80 border border-[#E1EAE6] rounded-xl p-4 shadow-sm">
                         <p className="text-sm font-medium text-gray-700 mb-2">Peminjaman per Tanggal</p>
                         <ResponsiveContainer width="100%" height={220}>
                             <BarChart data={dailyChartData}>
@@ -375,7 +375,7 @@ export default function DashboardAdmin({ isHead = false }) {
                         return (
                             <div
                                 key={p.loan_id}
-                                className="bg-white/80 backdrop-blur-sm rounded-xl px-4 py-3 shadow-sm border border-white/60"
+                                className="bg-white/85 backdrop-blur-sm rounded-xl px-4 py-3 shadow-sm border border-[#E1EAE6]"
                             >
                                 <div className="flex items-start justify-between gap-3 mb-2">
                                     <div>
@@ -407,7 +407,7 @@ export default function DashboardAdmin({ isHead = false }) {
                         type="button"
                         onClick={() => setPage((current) => Math.max(1, current - 1))}
                         disabled={pagination.current_page <= 1 || loading}
-                        className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 disabled:opacity-40"
+                        className="rounded-lg border border-[#DCE7E3] bg-white px-3 py-1.5 hover:bg-[#E8F4F1] disabled:opacity-40"
                     >
                         Sebelumnya
                     </button>
@@ -419,7 +419,7 @@ export default function DashboardAdmin({ isHead = false }) {
                         type="button"
                         onClick={() => setPage((current) => Math.min(pagination.last_page, current + 1))}
                         disabled={pagination.current_page >= pagination.last_page || loading}
-                        className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 disabled:opacity-40"
+                        className="rounded-lg border border-[#DCE7E3] bg-white px-3 py-1.5 hover:bg-[#E8F4F1] disabled:opacity-40"
                     >
                         Berikutnya
                     </button>

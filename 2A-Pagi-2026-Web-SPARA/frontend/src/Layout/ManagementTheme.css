@@ -1,0 +1,122 @@
+.spara-management-theme {
+  min-height: 100vh;
+  background-color: #FBF7EE;
+}
+
+.spara-management-theme [class*="from-[#FFF6F1]"] {
+  background-image: linear-gradient(135deg, #FBF7EE 0%, #F0F6F3 100%) !important;
+}
+
+.spara-management-theme [class*="from-[#C0254A]"],
+.spara-management-theme [class*="from-[#DC4C75]"],
+.spara-management-theme [class*="from-[#E11D48]"],
+.spara-management-theme [class*="from-[#FF3A72]"] {
+  background-image: linear-gradient(110deg, #126A64 0%, #20A99A 100%) !important;
+}
+
+.spara-management-theme [class~="bg-[#862440]"],
+.spara-management-theme [class~="bg-[#3D0C1F]"] {
+  background-color: #1B4F4A !important;
+}
+
+.spara-management-theme [class~="bg-[#682B3C]"],
+.spara-management-theme [class~="bg-[#6d1c30]"],
+.spara-management-theme [class~="bg-[#6e1d35]"],
+.spara-management-theme [class~="bg-[#6a1c32]"],
+.spara-management-theme [class~="bg-[#C0254A]"],
+.spara-management-theme [class~="bg-[#D85A30]"],
+.spara-management-theme [class~="bg-orange-400"] {
+  background-color: #126A64 !important;
+}
+
+.spara-management-theme [class~="bg-[#F5EDED]"],
+.spara-management-theme [class~="bg-[#FFF5F7]"],
+.spara-management-theme [class~="bg-[#FFF2E9]"],
+.spara-management-theme [class~="bg-[#FFE4D2]"],
+.spara-management-theme [class~="bg-pink-50"],
+.spara-management-theme [class~="bg-pink-100"],
+.spara-management-theme [class~="bg-orange-50/60"] {
+  background-color: #E8F4F1 !important;
+}
+
+.spara-management-theme [class~="hover:bg-[#682B3C]"]:hover,
+.spara-management-theme [class~="hover:bg-[#6d1c30]"]:hover,
+.spara-management-theme [class~="hover:bg-[#6e1d35]"]:hover,
+.spara-management-theme [class~="hover:bg-[#6a1c32]"]:hover,
+.spara-management-theme [class~="hover:bg-[#c14e28]"]:hover,
+.spara-management-theme [class~="hover:bg-orange-500"]:hover {
+  background-color: #0E5B55 !important;
+}
+
+.spara-management-theme [class~="hover:bg-[#FFF0F3]"]:hover,
+.spara-management-theme [class~="hover:bg-[#FFE4D2]"]:hover,
+.spara-management-theme [class~="hover:bg-pink-50"]:hover,
+.spara-management-theme [class~="hover:bg-pink-100"]:hover,
+.spara-management-theme [class~="hover:bg-orange-50/60"]:hover {
+  background-color: #D7EEE8 !important;
+}
+
+.spara-management-theme [class~="text-[#2D0A18]"],
+.spara-management-theme [class~="text-[#C0254A]"],
+.spara-management-theme [class~="text-[#D85A30]"],
+.spara-management-theme [class~="text-[#862440]"],
+.spara-management-theme [class~="text-pink-500"],
+.spara-management-theme [class~="text-orange-500"],
+.spara-management-theme [class~="text-purple-600"] {
+  color: #126A64 !important;
+}
+
+.spara-management-theme [class~="text-pink-100"],
+.spara-management-theme [class~="text-pink-200"] {
+  color: #D8EEE8 !important;
+}
+
+.spara-management-theme [class~="text-[#FFEDDD]"] {
+  color: #F7FBF9 !important;
+}
+
+.spara-management-theme [class~="hover:text-[#C0254A]"]:hover {
+  color: #126A64 !important;
+}
+
+.spara-management-theme .group:hover [class~="group-hover:text-pink-400"] {
+  color: #20A99A !important;
+}
+
+.spara-management-theme [class~="border-pink-50"],
+.spara-management-theme [class~="border-pink-100"],
+.spara-management-theme [class~="border-pink-200"],
+.spara-management-theme [class~="border-pink-300"],
+.spara-management-theme [class~="border-[#862440]"],
+.spara-management-theme [class~="border-[#C0254A]/20"],
+.spara-management-theme [class~="border-[#D85A30]/30"] {
+  border-color: #C9DED8 !important;
+}
+
+.spara-management-theme [class~="hover:border-pink-200"]:hover,
+.spara-management-theme [class~="hover:border-pink-400"]:hover,
+.spara-management-theme [class~="hover:border-[#C0254A]"]:hover,
+.spara-management-theme [class~="hover:border-[#C0254A]/40"]:hover,
+.spara-management-theme [class~="hover:border-[#D85A30]/50"]:hover {
+  border-color: #20A99A !important;
+}
+
+.spara-management-theme [class~="focus:border-[#C0254A]"]:focus,
+.spara-management-theme [class~="focus:border-[#D85A30]"]:focus {
+  border-color: #20A99A !important;
+}
+
+.spara-management-theme [class~="focus:ring-pink-300"]:focus,
+.spara-management-theme [class~="focus:ring-[#862440]"]:focus,
+.spara-management-theme [class~="focus:ring-[#D85A30]/40"]:focus,
+.spara-management-theme [class~="focus-visible:ring-[#D85A30]"]:focus-visible {
+  --tw-ring-color: #20A99A !important;
+}
+
+.spara-management-theme .custom-scroll::-webkit-scrollbar-thumb {
+  background-color: #20A99A;
+}
+
+.spara-management-theme .custom-scroll::-webkit-scrollbar-track {
+  background-color: #E8F4F1;
+}

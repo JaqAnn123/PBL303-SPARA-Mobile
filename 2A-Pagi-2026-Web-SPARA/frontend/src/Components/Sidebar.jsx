@@ -131,7 +131,7 @@ const roleAliases = {
   head: "kepala",
 };
 
-const Sidebar = () => {
+const Sidebar = ({ tealTheme: tealThemeOverride } = {}) => {
   const { currentUser, setCurrentUser, setToken } = useStateContext();
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -140,8 +140,33 @@ const Sidebar = () => {
 
   const backendRole = currentUser?.role?.toLowerCase();
   const role = roleAliases[backendRole] || backendRole || "loading";
+  const tealTheme =
+    tealThemeOverride ?? (role === "admin" || role === "kepala");
   const menus = menuByRole[role] || menuByRole["loading"];
   const currentPath = window.location.pathname;
+  const sidebarColors = tealTheme
+    ? {
+        background: "bg-[#1B4F4A]",
+        hover: "hover:bg-[#126A64]",
+        profile: "bg-[#126A6455]",
+        profileHover: "hover:bg-[#164844]",
+        profileTextHover: "group-hover:text-[#E8FFF9]",
+        active: "bg-[#126A64] font-bold",
+        menuText: "text-[#E8FFF9]",
+        badge: "bg-[#126A64] text-[#E8FFF9]",
+        avatarBorder: "border-[#1B4F4A]",
+      }
+    : {
+        background: "bg-[#862440]",
+        hover: "hover:bg-[#682B3C]",
+        profile: "bg-[#6d1c3055]",
+        profileHover: "hover:bg-[#6d1c30]",
+        profileTextHover: "group-hover:text-[#FFEDDD]",
+        active: "bg-[#682B3C] font-bold",
+        menuText: "text-[#FFEDDD]",
+        badge: "bg-[#682B3C] text-[#FFEDDD]",
+        avatarBorder: "border-[#862440]",
+      };
 
   // Tutup sidebar saat resize ke desktop
   useEffect(() => {
@@ -191,7 +216,7 @@ const Sidebar = () => {
         </div>
         {/* Tombol tutup — hanya tampil di mobile */}
         <button
-          className="lg:hidden p-1 rounded-md hover:bg-[#682B3C] transition-colors"
+          className={`lg:hidden p-1 rounded-md ${sidebarColors.hover} transition-colors`}
           onClick={() => setIsOpen(false)}
           aria-label="Tutup menu"
         >
@@ -204,9 +229,9 @@ const Sidebar = () => {
       {/* ── Profile Card (di bawah logo, di atas menu) ── */}
       <div
         onClick={() => { setShowProfileModal(true); setIsOpen(false); }}
-        className="mx-1 mt-3 flex flex-row items-center gap-3 p-3 rounded-xl cursor-pointer
-                   transition-all duration-200 hover:bg-[#6d1c30] bg-[#6d1c3055]
-                   border border-white/10 group"
+        className={`mx-1 mt-3 flex flex-row items-center gap-3 p-3 rounded-xl cursor-pointer
+                   transition-all duration-200 ${sidebarColors.profileHover} ${sidebarColors.profile}
+                   border border-white/10 group`}
       >
         {/* Avatar */}
         <div className="relative shrink-0">
@@ -222,15 +247,19 @@ const Sidebar = () => {
             )}
           </div>
           {/* Online dot */}
-          <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 border-2 border-[#862440] rounded-full" />
+          <span
+            className={`absolute bottom-0 right-0 w-3 h-3 bg-green-400 border-2 ${sidebarColors.avatarBorder} rounded-full`}
+          />
         </div>
 
         {/* Info */}
         <div className="flex-1 min-w-0">
-          <h1 className="text-[14px] font-semibold truncate text-white leading-tight group-hover:text-[#FFEDDD] transition-colors">
+          <h1 className={`text-[14px] font-semibold truncate text-white leading-tight ${sidebarColors.profileTextHover} transition-colors`}>
             {currentUser?.name || "Nama Pengguna"}
           </h1>
-          <span className="inline-block mt-0.5 bg-[#682B3C] text-[#FFEDDD] text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize">
+          <span
+            className={`inline-block mt-0.5 ${sidebarColors.badge} text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize`}
+          >
             {role}
           </span>
         </div>
@@ -249,8 +278,8 @@ const Sidebar = () => {
               key={menu.href + menu.label}
               href={menu.href}
               onClick={() => setIsOpen(false)}
-              className={`flex flex-row gap-3 items-center p-4 rounded-lg text-[#FFEDDD] transition-colors
-                ${isActive ? "bg-[#682B3C] font-bold" : "hover:bg-[#682B3C]"}`}
+              className={`flex flex-row gap-3 items-center p-4 rounded-lg ${sidebarColors.menuText} transition-colors
+                ${isActive ? sidebarColors.active : sidebarColors.hover}`}
             >
               <Icon icon={menu.icon} width="28" height="28" />
               <span className="text-[18px] font-semibold">{menu.label}</span>
@@ -277,15 +306,19 @@ const Sidebar = () => {
   return (
     <>
       {/* ── DESKTOP SIDEBAR (lg ke atas) ── */}
-      <div className="hidden lg:flex min-w-[300px] w-[300px] h-screen fixed top-0 left-0 overflow-y-auto bg-[#862440] text-white flex-col ">
+      <div
+        className={`hidden lg:flex min-w-[300px] w-[300px] h-screen fixed top-0 left-0 overflow-y-auto ${sidebarColors.background} text-white flex-col`}
+      >
         {renderSidebarContent()}
       </div>
 
       {/* ── MOBILE: TOPBAR dengan tombol hamburger ── */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-[#862440] text-white flex flex-row items-center px-4 py-2 shadow-md h-[56px]">
+      <div
+        className={`lg:hidden fixed top-0 left-0 right-0 z-40 ${sidebarColors.background} text-white flex flex-row items-center px-4 py-2 shadow-md h-[56px]`}
+      >
         <button
           onClick={() => setIsOpen(true)}
-          className="p-1 rounded-md hover:bg-[#682B3C] transition-colors"
+          className={`p-1 rounded-md ${sidebarColors.hover} transition-colors`}
           aria-label="Buka menu"
         >
           <Icon icon="mdi:menu" width="30" />
@@ -313,7 +346,7 @@ const Sidebar = () => {
 
       {/* ── MOBILE: DRAWER PANEL ── */}
       <div
-        className={`lg:hidden fixed top-0 left-0 z-50 h-screen w-[300px] bg-[#862440] text-white overflow-y-auto
+        className={`lg:hidden fixed top-0 left-0 z-50 h-screen w-[300px] ${sidebarColors.background} text-white overflow-y-auto
                     transform transition-transform duration-300 ease-in-out
                     ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
@@ -328,8 +361,14 @@ const Sidebar = () => {
             onClick={cancelLogout}
           />
           <div className="relative bg-white rounded-2xl shadow-2xl p-8 w-[320px] mx-4 flex flex-col items-center gap-4 z-10">
-            <div className="bg-[#FFF0F3] rounded-full p-4">
-              <Icon icon="uil:signout" width="40" color="#862440" />
+            <div
+              className={`rounded-full p-4 ${tealTheme ? "bg-[#E8F4F1]" : "bg-[#FFF0F3]"}`}
+            >
+              <Icon
+                icon="uil:signout"
+                width="40"
+                color={tealTheme ? "#126A64" : "#862440"}
+              />
             </div>
             <h2 className="text-[18px] font-bold text-gray-800 text-center">
               Konfirmasi Keluar
@@ -340,13 +379,21 @@ const Sidebar = () => {
             <div className="flex flex-row gap-3 w-full mt-2">
               <button
                 onClick={cancelLogout}
-                className="flex-1 py-2 rounded-lg border border-[#862440] text-[#862440] font-semibold hover:bg-[#FFF0F3] transition-colors"
+                className={`flex-1 py-2 rounded-lg border font-semibold transition-colors ${
+                  tealTheme
+                    ? "border-[#126A64] text-[#126A64] hover:bg-[#E8F4F1]"
+                    : "border-[#862440] text-[#862440] hover:bg-[#FFF0F3]"
+                }`}
               >
                 Batal
               </button>
               <button
                 onClick={confirmLogout}
-                className="flex-1 py-2 rounded-lg bg-[#862440] text-white font-semibold hover:bg-[#6a1c32] transition-colors"
+                className={`flex-1 py-2 rounded-lg text-white font-semibold transition-colors ${
+                  tealTheme
+                    ? "bg-[#126A64] hover:bg-[#0F554F]"
+                    : "bg-[#862440] hover:bg-[#6a1c32]"
+                }`}
               >
                 Keluar
               </button>

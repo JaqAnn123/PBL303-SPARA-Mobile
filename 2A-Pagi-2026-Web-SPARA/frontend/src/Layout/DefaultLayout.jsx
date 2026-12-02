@@ -6,9 +6,12 @@ import { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import Toast from '../Components/Toast';
 import Cookies from "js-cookie";
+import "./ManagementTheme.css";
 
 const DefaultLayout = () => {
-    const { setToken, userToken, setCurrentUser, userToe, setLoading } = useStateContext();
+    const { setToken, userToken, setCurrentUser, userToe, setLoading, currentUser } = useStateContext();
+    const role = currentUser?.role?.toLowerCase();
+    const isManagementTheme = role === "admin" || role === "head" || role === "kepala";
    
     if (!userToken) {
         return <Navigate to="/login" />
@@ -32,7 +35,7 @@ const DefaultLayout = () => {
     }, []);
 
     return (
-        <div >
+        <div className={isManagementTheme ? "spara-management-theme" : undefined}>
             <Toast />
             <Outlet />
         </div>

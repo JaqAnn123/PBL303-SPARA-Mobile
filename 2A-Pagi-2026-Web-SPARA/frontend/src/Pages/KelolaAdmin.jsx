@@ -321,7 +321,7 @@ const KelolaAdmin = () => {
             <div className="bg-gradient-to-r relative h-[140px] from-[#FF3A72] to-[#C62E4D] p-4 rounded-2xl shadow">
               <Icon
                 icon="mingcute:projector-line"
-                className="absolute -top-4 -right-0 text-[#E75072]/50 z-0"
+                className="absolute -top-4 -right-0 text-white/50 z-0"
                 width="160"
               />
               <div className="relative z-10">
@@ -333,7 +333,7 @@ const KelolaAdmin = () => {
             <div className="bg-gradient-to-b relative h-[140px] from-[#FF3A72] to-[#C62E4D] p-4 rounded-2xl shadow">
               <Icon
                 icon="material-symbols:meeting-room-outline-rounded"
-                className="absolute -top-2 -right-0 text-[#E75072]/50 z-0"
+                className="absolute -top-2 -right-0 text-white/50 z-0"
                 width="160"
               />
               <div className="relative z-10">
@@ -345,7 +345,7 @@ const KelolaAdmin = () => {
             <div className="bg-gradient-to-l relative h-[140px] from-[#FF3A72] to-[#C62E4D] p-4 rounded-2xl shadow">
               <Icon
                 icon="streamline-ultimate:task-list-approve-bold"
-                className="absolute top-1 right-2 text-[#FF6386]/40 z-0"
+                className="absolute top-1 right-2 text-white/40 z-0"
                 width="130"
               />
               <div className="relative z-10">
