@@ -216,7 +216,7 @@ const Sidebar = ({ greenTheme: greenThemeOverride }) => {
         onClick={() => { setShowProfileModal(true); setIsOpen(false); }}
         className={`mx-1 mt-3 flex flex-row items-center gap-3 p-3 rounded-xl cursor-pointer
                    transition-all duration-200
-                   ${greenTheme ? "hover:bg-[#126a64] bg-[#1b4f4a]" : "hover:bg-[#6d1c30] bg-[#6d1c3055]"}
+                   bg-[#1b4f4a] hover:bg-[#126a64]
                    border border-white/10 group`}
       >
         {/* Avatar */}
@@ -233,7 +233,7 @@ const Sidebar = ({ greenTheme: greenThemeOverride }) => {
             )}
           </div>
           {/* Online dot */}
-          <span className={`absolute bottom-0 right-0 w-3 h-3 bg-green-400 border-2 ${greenTheme ? "border-[#064b45]" : "border-[#862440]"} rounded-full`} />
+          <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 border-2 border-[#1b4f4a] rounded-full" />
         </div>
 
         {/* Info */}
@@ -241,7 +241,7 @@ const Sidebar = ({ greenTheme: greenThemeOverride }) => {
           <h1 className="text-[14px] font-semibold truncate text-white leading-tight group-hover:text-[#FFEDDD] transition-colors">
             {currentUser?.name || "Nama Pengguna"}
           </h1>
-          <span className={`inline-block mt-0.5 ${greenTheme ? "bg-[#126a64] text-[#e8fff9]" : "bg-[#682B3C] text-[#FFEDDD]"} text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize`}>
+          <span className="inline-block mt-0.5 bg-[#126a64] text-[#e8fff9] text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize">
             {role === "pic" ? "PIC" : role}
           </span>
         </div>

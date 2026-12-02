@@ -142,7 +142,7 @@ const ModalProfile = ({ onClose }) => {
         className="modal-animate relative bg-white rounded-3xl shadow-2xl w-full max-w-[390px] max-h-[92vh] overflow-hidden flex flex-col"
       >
         {/* ══ HEADER GRADIENT ══ */}
-        <div className="relative bg-gradient-to-br from-[#862440] via-[#9e2b4d] to-[#4a0e20] pt-5 pb-8 px-5 flex-shrink-0">
+        <div className="relative bg-gradient-to-br from-[#126a64] via-[#1b4f4a] to-[#064b45] pt-5 pb-8 px-5 flex-shrink-0">
           {/* Decorative blobs */}
           <div className="absolute top-0 right-0 w-36 h-36 rounded-full bg-white/5 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-28 h-28 rounded-full bg-white/5 translate-y-1/2 -translate-x-1/2 pointer-events-none" />
@@ -183,7 +183,7 @@ const ModalProfile = ({ onClose }) => {
 
             {/* Avatar circle */}
             <div className="relative">
-              <div className="w-20 h-20 rounded-full ring-4 ring-[#862440]/20 shadow-md bg-gray-100 flex items-center justify-center overflow-hidden">
+              <div className="w-20 h-20 rounded-full ring-4 ring-[#126a64]/20 shadow-md bg-gray-100 flex items-center justify-center overflow-hidden">
                 {avatarSrc ? (
                   <img
                     src={avatarSrc}
@@ -208,7 +208,7 @@ const ModalProfile = ({ onClose }) => {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current.click()}
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#862440]/10 hover:bg-[#862440]/20 text-[#862440] border border-[#862440]/20 transition-all"
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#e8f5f1] hover:bg-[#d7eee7] text-[#126a64] border border-[#c9e2da] transition-all"
                 >
                   <Icon icon="mdi:camera-outline" width="14" />
                   Ubah Foto Profil
@@ -218,7 +218,7 @@ const ModalProfile = ({ onClose }) => {
                   <button
                     onClick={handleUpload}
                     disabled={isUploading}
-                    className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#862440] hover:bg-[#6d1c30] text-white transition-all disabled:opacity-60"
+                    className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#126a64] hover:bg-[#064b45] text-white transition-all disabled:opacity-60"
                   >
                     {isUploading ? (
                       <><Icon icon="mdi:loading" width="13" className="animate-spin" /> Mengunggah...</>
@@ -242,7 +242,7 @@ const ModalProfile = ({ onClose }) => {
               <h3 className="text-[17px] font-bold text-gray-800 leading-tight">
                 {currentUser?.name || "Nama Pengguna"}
               </h3>
-              <span className="inline-block mt-1 px-3 py-0.5 rounded-full bg-[#862440]/10 text-[#862440] text-[11px] font-semibold font-mono tracking-wider">
+              <span className="inline-block mt-1 px-3 py-0.5 rounded-full bg-[#e8f5f1] text-[#126a64] text-[11px] font-semibold font-mono tracking-wider">
                 {currentUser?.id_number || "—"}
               </span>
             </div>
@@ -264,8 +264,8 @@ const ModalProfile = ({ onClose }) => {
               <div className="space-y-3 mb-5">
                 {/* Email */}
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100">
-                  <div className="w-9 h-9 rounded-lg bg-[#862440]/10 flex items-center justify-center shrink-0">
-                    <Icon icon="material-symbols:mail-outline" width="18" className="text-[#862440]" />
+                  <div className="w-9 h-9 rounded-lg bg-[#e8f5f1] flex items-center justify-center shrink-0">
+                    <Icon icon="material-symbols:mail-outline" width="18" className="text-[#126a64]" />
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">Email</span>
@@ -277,8 +277,8 @@ const ModalProfile = ({ onClose }) => {
 
                 {/* Nomor Telepon */}
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100">
-                  <div className="w-9 h-9 rounded-lg bg-[#862440]/10 flex items-center justify-center shrink-0">
-                    <Icon icon="material-symbols:call-outline" width="18" className="text-[#862440]" />
+                  <div className="w-9 h-9 rounded-lg bg-[#e8f5f1] flex items-center justify-center shrink-0">
+                    <Icon icon="material-symbols:call-outline" width="18" className="text-[#126a64]" />
                   </div>
                   <div className="flex flex-col min-w-0 flex-1">
                     <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">No. Telepon</span>
@@ -288,7 +288,7 @@ const ModalProfile = ({ onClose }) => {
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value)}
                         disabled={isUpdatingPhone}
-                        className="text-[13px] font-semibold text-gray-700 border-b-2 border-[#862440] focus:outline-none bg-transparent py-0.5 w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        className="text-[13px] font-semibold text-gray-700 border-b-2 border-[#126a64] focus:outline-none bg-transparent py-0.5 w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         autoFocus
                       />
                     ) : (
@@ -328,7 +328,7 @@ const ModalProfile = ({ onClose }) => {
                     ) : (
                       <button
                         onClick={() => setIsEditingPhone(true)}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#862440]/10 text-[#862440] hover:bg-[#862440]/20 transition-colors"
+                        className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#e8f5f1] text-[#126a64] hover:bg-[#d7eee7] transition-colors"
                         title="Ubah Nomor"
                       >
                         <Icon icon="material-symbols:edit-outline" width="16" />
@@ -342,7 +342,7 @@ const ModalProfile = ({ onClose }) => {
               <button
                 type="button"
                 onClick={() => setShowPasswordForm(true)}
-                className="w-full py-3 rounded-xl border-2 border-[#862440] text-[#862440] font-semibold text-[14px] hover:bg-[#FFF0F3] transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-xl border-2 border-[#126a64] text-[#126a64] font-semibold text-[14px] hover:bg-[#e8f5f1] transition-all flex items-center justify-center gap-2"
               >
                 <Icon icon="material-symbols:lock-outline" width="18" />
                 Ubah Password
@@ -355,7 +355,7 @@ const ModalProfile = ({ onClose }) => {
               <button
                 type="button"
                 onClick={() => setShowPasswordForm(false)}
-                className="flex items-center gap-1.5 text-[13px] text-[#862440] font-semibold hover:underline mb-5"
+                className="flex items-center gap-1.5 text-[13px] text-[#126a64] font-semibold hover:underline mb-5"
               >
                 <Icon icon="mdi:arrow-left" width="16" />
                 Kembali ke Profil
@@ -372,7 +372,7 @@ const ModalProfile = ({ onClose }) => {
                       type={showCurrentPw ? "text" : "password"}
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="w-full rounded-xl border-2 border-gray-100 focus:border-[#862440] px-4 py-2.5 text-[13px] text-gray-700 outline-none transition-colors pr-10"
+                      className="w-full rounded-xl border-2 border-gray-100 focus:border-[#126a64] px-4 py-2.5 text-[13px] text-gray-700 outline-none transition-colors pr-10"
                       placeholder="Masukkan password lama"
                     />
                     <button
@@ -395,7 +395,7 @@ const ModalProfile = ({ onClose }) => {
                       type={showNewPw ? "text" : "password"}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full rounded-xl border-2 border-gray-100 focus:border-[#862440] px-4 py-2.5 text-[13px] text-gray-700 outline-none transition-colors pr-10"
+                      className="w-full rounded-xl border-2 border-gray-100 focus:border-[#126a64] px-4 py-2.5 text-[13px] text-gray-700 outline-none transition-colors pr-10"
                       placeholder="Masukkan password baru"
                     />
                     <button
@@ -418,7 +418,7 @@ const ModalProfile = ({ onClose }) => {
                       type={showConfirmPw ? "text" : "password"}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full rounded-xl border-2 border-gray-100 focus:border-[#862440] px-4 py-2.5 text-[13px] text-gray-700 outline-none transition-colors pr-10"
+                      className="w-full rounded-xl border-2 border-gray-100 focus:border-[#126a64] px-4 py-2.5 text-[13px] text-gray-700 outline-none transition-colors pr-10"
                       placeholder="Ulangi password baru"
                     />
                     <button
@@ -441,7 +441,7 @@ const ModalProfile = ({ onClose }) => {
                   type="button"
                   onClick={handleUpdatePassword}
                   disabled={isUpdatingPassword}
-                  className="w-full rounded-xl bg-[#862440] px-4 py-3 text-[14px] font-bold text-white hover:bg-[#6d1c30] transition-all disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
+                  className="w-full rounded-xl bg-[#126a64] px-4 py-3 text-[14px] font-bold text-white hover:bg-[#064b45] transition-all disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
                 >
                   {isUpdatingPassword ? (
                     <><Icon icon="mdi:loading" width="16" className="animate-spin" /> Menyimpan...</>
