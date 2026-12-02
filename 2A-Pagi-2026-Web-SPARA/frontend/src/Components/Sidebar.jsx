@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import logo2 from "../Pages/Assets/logo2.png";
+import logoGelap from "../assets/logo_gelap.png";
 import { Icon } from "@iconify/react";
 import { useStateContext } from "../Contexts/context.jsx";
 import axiosClient from "../axios";
@@ -131,7 +132,7 @@ const roleAliases = {
   head: "kepala",
 };
 
-const Sidebar = () => {
+const Sidebar = ({ greenTheme = false }) => {
   const { currentUser, setCurrentUser, setToken } = useStateContext();
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -142,6 +143,8 @@ const Sidebar = () => {
   const role = roleAliases[backendRole] || backendRole || "loading";
   const menus = menuByRole[role] || menuByRole["loading"];
   const currentPath = window.location.pathname;
+  const sidebarBackground = greenTheme ? "bg-[#064b45]" : "bg-[#862440]";
+  const sidebarHover = greenTheme ? "bg-[#126a64]" : "bg-[#682B3C]";
 
   // Tutup sidebar saat resize ke desktop
   useEffect(() => {
@@ -181,7 +184,13 @@ const Sidebar = () => {
       {/* Header / Logo */}
       <div className="flex flex-row items-center justify-between pt-3 pb-2">
         <div className="flex flex-row items-center">
-          <img src={logo2} className="w-[88px]" alt="Logo" />
+          {greenTheme ? (
+            <div className="w-[76px] h-[48px] rounded-lg overflow-hidden">
+              <img src={logoGelap} className="w-full h-full object-cover scale-[1.22]" alt="Logo SPARA" />
+            </div>
+          ) : (
+            <img src={logo2} className="w-[88px]" alt="Logo" />
+          )}
           <div>
             <h1 className="text-xl font-bold">SPARA</h1>
             <h3 className="text-[#B1B1B1] text-[12px]">
@@ -191,7 +200,7 @@ const Sidebar = () => {
         </div>
         {/* Tombol tutup — hanya tampil di mobile */}
         <button
-          className="lg:hidden p-1 rounded-md hover:bg-[#682B3C] transition-colors"
+          className={`lg:hidden p-1 rounded-md ${greenTheme ? "hover:bg-[#126a64]" : "hover:bg-[#682B3C]"} transition-colors`}
           onClick={() => setIsOpen(false)}
           aria-label="Tutup menu"
         >
@@ -204,9 +213,10 @@ const Sidebar = () => {
       {/* ── Profile Card (di bawah logo, di atas menu) ── */}
       <div
         onClick={() => { setShowProfileModal(true); setIsOpen(false); }}
-        className="mx-1 mt-3 flex flex-row items-center gap-3 p-3 rounded-xl cursor-pointer
-                   transition-all duration-200 hover:bg-[#6d1c30] bg-[#6d1c3055]
-                   border border-white/10 group"
+        className={`mx-1 mt-3 flex flex-row items-center gap-3 p-3 rounded-xl cursor-pointer
+                   transition-all duration-200
+                   ${greenTheme ? "hover:bg-[#126a64] bg-[#1b4f4a]" : "hover:bg-[#6d1c30] bg-[#6d1c3055]"}
+                   border border-white/10 group`}
       >
         {/* Avatar */}
         <div className="relative shrink-0">
@@ -222,7 +232,7 @@ const Sidebar = () => {
             )}
           </div>
           {/* Online dot */}
-          <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 border-2 border-[#862440] rounded-full" />
+          <span className={`absolute bottom-0 right-0 w-3 h-3 bg-green-400 border-2 ${greenTheme ? "border-[#064b45]" : "border-[#862440]"} rounded-full`} />
         </div>
 
         {/* Info */}
@@ -230,7 +240,7 @@ const Sidebar = () => {
           <h1 className="text-[14px] font-semibold truncate text-white leading-tight group-hover:text-[#FFEDDD] transition-colors">
             {currentUser?.name || "Nama Pengguna"}
           </h1>
-          <span className="inline-block mt-0.5 bg-[#682B3C] text-[#FFEDDD] text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize">
+          <span className={`inline-block mt-0.5 ${greenTheme ? "bg-[#126a64] text-[#e8fff9]" : "bg-[#682B3C] text-[#FFEDDD]"} text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize`}>
             {role}
           </span>
         </div>
@@ -249,8 +259,8 @@ const Sidebar = () => {
               key={menu.href + menu.label}
               href={menu.href}
               onClick={() => setIsOpen(false)}
-              className={`flex flex-row gap-3 items-center p-4 rounded-lg text-[#FFEDDD] transition-colors
-                ${isActive ? "bg-[#682B3C] font-bold" : "hover:bg-[#682B3C]"}`}
+              className={`flex flex-row gap-3 items-center p-4 rounded-lg ${greenTheme ? "text-[#e8fff9]" : "text-[#FFEDDD]"} transition-colors
+                ${isActive ? `${sidebarHover} font-bold` : greenTheme ? "hover:bg-[#126a64]" : "hover:bg-[#682B3C]"}`}
             >
               <Icon icon={menu.icon} width="28" height="28" />
               <span className="text-[18px] font-semibold">{menu.label}</span>
@@ -263,9 +273,9 @@ const Sidebar = () => {
       <div className="mt-auto mb-5 px-1">
         <button
           onClick={handleLogoutClick}
-          className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-white/15
+          className={`flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-white/15
                      text-white/70 text-[13px] font-medium
-                     hover:bg-red-700/30 hover:text-white hover:border-red-400/40 transition-all duration-200"
+                     ${greenTheme ? "hover:bg-[#126a64] hover:text-white hover:border-[#20a99a]" : "hover:bg-red-700/30 hover:text-white hover:border-red-400/40"} transition-all duration-200`}
         >
           <Icon icon="material-symbols:logout-rounded" width="18" />
           Keluar Aplikasi
@@ -277,21 +287,27 @@ const Sidebar = () => {
   return (
     <>
       {/* ── DESKTOP SIDEBAR (lg ke atas) ── */}
-      <div className="hidden lg:flex min-w-[300px] w-[300px] h-screen fixed top-0 left-0 overflow-y-auto bg-[#862440] text-white flex-col ">
+      <div className={`hidden lg:flex min-w-[300px] w-[300px] h-screen fixed top-0 left-0 overflow-y-auto ${sidebarBackground} text-white flex-col`}>
         {renderSidebarContent()}
       </div>
 
       {/* ── MOBILE: TOPBAR dengan tombol hamburger ── */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-[#862440] text-white flex flex-row items-center px-4 py-2 shadow-md h-[56px]">
+      <div className={`lg:hidden fixed top-0 left-0 right-0 z-40 ${sidebarBackground} text-white flex flex-row items-center px-4 py-2 shadow-md h-[56px]`}>
         <button
           onClick={() => setIsOpen(true)}
-          className="p-1 rounded-md hover:bg-[#682B3C] transition-colors"
+          className={`p-1 rounded-md ${greenTheme ? "hover:bg-[#126a64]" : "hover:bg-[#682B3C]"} transition-colors`}
           aria-label="Buka menu"
         >
           <Icon icon="mdi:menu" width="30" />
         </button>
         <div className="flex flex-row items-center ml-3 gap-1">
-          <img src={logo2} className="w-[44px]" alt="Logo" />
+          {greenTheme ? (
+            <div className="w-[44px] h-[34px] rounded-md overflow-hidden">
+              <img src={logoGelap} className="w-full h-full object-cover scale-[1.22]" alt="Logo SPARA" />
+            </div>
+          ) : (
+            <img src={logo2} className="w-[44px]" alt="Logo" />
+          )}
           <div>
             <h1 className="text-[15px] font-bold leading-tight">SPARA</h1>
             <h3 className="text-[#B1B1B1] text-[9px] leading-tight">
@@ -313,7 +329,7 @@ const Sidebar = () => {
 
       {/* ── MOBILE: DRAWER PANEL ── */}
       <div
-        className={`lg:hidden fixed top-0 left-0 z-50 h-screen w-[300px] bg-[#862440] text-white overflow-y-auto
+        className={`lg:hidden fixed top-0 left-0 z-50 h-screen w-[300px] ${sidebarBackground} text-white overflow-y-auto
                     transform transition-transform duration-300 ease-in-out
                     ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
@@ -328,8 +344,8 @@ const Sidebar = () => {
             onClick={cancelLogout}
           />
           <div className="relative bg-white rounded-2xl shadow-2xl p-8 w-[320px] mx-4 flex flex-col items-center gap-4 z-10">
-            <div className="bg-[#FFF0F3] rounded-full p-4">
-              <Icon icon="uil:signout" width="40" color="#862440" />
+            <div className={`${greenTheme ? "bg-[#e8f5f1]" : "bg-[#FFF0F3]"} rounded-full p-4`}>
+              <Icon icon="uil:signout" width="40" color={greenTheme ? "#126a64" : "#862440"} />
             </div>
             <h2 className="text-[18px] font-bold text-gray-800 text-center">
               Konfirmasi Keluar
@@ -340,13 +356,13 @@ const Sidebar = () => {
             <div className="flex flex-row gap-3 w-full mt-2">
               <button
                 onClick={cancelLogout}
-                className="flex-1 py-2 rounded-lg border border-[#862440] text-[#862440] font-semibold hover:bg-[#FFF0F3] transition-colors"
+                className={`flex-1 py-2 rounded-lg border ${greenTheme ? "border-[#126a64] text-[#126a64] hover:bg-[#e8f5f1]" : "border-[#862440] text-[#862440] hover:bg-[#FFF0F3]"} font-semibold transition-colors`}
               >
                 Batal
               </button>
               <button
                 onClick={confirmLogout}
-                className="flex-1 py-2 rounded-lg bg-[#862440] text-white font-semibold hover:bg-[#6a1c32] transition-colors"
+                className={`flex-1 py-2 rounded-lg ${greenTheme ? "bg-[#126a64] hover:bg-[#064b45]" : "bg-[#862440] hover:bg-[#6a1c32]"} text-white font-semibold transition-colors`}
               >
                 Keluar
               </button>

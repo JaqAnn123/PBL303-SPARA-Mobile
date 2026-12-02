@@ -14,16 +14,17 @@ const Dashboard = () => {
 
   const backendRole = currentUser?.role?.toLowerCase() || "";
   const role = backendRole === "head" ? "kepala" : backendRole;
+  const isPic = role === "pic";
 
   return (
-    <div className="bg-gradient-to-b from-[#FFF6F1] to-[#FFD1D1] min-h-screen">
-      <Sidebar />
+    <div className={`${isPic ? "bg-[#f3f8f6]" : "bg-gradient-to-b from-[#FFF6F1] to-[#FFD1D1]"} min-h-screen`}>
+      <Sidebar greenTheme={isPic} />
       <div className="min-w-[300px] min-h-screen flex flex-col px-3">
         <div className="md:p-[50px] p-4 lg:ml-[300px]">
           {role === "admin" || role === "kepala" ? (
             <DashboardAdmin isHead={role === "kepala"} />
           ) : (
-            <DashboardPeminjam />
+            <DashboardPeminjam isPic={isPic} />
           )}
         </div>
       </div>
