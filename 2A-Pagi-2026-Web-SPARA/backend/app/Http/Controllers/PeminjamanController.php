@@ -274,7 +274,13 @@ class PeminjamanController extends Controller
 
     public function getPersetujuanList()
     {
-        $list = Persetujuan::where(function ($q) {
+        $list = Persetujuan::with([
+                'loan.peminjam',
+                'loan.ruangan.picUser',
+                'loan.alat.picUser',
+                'user',
+            ])
+            ->where(function ($q) {
                 $q->where('approver_id_number', request()->user()->id_number);
                 if (request()->user()->role === 'admin') {
                     $q->orWhereNull('approver_id_number');
@@ -365,10 +371,41 @@ class PeminjamanController extends Controller
             $query->where('approval_status', $request->status);
         }
 
+        $statusCounts = (clone $query)
+            ->reorder()
+            ->select('approval_status')
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy('approval_status')
+            ->pluck('total', 'approval_status')
+            ->map(fn ($total) => (int) $total)
+            ->all();
+
+        $dailyCounts = (clone $query)
+            ->reorder()
+            ->select('activity_date', 'approval_status')
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy('activity_date', 'approval_status')
+            ->orderBy('activity_date')
+            ->get()
+            ->map(fn ($row) => [
+                'activity_date' => $row->activity_date?->toDateString(),
+                'approval_status' => $row->approval_status,
+                'total' => (int) $row->total,
+            ]);
+
         $perPage = min((int) $request->input('per_page', 15), 100);
         $data    = $query->paginate($perPage);
 
-        return response()->json(['success' => true, 'meta' => $this->buildMeta($request, $acuan), 'data' => $data]);
+        return response()->json([
+            'success' => true,
+            'meta' => $this->buildMeta($request, $acuan),
+            'summary' => [
+                'total' => $data->total(),
+                'by_status' => $statusCounts,
+                'by_date' => $dailyCounts,
+            ],
+            'data' => $data,
+        ]);
     }
 
     private function buildMeta(Request $request, Carbon $acuan): array

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
+import axiosClient from "../axios";
 import bekgron from "../assets/bg.jpg";
 import logo from "../assets/logo.png";
 import githap from "../assets/githap.png";
@@ -89,7 +90,7 @@ function useInView(threshold = 0.15) {
   return [ref, inView];
 }
 
-function StatCard({ label, desc, value, suffix = "+" }) {
+function StatCard({ label, desc, value, loading, error, suffix = "+" }) {
   const [ref, inView] = useInView(0.3);
   const count = useCountUp(value, 1800, inView);
 
@@ -101,7 +102,13 @@ function StatCard({ label, desc, value, suffix = "+" }) {
       }`}
     >
       <div className="text-5xl font-extrabold tracking-tight">
-        {value ? `${count}${suffix}` : <span className="inline-block w-16 h-10 bg-white/20 rounded-lg animate-pulse" />}
+        {loading ? (
+          <span className="inline-block w-16 h-10 bg-white/20 rounded-lg animate-pulse" />
+        ) : error ? (
+          "—"
+        ) : (
+          `${count}${suffix}`
+        )}
       </div>
       <p className="mt-2 font-semibold text-sm">{label}</p>
       <p className="text-xs opacity-50 mt-1">{desc}</p>
@@ -149,12 +156,18 @@ export default function LandingPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const [stats, setStats] = useState({ alat: 0, ruangan: 0, users: 0 });
+  const [stats, setStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [statsError, setStatsError] = useState(false);
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/public-stats")
-      .then((r) => r.json())
-      .then((data) => setStats(data))
-      .catch(() => setStats({ alat: 50, ruangan: 20, users: 200 }));
+    axiosClient
+      .get("/public-stats")
+      .then(({ data }) => setStats(data))
+      .catch((error) => {
+        console.error("Gagal memuat statistik publik:", error);
+        setStatsError(true);
+      })
+      .finally(() => setStatsLoading(false));
   }, []);
 
   const heroRef = useRef(null);
@@ -256,10 +269,11 @@ export default function LandingPage() {
         </FadeIn>
 
         <div className="grid grid-cols-3 gap-6 mt-12 max-w-3xl mx-auto px-6">
-          <StatCard label="Peralatan Tersedia" desc="Proyektor, kamera, mikrofon, dll." value={stats.alat} />
-          <StatCard label="Pengguna Terdaftar" desc="Mahasiswa, dosen, pegawai, dll." value={stats.users} />
-          <StatCard label="Ruangan Tersedia"   desc="Auditorium, kelas, lab, dll."      value={stats.ruangan} />
+          <StatCard label="Peralatan Tersedia" desc="Proyektor, kamera, mikrofon, dll." value={stats?.alat ?? 0} loading={statsLoading} error={statsError} />
+          <StatCard label="Pengguna Terdaftar" desc="Mahasiswa, dosen, pegawai, dll." value={stats?.users ?? 0} loading={statsLoading} error={statsError} />
+          <StatCard label="Ruangan Tersedia"   desc="Auditorium, kelas, lab, dll."      value={stats?.ruangan ?? 0} loading={statsLoading} error={statsError} />
         </div>
+        {statsError && <p className="mt-4 text-sm text-white/70">Statistik belum dapat dimuat.</p>}
 
         <FadeIn delay={200}>
           <Link to="/login">

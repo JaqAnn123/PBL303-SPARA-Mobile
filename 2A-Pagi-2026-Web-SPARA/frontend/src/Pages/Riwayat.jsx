@@ -21,6 +21,42 @@ const formatRentangTanggal = (item) => {
 };
 const formatJam = (jam) => jam?.slice(0, 5) ?? "-";
 
+const statusRiwayat = {
+  pending: "menunggu",
+  approved: "disetujui",
+  rejected: "ditolak",
+  cancelled: "dibatalkan",
+};
+
+const mapStatusRiwayat = (status) => statusRiwayat[status] ?? status ?? "";
+
+const mapPeminjamanRiwayat = (loan) => ({
+  ...loan,
+  id_peminjaman: loan.loan_id,
+  id_ruangan: loan.room_id,
+  id_alat: loan.equipment_id,
+  ruangan: loan.room,
+  alat: loan.equipment,
+  name_kegiatan: loan.activity_name,
+  jenis_kegiatan: loan.activity_type,
+  hari_tanggal: loan.activity_date,
+  tanggal_mulai: loan.start_date,
+  tanggal_selesai: loan.end_date,
+  jam_mulai: loan.start_time,
+  jam_selesai: loan.end_time,
+  keterangan: loan.notes,
+  status_persetujuan: mapStatusRiwayat(loan.approval_status),
+  persetujuans: Array.isArray(loan.persetujuans)
+    ? loan.persetujuans.map((approval) => ({
+        ...approval,
+        status_persetujuan: mapStatusRiwayat(approval.approval_status),
+        penyetuju: approval.approver,
+        role_penyetuju: approval.approver_role,
+        phone_penyetuju: approval.approver_phone,
+      }))
+    : [],
+});
+
 const formatWA = (phone) => {
   if (!phone) return null;
   const cleaned = String(phone).replace(/\D/g, "");
@@ -297,6 +333,8 @@ const ModalBatal = ({ item, onClose, onConfirm, loading }) => {
 const Riwayat = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
+  const [fetchAttempt, setFetchAttempt] = useState(0);
   const [filterType, setFilterType] = useState("ruangan");
   const [statusFilter, setStatusFilter] = useState("");
   const [search, setSearch] = useState("");
@@ -307,12 +345,36 @@ const Riwayat = () => {
   const ITEMS_PER_PAGE = 9;
 
   useEffect(() => {
-    setLoading(true);
+    let active = true;
+
     axiosClient.get("/riwayat")
-      .then((res) => setData(Array.isArray(res.data?.data) ? res.data.data : []))
-      .catch((err) => console.error("Gagal mengambil riwayat:", err))
-      .finally(() => setLoading(false));
-  }, []);
+      .then((res) => {
+        if (!Array.isArray(res.data?.data)) {
+          throw new Error("Respons riwayat tidak valid.");
+        }
+        if (active) {
+          setData(res.data.data.map(mapPeminjamanRiwayat));
+          setFetchError(false);
+        }
+      })
+      .catch((err) => {
+        console.error("Gagal mengambil riwayat:", err);
+        if (active) setFetchError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [fetchAttempt]);
+
+  const retryFetch = () => {
+    setLoading(true);
+    setFetchError(false);
+    setFetchAttempt((attempt) => attempt + 1);
+  };
 
   const stats = useMemo(() => {
     const scope = filterType === "ruangan"
@@ -427,6 +489,13 @@ const Riwayat = () => {
           {loading ? (
             <div className="text-center py-16 text-[#C92B58] text-sm">
               <Icon icon="mdi:loading" className="animate-spin inline mr-2" width={20} />Memuat data...
+            </div>
+          ) : fetchError ? (
+            <div className="text-center py-16 text-red-500 text-sm">
+              <p>Gagal memuat riwayat peminjaman.</p>
+              <button onClick={retryFetch} className="mt-2 underline">
+                Coba lagi
+              </button>
             </div>
           ) : pageData.length === 0 ? (
             <div className="text-center py-16 text-gray-400 text-sm">Tidak ada data ditemukan.</div>

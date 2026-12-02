@@ -10,15 +10,15 @@ class AlatResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'          => $this->id_alat,
-            'kode_alat'   => $this->kode_alat,
-            'name_alat'   => $this->name_alat,
-            'deskripsi_alat' => $this->deskripsi_alat,
-            'status_alat' => $this->status_alat,
+            'id'          => $this->equipment_id,
+            'kode_alat'   => $this->equipment_code,
+            'name_alat'   => $this->equipment_name,
+            'deskripsi_alat' => $this->equipment_description,
+            'status_alat' => $this->equipment_status === 'available' ? 'tersedia' : $this->equipment_status,
             'pic'         => $this->picUser?->name ?? '-',
-            'id_number_pic' => $this->id_number_pic,
-            'path_foto'      => $this->path_foto
-            ? asset('storage/' . $this->path_foto)
+            'id_number_pic' => $this->pic_id_number,
+            'path_foto'      => $this->photo_path
+            ? asset('storage/' . $this->photo_path)
             : null,
         ];
     }

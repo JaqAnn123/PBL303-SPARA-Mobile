@@ -481,11 +481,11 @@ const KelolaPeralatan = () => {
 
   const handleSave = (formData, fotoFile) => {
     const payload = new FormData();
-    payload.append("kode_alat",       formData.kode.trim());
-    payload.append("name_alat",       formData.name.trim());
-    payload.append("deskripsi_alat",  formData.deskripsi.trim());
-    payload.append("status_alat",     formData.status);
-    payload.append("id_number_pic", formData.id_number_pic || "");
+    payload.append("equipment_code", formData.kode.trim());
+    payload.append("equipment_name", formData.name.trim());
+    payload.append("equipment_description", formData.deskripsi.trim());
+    payload.append("equipment_status", formData.status === "tersedia" ? "available" : formData.status);
+    payload.append("pic_id_number", formData.id_number_pic || "");
     if (fotoFile) {
       payload.append("foto", fotoFile);
     }

@@ -222,7 +222,10 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
   const fetchGedung = useCallback(() => {
     setGedungLoading(true); setGedungError(false);
     axiosClient.get("/get-gedung")
-      .then(({ data }) => setGedungList(data.data ?? []))
+      .then(({ data }) => setGedungList((data.data ?? []).map((building) => ({
+        id_gedung: building.building_id,
+        name_gedung: building.building_name,
+      }))))
       .catch(() => setGedungError(true))
       .finally(() => setGedungLoading(false));
   }, []);
@@ -230,7 +233,10 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
   const fetchLantai = useCallback(() => {
     setLantaiLoading(true); setLantaiError(false);
     axiosClient.get("/get-lantai")
-      .then(({ data }) => setLantaiList(data.data ?? []))
+      .then(({ data }) => setLantaiList((data.data ?? []).map((floor) => ({
+        nomor_lantai: floor.floor_number,
+        name_lantai: floor.floor_name,
+      }))))
       .catch(() => setLantaiError(true))
       .finally(() => setLantaiLoading(false));
   }, []);
