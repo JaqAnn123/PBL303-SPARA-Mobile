@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import Sidebar from "../Components/Sidebar";
 import { Icon } from "@iconify/react";
 import axiosClient from "../axios";
+import { useStateContext } from "../Contexts/context.jsx";
 
 /* ─── helpers ───────────────────────────────────────────────────────────── */
 const formatTanggal = (iso) => {
@@ -331,6 +332,8 @@ const ModalBatal = ({ item, onClose, onConfirm, loading }) => {
 
 /* ─── Halaman Riwayat ───────────────────────────────────────────────────── */
 const Riwayat = () => {
+  const { currentUser } = useStateContext();
+  const isPic = currentUser?.role?.toLowerCase() === "pic";
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);
@@ -429,7 +432,7 @@ const Riwayat = () => {
   ];
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
+    <div data-pic-theme={isPic ? "true" : undefined} className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
       <Sidebar />
       <div className="lg:ml-[300px] flex-1 lg:p-10 p-4 overflow-y-auto">
 

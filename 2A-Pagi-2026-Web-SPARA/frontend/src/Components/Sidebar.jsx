@@ -132,7 +132,7 @@ const roleAliases = {
   head: "kepala",
 };
 
-const Sidebar = ({ tealTheme: tealThemeOverride } = {}) => {
+const Sidebar = ({ tealTheme: tealThemeOverride, greenTheme: greenThemeOverride } = {}) => {
   const { currentUser, setCurrentUser, setToken } = useStateContext();
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -143,6 +143,7 @@ const Sidebar = ({ tealTheme: tealThemeOverride } = {}) => {
   const role = roleAliases[backendRole] || backendRole || "loading";
   const tealTheme =
     tealThemeOverride ?? (role === "admin" || role === "kepala");
+  const greenTheme = greenThemeOverride ?? role === "pic";
   const menus = menuByRole[role] || menuByRole["loading"];
   const currentPath = window.location.pathname;
 const sidebarColors = tealTheme
@@ -267,7 +268,7 @@ const sidebarColors = tealTheme
           <span
             className={`inline-block mt-0.5 ${sidebarColors.badge} text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize`}
           >
-            {role}
+            {role === "pic" ? "PIC" : role}
           </span>
         </div>
 

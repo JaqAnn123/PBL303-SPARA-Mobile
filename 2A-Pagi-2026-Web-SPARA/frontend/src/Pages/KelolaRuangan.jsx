@@ -682,7 +682,7 @@ const KelolaRuangan = () => {
   const tidakTersedia = rooms.filter((r) => r.status_ruangan === "maintenance" || r.status_ruangan === "tidak_tersedia").length;
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
+    <div data-pic-theme={isPic ? "true" : undefined} className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
       <Sidebar />
 
       <div className="ml-[300px] flex flex-col flex-1 p-6 lg:p-10 min-w-0">
@@ -711,9 +711,9 @@ const KelolaRuangan = () => {
         {/* STATS */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           {[
-            { label: "Ruangan Tersedia",  value: tersedia,      sub: "Dapat dipinjam",              from: "#8B1E3F", to: "#C0254A", icon: "mdi:check-circle-outline" },
-            { label: "Dalam Peminjaman",  value: dipinjam,      sub: "Sedang digunakan",             from: "#C0254A", to: "#FF4D8D", icon: "mdi:clock-outline" },
-            { label: "Tidak Tersedia",    value: tidakTersedia, sub: "Maintenance / Tidak tersedia", from: "#FF4D8D", to: "#F8BFA6", icon: "mdi:tools" },
+            { label: "Ruangan Tersedia",  value: tersedia,      sub: "Dapat dipinjam",              from: isPic ? "#126a64" : "#8B1E3F", to: isPic ? "#064b45" : "#C0254A", icon: "mdi:check-circle-outline" },
+            { label: "Dalam Peminjaman",  value: dipinjam,      sub: "Sedang digunakan",             from: isPic ? "#1b4f4a" : "#C0254A", to: isPic ? "#064b45" : "#FF4D8D", icon: "mdi:clock-outline" },
+            { label: "Tidak Tersedia",    value: tidakTersedia, sub: "Maintenance / Tidak tersedia", from: isPic ? "#20a99a" : "#FF4D8D", to: isPic ? "#126a64" : "#F8BFA6", icon: "mdi:tools" },
           ].map((s) => (
             <div
               key={s.label}
@@ -737,7 +737,7 @@ const KelolaRuangan = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari name, kode, gedung, atau PIC..."
+            placeholder="Cari nama, kode, gedung, atau PIC..."
             className="flex-1 text-[13px] outline-none text-gray-700 placeholder-gray-400 bg-transparent"
           />
           {searchQuery && (
