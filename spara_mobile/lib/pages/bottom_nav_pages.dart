@@ -10,9 +10,14 @@ const _teal = Color(0xFF08766C);
 const _pageBackground = Color(0xFFF5F4EE);
 
 class FacilitySearchPage extends StatefulWidget {
-  const FacilitySearchPage({super.key, required this.onFacilitySelected});
+  const FacilitySearchPage({
+    super.key,
+    required this.onFacilitySelected,
+    this.refreshSignal,
+  });
 
   final Future<void> Function(Facility facility) onFacilitySelected;
+  final Listenable? refreshSignal;
 
   @override
   State<FacilitySearchPage> createState() => _FacilitySearchPageState();
@@ -38,31 +43,50 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
   @override
   void initState() {
     super.initState();
+    widget.refreshSignal?.addListener(_onExternalRefresh);
     _loadFacilities();
   }
 
-  Future<void> _loadFacilities() async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
+  @override
+  void didUpdateWidget(covariant FacilitySearchPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshSignal != widget.refreshSignal) {
+      oldWidget.refreshSignal?.removeListener(_onExternalRefresh);
+      widget.refreshSignal?.addListener(_onExternalRefresh);
+    }
+  }
+
+  void _onExternalRefresh() {
+    if (mounted) _loadFacilities(silent: true);
+  }
+
+  Future<void> _loadFacilities({bool silent = false}) async {
+    if (!silent) {
+      setState(() {
+        _isLoading = true;
+        _error = null;
+      });
+    }
     try {
       final facilities = await SparaApi.instance.getFacilities();
       if (!mounted) return;
       setState(() {
         _facilities = facilities;
         _isLoading = false;
+        _error = null;
       });
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.message;
+        if (!silent || _facilities.isEmpty) _error = e.message;
         _isLoading = false;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Gagal memuat data fasilitas.';
+        if (!silent || _facilities.isEmpty) {
+          _error = 'Gagal memuat data fasilitas.';
+        }
         _isLoading = false;
       });
     }
@@ -87,6 +111,7 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
 
   @override
   void dispose() {
+    widget.refreshSignal?.removeListener(_onExternalRefresh);
     _searchController.dispose();
     super.dispose();
   }
@@ -158,57 +183,6 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Image.asset(
-                'lib/assets/images/logo_spara/logo_gelap.png',
-                height: 36,
-                errorBuilder: (_, _, _) => const SizedBox(
-                  width: 36,
-                  height: 36,
-                  child: Icon(Icons.apartment, color: _teal, size: 28),
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Spara Mobile',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: _teal,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          const Text(
-            'Pencarian',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              color: AppColors.textDark,
-            ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Temukan ruangan dan peralatan yang kamu butuhkan',
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.textGrey,
-              height: 1.3,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -462,21 +436,10 @@ class _SearchResultCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.asset(
-                facility.imagePath,
+              child: SizedBox(
                 width: 72,
                 height: 72,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  width: 72,
-                  height: 72,
-                  color: const Color(0xFFE3F1EE),
-                  child: const Icon(
-                    Icons.meeting_room_outlined,
-                    color: _teal,
-                    size: 30,
-                  ),
-                ),
+                child: _buildThumbnail(),
               ),
             ),
             const SizedBox(width: 12),
@@ -511,6 +474,31 @@ class _SearchResultCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildThumbnail() {
+    final fallback = Container(
+      width: 72,
+      height: 72,
+      color: const Color(0xFFE3F1EE),
+      child: Icon(
+        facility.type == 'Ruangan'
+            ? Icons.meeting_room_outlined
+            : Icons.devices_outlined,
+        color: _teal,
+        size: 30,
+      ),
+    );
+    final url = ApiClient.instance.mediaUrl(facility.imageUrl) ?? '';
+    if (url.isEmpty) return fallback;
+    return Image.network(
+      url,
+      width: 72,
+      height: 72,
+      fit: BoxFit.cover,
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+      errorBuilder: (_, _, _) => fallback,
     );
   }
 

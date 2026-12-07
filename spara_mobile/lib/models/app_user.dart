@@ -66,6 +66,7 @@ class AppUser {
     switch (role) {
       case 'admin':
         return 'Administrator';
+      case 'head':
       case 'kepala':
         return 'Kepala SBUM';
       case 'pic':

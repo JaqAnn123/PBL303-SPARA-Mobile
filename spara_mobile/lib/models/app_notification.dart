@@ -36,14 +36,13 @@ class AppNotification {
   }
 
   factory AppNotification.fromJson(Map<String, dynamic> json) {
+    final rawLoanId = json['loan_id'] ?? json['peminjaman_id'];
     return AppNotification(
       id: _asInt(json['id']),
-      type: '${json['type'] ?? 'menunggu'}',
-      title: '${json['judul'] ?? 'Notifikasi'}',
-      message: '${json['pesan'] ?? ''}',
-      peminjamanId: json['peminjaman_id'] == null
-          ? null
-          : _asInt(json['peminjaman_id']),
+      type: '${json['type'] ?? 'pending'}',
+      title: '${json['title'] ?? json['judul'] ?? 'Notifikasi'}',
+      message: '${json['message'] ?? json['pesan'] ?? ''}',
+      peminjamanId: rawLoanId == null ? null : _asInt(rawLoanId),
       readAt: _asDate(json['read_at']),
       createdAt: _asDate(json['created_at']),
     );

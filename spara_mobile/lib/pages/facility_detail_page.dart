@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/facility_model.dart';
+import '../services/api_client.dart';
 import '../theme/app_colors.dart';
 import 'booking_form_page.dart';
 
@@ -104,28 +105,45 @@ class _FacilityDetailPageState extends State<FacilityDetailPage> {
   }
 
   Widget _buildHero() {
-    return Container(
-      height: 160,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
+    final url = ApiClient.instance.mediaUrl(_facility.imageUrl) ?? '';
+    final placeholder = Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
           colors: [Color(0xFF1B4F4A), Color(0xFF2C7A72)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(22),
       ),
+      child: Center(
+        child: Icon(
+          _isRoom
+              ? Icons.meeting_room_outlined
+              : Icons.devices_other_outlined,
+          size: 64,
+          color: Colors.white38,
+        ),
+      ),
+    );
+
+    return Container(
+      height: 160,
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(22)),
       child: Stack(
+        fit: StackFit.expand,
         children: [
-          Center(
-            child: Icon(
-              _isRoom
-                  ? Icons.meeting_room_outlined
-                  : Icons.devices_other_outlined,
-              size: 64,
-              color: Colors.white38,
+          if (url.isEmpty)
+            placeholder
+          else
+            Image.network(
+              url,
+              fit: BoxFit.cover,
+              webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+              loadingBuilder: (context, child, progress) =>
+                  progress == null ? child : placeholder,
+              errorBuilder: (_, _, _) => placeholder,
             ),
-          ),
           Positioned(
             top: 12,
             right: 12,

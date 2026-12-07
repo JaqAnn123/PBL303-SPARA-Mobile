@@ -2,8 +2,8 @@ import 'api_client.dart';
 import '../models/app_notification.dart';
 import '../models/app_user.dart';
 import '../models/facility_model.dart';
+import '../models/loan_model.dart';
 
-/// Kumpulan pemanggilan endpoint backend SPARA.
 class SparaApi {
   SparaApi._();
 
@@ -23,8 +23,6 @@ class SparaApi {
     if (data is List) return data;
     return const [];
   }
-
-  // ── Auth ────────────────────────────────────────────────────────────────
 
   Future<({String token, AppUser user})> login({
     required String idNumber,
@@ -84,7 +82,7 @@ class SparaApi {
     try {
       await _client.post('/logout');
     } on ApiException {
-      // Token mungkin sudah kedaluwarsa; abaikan.
+      //
     }
   }
 
@@ -131,8 +129,6 @@ class SparaApi {
     });
   }
 
-  // ── Master data ─────────────────────────────────────────────────────────
-
   Future<List<Facility>> getRuangan() async {
     final response = await _client.get('/get-ruangan');
     return _asList(response)
@@ -177,8 +173,6 @@ class SparaApi {
         .toList();
   }
 
-  // ── Peminjaman ──────────────────────────────────────────────────────────
-
   Future<Map<String, dynamic>> createPeminjaman({
     required String nameKegiatan,
     required String jenisKegiatan,
@@ -195,18 +189,22 @@ class SparaApi {
     String fmt(DateTime d) => '${d.year}-${two(d.month)}-${two(d.day)}';
     final date = fmt(tanggal);
     final endDate = fmt(tanggalSelesai ?? tanggal);
+    final activityType = switch (jenisKegiatan.trim().toLowerCase()) {
+      'akademik' || 'academic' => 'academic',
+      _ => 'non-academic',
+    };
 
     final response = await _client.post('/peminjaman', {
-      'name_kegiatan': nameKegiatan,
-      'jenis_kegiatan': jenisKegiatan,
-      'hari_tanggal': date,
-      'tanggal_mulai': date,
-      'tanggal_selesai': endDate,
-      'jam_mulai': jamMulai,
-      'jam_selesai': jamSelesai,
-      'keterangan': keterangan,
-      'id_ruangan': ?idRuangan,
-      'id_alat': ?idAlat,
+      'activity_name': nameKegiatan,
+      'activity_type': activityType,
+      'activity_date': date,
+      'start_date': date,
+      'end_date': endDate,
+      'start_time': jamMulai,
+      'end_time': jamSelesai,
+      'notes': keterangan,
+      'room_id': ?idRuangan,
+      'equipment_id': ?idAlat,
       'id_number_penanggungjawab': idNumberPenanggungJawab,
     });
     if (response is Map) {
@@ -215,19 +213,22 @@ class SparaApi {
     return const {};
   }
 
-  Future<List<Map<String, dynamic>>> getRiwayat() async {
+  Future<List<LoanRecord>> getRiwayat() async {
     final response = await _client.get('/riwayat');
-    return _asList(response)
+    final records = _asList(response)
         .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
+        .map((e) => LoanRecord.fromJson(Map<String, dynamic>.from(e)))
         .toList();
+    records.sort((a, b) {
+      final dateCmp = b.submittedAt.compareTo(a.submittedAt);
+      return dateCmp != 0 ? dateCmp : b.dbId.compareTo(a.dbId);
+    });
+    return records;
   }
 
   Future<void> cancelPeminjaman(int id) async {
     await _client.post('/peminjaman-batal/$id');
   }
-
-  // ── Notifikasi ──────────────────────────────────────────────────────────
 
   Future<List<AppNotification>> getNotifications() async {
     final response = await _client.get('/notifications');

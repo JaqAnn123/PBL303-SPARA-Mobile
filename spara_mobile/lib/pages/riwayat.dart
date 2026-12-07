@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../models/facility_model.dart';
+import '../models/loan_model.dart';
 import '../services/api_client.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
@@ -30,7 +31,14 @@ enum _Period {
 }
 
 class LoanHistoryPage extends StatefulWidget {
-  const LoanHistoryPage({super.key});
+  const LoanHistoryPage({
+    super.key,
+    this.refreshSignal,
+    this.onLoanChanged,
+  });
+
+  final Listenable? refreshSignal;
+  final VoidCallback? onLoanChanged;
 
   @override
   State<LoanHistoryPage> createState() => _LoanHistoryPageState();
@@ -85,99 +93,81 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
   @override
   void initState() {
     super.initState();
+    widget.refreshSignal?.addListener(_onExternalRefresh);
     _loadRecords();
   }
 
-  static DateTime _parseDate(dynamic value, {DateTime? fallback}) {
-    if (value is String && value.isNotEmpty) {
-      final parsed = DateTime.tryParse(value);
-      if (parsed != null) return parsed.toLocal();
-    }
-    return fallback ?? _today();
-  }
-
-  static String _shortTime(dynamic value) {
-    final raw = '${value ?? ''}';
-    if (raw.length >= 5) return raw.substring(0, 5);
-    return raw.isEmpty ? '00:00' : raw;
-  }
-
-  static String _statusLabel(String? status) {
-    switch (status) {
-      case 'disetujui':
-        return 'Disetujui';
-      case 'ditolak':
-        return 'Ditolak';
-      case 'dibatalkan':
-        return 'Dibatalkan';
-      default:
-        return 'Menunggu';
+  @override
+  void didUpdateWidget(covariant LoanHistoryPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshSignal != widget.refreshSignal) {
+      oldWidget.refreshSignal?.removeListener(_onExternalRefresh);
+      widget.refreshSignal?.addListener(_onExternalRefresh);
     }
   }
 
-  Future<void> _loadRecords() async {
-    setState(() {
-      _isLoading = true;
-      _loadError = null;
-    });
+  void _onExternalRefresh() {
+    if (mounted) _loadRecords(silent: true);
+  }
+
+  Future<void> _loadRecords({bool silent = false}) async {
+    if (!silent) {
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
+    }
     try {
       final results = await Future.wait([
         SparaApi.instance.getRiwayat(),
         SparaApi.instance.getFacilities(),
       ]);
-      final rawRecords = results[0] as List<Map<String, dynamic>>;
+      final rawRecords = results[0] as List<LoanRecord>;
       final facilities = results[1] as List<Facility>;
-      final today = _today();
 
       final byName = <String, Facility>{
         for (final facility in facilities) facility.name.toLowerCase(): facility,
       };
 
-      final records = rawRecords.map((json) {
-        final name = '${json['alat'] ?? json['ruangan'] ?? '-'}';
-        final isTool = json['alat'] != null && '${json['alat']}'.isNotEmpty;
-        final facility = byName[name.toLowerCase()];
-        final scheduledAt = _parseDate(
-          json['tanggal_mulai'] ?? json['hari_tanggal'],
-        );
-        final submittedAt = _parseDate(json['dibuat_pada'], fallback: today);
-        final dbId = int.tryParse('${json['id_peminjaman']}') ?? 0;
+      final records = rawRecords.map((loan) {
+        final facility = byName[loan.facilityName.toLowerCase()];
         final location = facility != null
-            ? '${facility.building} ? ${facility.floor}'
-            : 'PIC: ${json['pic'] ?? '-'}';
+            ? '${facility.building} · ${facility.floor}'
+            : 'PIC: ${loan.picName}';
 
         return _LoanRecord(
-          id: 'REQ-${scheduledAt.year}-${dbId.toString().padLeft(3, '0')}',
-          dbId: dbId,
-          category: isTool ? _Category.peralatan : _Category.ruangan,
-          name: name,
-          status: _statusLabel(json['status_persetujuan'] as String?),
-          scheduledAt: scheduledAt,
-          timeSlot:
-              '${_shortTime(json['jam_mulai'])}-${_shortTime(json['jam_selesai'])}',
+          id: loan.code,
+          dbId: loan.dbId,
+          category: loan.isEquipment ? _Category.peralatan : _Category.ruangan,
+          name: loan.facilityName,
+          status: loan.status.label,
+          scheduledAt: loan.scheduledAt,
+          timeSlot: loan.timeSlot,
           location: location,
-          submittedAt: submittedAt,
-          applicant: '${json['peminjam'] ?? '-'}',
-          purpose: '${json['name_kegiatan'] ?? '-'}',
+          submittedAt: loan.submittedAt,
+          applicant: loan.borrowerName,
+          purpose: loan.activityName,
         );
-      }).toList()
-        ..sort((a, b) => b.submittedAt.compareTo(a.submittedAt));
+      }).toList();
 
       if (!mounted) return;
       setState(() {
         _records = records;
         _isLoading = false;
+        _loadError = null;
       });
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
-        _loadError = e.message;
+        if (!silent || _records.isEmpty) _loadError = e.message;
         _isLoading = false;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _loadError = 'Gagal memuat riwayat peminjaman.';
+        if (!silent || _records.isEmpty) {
+          _loadError = 'Gagal memuat riwayat peminjaman.';
+        }
         _isLoading = false;
       });
     }
@@ -260,6 +250,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
 
   @override
   void dispose() {
+    widget.refreshSignal?.removeListener(_onExternalRefresh);
     _searchController.dispose();
     super.dispose();
   }
@@ -539,6 +530,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
 
     if (!mounted) return;
     setState(() => record.status = 'Dibatalkan');
+    widget.onLoanChanged?.call();
     _toast('Pengajuan ${record.id} dibatalkan.');
   }
 

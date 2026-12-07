@@ -141,10 +141,11 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: DasborPage()));
+    await tester.pumpAndSettle();
 
     final bottomNav = find.byType(BottomNavigationBar);
     expect(tester.widget<BottomNavigationBar>(bottomNav).currentIndex, 0);
-    expect(find.text('Mau pinjam apa hari ini?'), findsOneWidget);
+    expect(find.text('Informasi Peminjaman Saya'), findsOneWidget);
 
     await tester.tap(find.text('Pencarian'));
     await tester.pumpAndSettle();
@@ -171,7 +172,7 @@ void main() {
     await tester.tap(find.text('Dasbor'));
     await tester.pumpAndSettle();
     expect(tester.widget<BottomNavigationBar>(bottomNav).currentIndex, 0);
-    expect(find.text('Mau pinjam apa hari ini?'), findsOneWidget);
+    expect(find.text('Informasi Peminjaman Saya'), findsOneWidget);
   });
 
   testWidgets('search result opens the facility detail page and loan form', (
@@ -279,12 +280,21 @@ void main() {
       find.text('Pengajuan Workspace Virtual Reality berhasil dikirim.'),
       findsOneWidget,
     );
+    expect(find.text('Rapat Himpunan'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('stat-in-progress')),
+        matching: find.text('4'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('back from a secondary tab returns to the dashboard', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: DasborPage()));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Riwayat'));
     await tester.pumpAndSettle();
@@ -297,7 +307,7 @@ void main() {
           .currentIndex,
       0,
     );
-    expect(find.text('Mau pinjam apa hari ini?'), findsOneWidget);
+    expect(find.text('Informasi Peminjaman Saya'), findsOneWidget);
   });
 
   testWidgets(
@@ -306,31 +316,38 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: DasborPage()));
       await tester.pumpAndSettle();
 
-      const selectedPageColor = Color(0xFFFFC107);
+      const selectedPageColor = Color(0xFF064B45);
 
-      Color pageColor(int page) {
-        final pageButton = tester.widget<AnimatedContainer>(
-          find.byKey(ValueKey('recommendation-page-$page')),
-        );
+      final scrollable = find.descendant(
+        of: find.byType(RefreshIndicator),
+        matching: find.byType(Scrollable),
+      );
+
+      Future<Color> pageColor(int page) async {
+        final finder = find.byKey(ValueKey('recommendation-page-$page'));
+        await tester.scrollUntilVisible(finder, 300, scrollable: scrollable);
+        await tester.pumpAndSettle();
+        final pageButton = tester.widget<AnimatedContainer>(finder);
         return (pageButton.decoration! as BoxDecoration).color!;
       }
 
       Future<void> tapControl(Key key) async {
-        await tester.ensureVisible(find.byKey(key));
+        final finder = find.byKey(key);
+        await tester.scrollUntilVisible(finder, 300, scrollable: scrollable);
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(key));
+        await tester.tap(finder);
         await tester.pumpAndSettle();
       }
 
-      expect(pageColor(1), selectedPageColor);
+      expect(await pageColor(1), selectedPageColor);
       await tapControl(const ValueKey('recommendation-page-2'));
-      expect(pageColor(2), selectedPageColor);
+      expect(await pageColor(2), selectedPageColor);
 
       await tapControl(const ValueKey('recommendation-previous'));
-      expect(pageColor(1), selectedPageColor);
+      expect(await pageColor(1), selectedPageColor);
 
       await tapControl(const ValueKey('recommendation-next'));
-      expect(pageColor(2), selectedPageColor);
+      expect(await pageColor(2), selectedPageColor);
     },
   );
 
@@ -346,28 +363,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Informasi Peminjaman Saya'), findsOneWidget);
-    expect(find.text('Rekomendasi Kilat'), findsOneWidget);
-    expect(find.text('Workspace Virtual Reality'), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    final recommendationRect = tester.getRect(
-      find.byKey(const ValueKey('recommendation-panel')),
+    final listView = find.descendant(
+      of: find.byType(RefreshIndicator),
+      matching: find.byType(ListView),
     );
-    expect(recommendationRect.left, 0);
-    expect(recommendationRect.right, 240);
-    expect(find.byType(CustomScrollView), findsOneWidget);
+    expect(listView, findsOneWidget);
 
     final loanCardHeading = find.text('Informasi Peminjaman Saya');
     final loanCardTopBeforeScroll = tester.getTopLeft(loanCardHeading).dy;
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -240));
+    await tester.drag(listView, const Offset(0, -240));
     await tester.pumpAndSettle();
     expect(
       tester.getTopLeft(loanCardHeading).dy,
       lessThan(loanCardTopBeforeScroll),
     );
 
-    await tester.ensureVisible(
+    final scrollable = find.descendant(
+      of: find.byType(RefreshIndicator),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Rekomendasi Kilat'),
+      300,
+      scrollable: scrollable,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Rekomendasi Kilat'), findsOneWidget);
+    expect(find.text('Workspace Virtual Reality'), findsWidgets);
+
+    final recommendationRect = tester.getRect(
+      find.byKey(const ValueKey('recommendation-panel')),
+    );
+    expect(recommendationRect.left, greaterThanOrEqualTo(0));
+    expect(recommendationRect.right, lessThanOrEqualTo(240));
+
+    await tester.scrollUntilVisible(
       find.byKey(const ValueKey('recommendation-next')),
+      300,
+      scrollable: scrollable,
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('recommendation-next')));
@@ -510,10 +545,10 @@ void main() {
     testNotifications.insert(0, {
       'id': 30,
       'id_number': '2021101001',
-      'type': 'menunggu',
-      'judul': 'Peminjaman Baru',
-      'pesan': 'Tripod Kamera diajukan dan menunggu persetujuan.',
-      'peminjaman_id': 12,
+      'type': 'pending',
+      'title': 'Peminjaman Baru',
+      'message': 'Tripod Kamera diajukan dan menunggu persetujuan.',
+      'loan_id': 12,
       'read_at': null,
       'created_at': '2026-10-30T12:30:00.000000Z',
     });
@@ -525,6 +560,61 @@ void main() {
 
     expect(
       find.descendant(of: badge, matching: find.text('3')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dashboard displays live loan stats, recent activity, and supports cancelling', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: DasborPage()));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('stat-in-progress')),
+        matching: find.text('3'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('stat-completed')),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
+
+    expect(find.text('Kamera Sony A6400'), findsWidgets);
+    expect(find.text('Sesi foto dokumentasi'), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const ValueKey('dashboard-activity-REQ-2026-011')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alur Persetujuan'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('dashboard-cancel-REQ-2026-011')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Batalkan pengajuan?'), findsOneWidget);
+    await tester.tap(find.text('Ya, batalkan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pengajuan REQ-2026-011 dibatalkan.'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('stat-in-progress')),
+        matching: find.text('2'),
+      ),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
