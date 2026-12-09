@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_feedback.dart';
 import 'login.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -24,6 +25,7 @@ class _RegisterPageState extends State<RegisterPage> {
   int _currentPage = 0;
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  bool _isSubmitting = false;
 
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -115,6 +117,7 @@ class _RegisterPageState extends State<RegisterPage> {
   );
 
   Future<void> _submit() async {
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
 
     final confirmed = await showDialog<bool>(
@@ -154,10 +157,14 @@ class _RegisterPageState extends State<RegisterPage> {
 
     final prodiId = _selectedProdiId;
     if (prodiId == null) {
-      _showSnack('Pilih jurusan dan program studi terlebih dahulu.');
+      AppFeedback.showError(
+        context,
+        'Pilih jurusan dan program studi terlebih dahulu sebelum mendaftar.',
+      );
       return;
     }
 
+    setState(() => _isSubmitting = true);
     try {
       await SparaApi.instance.register(
         idNumber: _nimController.text.trim(),
@@ -169,30 +176,23 @@ class _RegisterPageState extends State<RegisterPage> {
         passwordConfirmation: _confirmController.text,
       );
       if (!mounted) return;
-      _showSnack('Pendaftaran berhasil. Silakan masuk.');
+      AppFeedback.showSuccess(
+        context,
+        'Pendaftaran berhasil! Silakan masuk menggunakan Nomor Induk dan kata sandi Anda.',
+      );
       _goToLogin();
     } on ApiException catch (e) {
       if (!mounted) return;
-      _showSnack(e.message);
+      AppFeedback.showError(context, 'Pendaftaran gagal: ${e.message}');
     } catch (_) {
       if (!mounted) return;
-      _showSnack('Pendaftaran gagal. Coba lagi.');
-    }
-  }
-
-  void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.textDark,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          content: Text(message),
-        ),
+      AppFeedback.showError(
+        context,
+        'Pendaftaran gagal karena kendala tak terduga. Periksa koneksi internet Anda lalu coba lagi.',
       );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -292,7 +292,15 @@ class _RegisterPageState extends State<RegisterPage> {
       TextFormField(
         controller: _emailController,
         keyboardType: TextInputType.emailAddress,
-        validator: _requiredFieldValidator,
+        validator: (value) {
+          final requiredMsg = _requiredFieldValidator(value);
+          if (requiredMsg != null) return requiredMsg;
+          final trimmed = value!.trim();
+          if (!trimmed.contains('@') || !trimmed.contains('.')) {
+            return 'Format email tidak valid (contoh: nama@polibatam.ac.id).';
+          }
+          return null;
+        },
         decoration: _inputDecoration(
           hint: 'Masukkan email anda',
           prefixIcon: Icons.mail_outline,
@@ -368,7 +376,14 @@ class _RegisterPageState extends State<RegisterPage> {
       TextFormField(
         controller: _passwordController,
         obscureText: _obscurePassword,
-        validator: _requiredFieldValidator,
+        validator: (value) {
+          final requiredMsg = _requiredFieldValidator(value);
+          if (requiredMsg != null) return requiredMsg;
+          if (value!.length < 8) {
+            return 'Kata sandi minimal 8 karakter.';
+          }
+          return null;
+        },
         decoration: _inputDecoration(
           hint: 'Masukkan kata sandi anda',
           prefixIcon: Icons.lock_open_outlined,
@@ -380,12 +395,19 @@ class _RegisterPageState extends State<RegisterPage> {
         ),
       ),
       const SizedBox(height: 16),
-      _label('Konfimasi Kata Sandi'),
+      _label('Konfirmasi Kata Sandi'),
       const SizedBox(height: 8),
       TextFormField(
         controller: _confirmController,
         obscureText: _obscureConfirm,
-        validator: _requiredFieldValidator,
+        validator: (value) {
+          final requiredMsg = _requiredFieldValidator(value);
+          if (requiredMsg != null) return requiredMsg;
+          if (value != _passwordController.text) {
+            return 'Konfirmasi kata sandi tidak sama dengan kata sandi.';
+          }
+          return null;
+        },
         decoration: _inputDecoration(
           hint: 'Konfirmasi kata sandi anda',
           prefixIcon: Icons.lock_open_outlined,
@@ -476,11 +498,23 @@ class _RegisterPageState extends State<RegisterPage> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                onPressed: _submit,
-                child: const Text(
-                  'Daftar akun',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+                onPressed: _isSubmitting ? null : _submit,
+                child: _isSubmitting
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text(
+                        'Daftar akun',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
             const SizedBox(height: 14),

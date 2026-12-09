@@ -9,10 +9,13 @@ import '../models/loan_model.dart';
 import '../services/api_client.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_icons.dart';
+import '../widgets/app_feedback.dart';
+import '../widgets/page_header.dart';
 
 enum _Category {
-  peralatan('PERALATAN', 'Peralatan', Icons.photo_camera_outlined),
-  ruangan('RUANGAN', 'Ruangan', Icons.meeting_room_outlined);
+  peralatan('PERALATAN', 'Peralatan', AppIcons.equipment),
+  ruangan('RUANGAN', 'Ruangan', AppIcons.room);
 
   const _Category(this.code, this.label, this.icon);
   final String code;
@@ -35,10 +38,12 @@ class LoanHistoryPage extends StatefulWidget {
     super.key,
     this.refreshSignal,
     this.onLoanChanged,
+    this.onOpenProfile,
   });
 
   final Listenable? refreshSignal;
   final VoidCallback? onLoanChanged;
+  final VoidCallback? onOpenProfile;
 
   @override
   State<LoanHistoryPage> createState() => _LoanHistoryPageState();
@@ -277,15 +282,14 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
     });
   }
 
-  void _toast(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+  void _toast(String message, {bool isSuccess = false, bool isError = false}) {
+    if (isError) {
+      AppFeedback.showError(context, message);
+    } else if (isSuccess) {
+      AppFeedback.showSuccess(context, message);
+    } else {
+      AppFeedback.showInfo(context, message);
+    }
   }
 
   Future<DateTimeRange?> _pickRange(DateTimeRange? initial) {
@@ -519,11 +523,14 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
         await SparaApi.instance.cancelPeminjaman(id);
       } on ApiException catch (e) {
         if (!mounted) return;
-        _toast(e.message);
+        _toast('Gagal membatalkan pengajuan: ${e.message}', isError: true);
         return;
       } catch (_) {
         if (!mounted) return;
-        _toast('Gagal membatalkan pengajuan.');
+        _toast(
+          'Gagal membatalkan pengajuan karena kendala koneksi atau server. Coba lagi nanti.',
+          isError: true,
+        );
         return;
       }
     }
@@ -531,7 +538,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
     if (!mounted) return;
     setState(() => record.status = 'Dibatalkan');
     widget.onLoanChanged?.call();
-    _toast('Pengajuan ${record.id} dibatalkan.');
+    _toast('Pengajuan ${record.id} dibatalkan.', isSuccess: true);
   }
 
   Future<pw.MemoryImage?> _loadLogo() async {
@@ -785,11 +792,16 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
       _toast(
         saved
             ? 'PDF berhasil diunduh.'
-            : 'Gagal mengunduh PDF. Silakan coba lagi.',
+            : 'Gagal mengunduh PDF karena proses berbagi/penyimpanan dibatalkan.',
+        isSuccess: saved,
+        isError: !saved,
       );
     } catch (_) {
       if (!mounted) return;
-      _toast('Gagal membuat PDF surat izin. Silakan coba lagi.');
+      _toast(
+        'Gagal membuat PDF surat izin. Pastikan data peminjaman lengkap lalu coba lagi.',
+        isError: true,
+      );
     }
   }
 
@@ -1033,106 +1045,90 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
 
     return Scaffold(
       backgroundColor: _pageBackground,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: AppColors.textDark,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        titleSpacing: 18,
-        title: const Column(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'SPARA MOBILE',
-              style: TextStyle(
-                color: _teal,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.8,
-              ),
+            PageHeader(
+              title: 'Riwayat Peminjaman',
+              subtitle: '',
+              onOpenProfile: widget.onOpenProfile,
             ),
-            Text(
-              'Riwayat Peminjaman',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-      ),
-      body: Column(
-        children: [
-          _buildSearchBar(),
-          _buildStatusFilters(),
-          _buildActiveFilterChips(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Pengajuan terbaru',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textDark,
+            _buildSearchBar(),
+            _buildStatusFilters(),
+            _buildActiveFilterChips(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Pengajuan terbaru',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textDark,
+                      ),
                     ),
                   ),
-                ),
-                Text(
-                  '${filtered.length} pengajuan',
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-              ],
+                  Text(
+                    '${filtered.length} pengajuan',
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _loadError != null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.cloud_off,
-                                size: 48,
-                                color: AppColors.textGrey,
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                _loadError!,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
+            Expanded(
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _loadError != null
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.cloud_off,
+                                  size: 48,
                                   color: AppColors.textGrey,
                                 ),
-                              ),
-                              const SizedBox(height: 14),
-                              OutlinedButton.icon(
-                                onPressed: _loadRecords,
-                                icon: const Icon(Icons.refresh, size: 18),
-                                label: const Text('Coba lagi'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    : visible.isEmpty
-                        ? _buildEmptyState()
-                        : RefreshIndicator(
-                            onRefresh: _loadRecords,
-                            child: ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                              itemCount: visible.length,
-                              separatorBuilder: (context, index) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, index) =>
-                                  _buildRecordCard(visible[index]),
+                                const SizedBox(height: 10),
+                                Text(
+                                  _loadError!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: AppColors.textGrey,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                OutlinedButton.icon(
+                                  onPressed: _loadRecords,
+                                  icon: const Icon(Icons.refresh, size: 18),
+                                  label: const Text('Coba lagi'),
+                                ),
+                              ],
                             ),
                           ),
-          ),
-          _buildPagination(page, pageCount),
-        ],
+                        )
+                      : visible.isEmpty
+                          ? _buildEmptyState()
+                          : RefreshIndicator(
+                              onRefresh: _loadRecords,
+                              child: ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                                itemCount: visible.length,
+                                separatorBuilder: (context, index) =>
+                                    const SizedBox(height: 12),
+                                itemBuilder: (context, index) =>
+                                    _buildRecordCard(visible[index]),
+                              ),
+                            ),
+            ),
+            _buildPagination(page, pageCount),
+          ],
+        ),
       ),
     );
   }
@@ -1140,7 +1136,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
   Widget _buildSearchBar() {
     final count = _activeFilterCount;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
       child: Row(
         children: [
           Expanded(
@@ -1327,13 +1323,24 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                   color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
-                  record.status,
-                  style: TextStyle(
-                    color: statusColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      AppIcons.forStatusLabel(record.status),
+                      size: 12,
+                      color: statusColor,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      record.status,
+                      style: TextStyle(
+                        color: statusColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -1350,10 +1357,10 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
           const SizedBox(height: 10),
           _buildProgressCard(record),
           const SizedBox(height: 10),
-          _infoRow(Icons.calendar_month_outlined,
+          _infoRow(AppIcons.calendar,
               '${_fmt(record.scheduledAt)} · ${record.timeSlot}'),
           const SizedBox(height: 6),
-          _infoRow(Icons.location_on_outlined, record.location),
+          _infoRow(AppIcons.location, record.location),
           const SizedBox(height: 12),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -1437,7 +1444,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
         child: Row(
           children: [
             Icon(
-              rejected ? Icons.highlight_off : Icons.cancel_outlined,
+              rejected ? AppIcons.statusRejected : AppIcons.statusCancelled,
               size: 16,
               color: const Color(0xFFD34E4E),
             ),
@@ -1475,7 +1482,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Row(  
             children: [
               const Expanded(
                 child: Text(
@@ -1504,9 +1511,9 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                 children: [
                   Icon(
                     done
-                        ? Icons.check_circle
+                        ? AppIcons.statusApproved
                         : active
-                            ? Icons.schedule
+                            ? AppIcons.statusPending
                             : Icons.radio_button_unchecked,
                     size: 14,
                     color: done

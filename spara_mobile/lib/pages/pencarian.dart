@@ -116,10 +116,6 @@ class _SearchPageState extends State<SearchPage> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Temukan ruangan dan peralatan\nyang kamu butuhkan',
-            style: TextStyle(fontSize: 13, color: Colors.black87, height: 1.3),
-          ),
         ],
       ),
     );
@@ -201,7 +197,6 @@ class _SearchPageState extends State<SearchPage> {
             child: Padding(
               padding: EdgeInsets.only(right: o == options.first ? 10 : 0),
               child: GestureDetector(
-                // tap lagi untuk batal filter
                 onTap: () =>
                     setState(() => _typeFilter = selected ? 'Semua' : o),
                 child: Container(
@@ -280,7 +275,6 @@ class _SearchResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Asumsi: model Facility punya field `status` ('Tersedia' / 'Maintenance' / dll)
     final status = facility.status;
 
     return Container(
@@ -304,7 +298,7 @@ class _SearchResultCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: Image.asset(
-                'assets/images/ruang_kelas.jpg', // ganti sesuai aset kamu
+                'assets/images/ruang_kelas.jpg', // ganti sesuai aset
                 width: 74,
                 height: 74,
                 fit: BoxFit.cover,

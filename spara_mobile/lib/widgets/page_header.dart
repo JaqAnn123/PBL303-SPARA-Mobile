@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 
+import '../theme/app_colors.dart';
+import 'profile_avatar_menu.dart';
+
+/// Header seragam untuk halaman Pencarian dan Riwayat Peminjaman.
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,
@@ -8,7 +11,9 @@ class PageHeader extends StatelessWidget {
     required this.subtitle,
     this.brandLabel = 'SPARA MOBILE',
     this.logoPath = 'lib/assets/images/logo_spara/logo_gelap.png',
-    this.logoSize = 58,
+    this.logoSize = 48,
+    this.showProfileMenu = true,
+    this.onOpenProfile,
   });
 
   final String title;
@@ -16,11 +21,13 @@ class PageHeader extends StatelessWidget {
   final String brandLabel;
   final String logoPath;
   final double logoSize;
+  final bool showProfileMenu;
+  final VoidCallback? onOpenProfile;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -36,9 +43,9 @@ class PageHeader extends StatelessWidget {
                   width: logoSize,
                   height: logoSize,
                   child: const Icon(
-                    Icons.apartment,
+                    Icons.apartment_outlined,
                     color: AppColors.primary,
-                    size: 30,
+                    size: 28,
                   ),
                 ),
               ),
@@ -51,17 +58,19 @@ class PageHeader extends StatelessWidget {
                     Text(
                       brandLabel,
                       style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.7,
                         color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 24,
+                        fontSize: 21,
                         fontWeight: FontWeight.w800,
                         height: 1.15,
                         color: AppColors.textDark,
@@ -70,9 +79,16 @@ class PageHeader extends StatelessWidget {
                   ],
                 ),
               ),
+              if (showProfileMenu) ...[
+                const SizedBox(width: 10),
+                ProfileAvatarMenu(
+                  size: 40,
+                  onOpenProfile: onOpenProfile,
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
             subtitle,
             style: const TextStyle(

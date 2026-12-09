@@ -17,6 +17,7 @@ class Session {
 
   AppUser? _user;
   bool _loaded = false;
+  final ValueNotifier<AppUser?> userListenable = ValueNotifier<AppUser?>(null);
 
   AppUser? get user => _user;
 
@@ -37,6 +38,7 @@ class Session {
           final decoded = jsonDecode(rawUser);
           if (decoded is Map) {
             _user = AppUser.fromJson(Map<String, dynamic>.from(decoded));
+            userListenable.value = _user;
           }
         } catch (_) {
           // Abaikan data korup.
@@ -49,6 +51,7 @@ class Session {
   Future<void> save({required String token, required AppUser user}) async {
     ApiClient.instance.setToken(token);
     _user = user;
+    userListenable.value = user;
     _loaded = true;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenKey, token);
@@ -59,12 +62,14 @@ class Session {
   @visibleForTesting
   void resetForTesting() {
     _user = null;
+    userListenable.value = null;
     _loaded = false;
     ApiClient.instance.setToken(null);
   }
 
   Future<void> updateUser(AppUser user) async {
     _user = user;
+    userListenable.value = user;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userKey, jsonEncode(user.toJson()));
   }
@@ -72,6 +77,7 @@ class Session {
   Future<void> clear() async {
     ApiClient.instance.setToken(null);
     _user = null;
+    userListenable.value = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
     await prefs.remove(_userKey);

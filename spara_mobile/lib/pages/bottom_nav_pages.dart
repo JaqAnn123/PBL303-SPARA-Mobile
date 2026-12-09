@@ -4,6 +4,7 @@ import '../models/facility_model.dart';
 import '../services/api_client.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_icons.dart';
 import '../widgets/page_header.dart';
 
 const _teal = Color(0xFF08766C);
@@ -14,10 +15,12 @@ class FacilitySearchPage extends StatefulWidget {
     super.key,
     required this.onFacilitySelected,
     this.refreshSignal,
+    this.onOpenProfile,
   });
 
   final Future<void> Function(Facility facility) onFacilitySelected;
   final Listenable? refreshSignal;
+  final VoidCallback? onOpenProfile;
 
   @override
   State<FacilitySearchPage> createState() => _FacilitySearchPageState();
@@ -125,10 +128,11 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const PageHeader(
-  title: 'Pencarian',
-  subtitle: 'Temukan ruangan dan peralatan yang kamu butuhkan',
-),
+            PageHeader(
+              title: 'Pencarian',
+              subtitle: 'Temukan ruangan dan peralatan yang kamu butuhkan',
+              onOpenProfile: widget.onOpenProfile,
+            ),
             _buildSearchRow(),
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 22, 20, 0),
@@ -355,6 +359,11 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
                       for (final option in ['Semua', 'Ruangan', 'Peralatan'])
                         chip(
                           label: option,
+                          icon: option == 'Ruangan'
+                              ? AppIcons.room
+                              : option == 'Peralatan'
+                                  ? AppIcons.equipment
+                                  : null,
                           selected: draftCategory == option,
                           onTap: () => setSheet(() => draftCategory = option),
                         ),
@@ -458,14 +467,50 @@ class _SearchResultCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  _StatusBadge(status: facility.status),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      _StatusBadge(status: facility.status),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F4),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              AppIcons.forFacilityType(facility.type),
+                              size: 11,
+                              color: _teal,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              facility.type,
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: _teal,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 10,
                     runSpacing: 4,
                     children: [
-                      _locationLabel(Icons.apartment, facility.building),
-                      _locationLabel(Icons.stairs, facility.floor),
+                      _locationLabel(AppIcons.building, facility.building),
+                      _locationLabel(AppIcons.floor, facility.floor),
                     ],
                   ),
                 ],
@@ -483,9 +528,7 @@ class _SearchResultCard extends StatelessWidget {
       height: 72,
       color: const Color(0xFFE3F1EE),
       child: Icon(
-        facility.type == 'Ruangan'
-            ? Icons.meeting_room_outlined
-            : Icons.devices_outlined,
+        AppIcons.forFacilityType(facility.type),
         color: _teal,
         size: 30,
       ),

@@ -10,7 +10,10 @@ import '../services/notification_center.dart';
 import '../services/session.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_icons.dart';
+import '../widgets/app_feedback.dart';
 import '../widgets/bottom_nav_bar.dart';
+import '../widgets/profile_avatar_menu.dart';
 import 'bottom_nav_pages.dart';
 import 'facility_detail_page.dart';
 import 'login.dart';
@@ -288,11 +291,6 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
     return name.isEmpty ? 'Pengguna SPARA' : name;
   }
 
-  String get _displayInitials {
-    final initials = _currentUser?.initials ?? '';
-    return initials.isEmpty ? 'SP' : initials;
-  }
-
   void _onNavTap(int index) {
     FocusManager.instance.primaryFocus?.unfocus();
     final returningToDashboard = index == 0 && _navIndex != 0;
@@ -307,25 +305,19 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
     setState(() => _currentPage = page);
   }
 
-  void _toast(String message, {IconData icon = Icons.info_outline}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.textDark,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          content: Row(
-            children: [
-              Icon(icon, color: Colors.white, size: 20),
-              const SizedBox(width: 10),
-              Expanded(child: Text(message)),
-            ],
-          ),
-        ),
-      );
+  void _toast(
+    String message, {
+    bool isSuccess = false,
+    bool isError = false,
+    IconData icon = Icons.info_outline_rounded,
+  }) {
+    if (isError) {
+      AppFeedback.showError(context, message);
+    } else if (isSuccess) {
+      AppFeedback.showSuccess(context, message);
+    } else {
+      AppFeedback.showInfo(context, message, icon: icon);
+    }
   }
 
   Future<void> _showNotifications() async {
@@ -548,7 +540,7 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
       case 'approved':
       case 'disetujui':
         return (
-          icon: Icons.check_circle_outline,
+          icon: AppIcons.statusApproved,
           color: const Color(0xFF2E7D32),
           background: const Color(0xFFEAF7EC),
         );
@@ -561,20 +553,20 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
       case 'rejected':
       case 'ditolak':
         return (
-          icon: Icons.cancel_outlined,
+          icon: AppIcons.statusRejected,
           color: const Color(0xFFB3261E),
           background: const Color(0xFFFDECEA),
         );
       case 'cancelled':
       case 'dibatalkan':
         return (
-          icon: Icons.warning_amber_outlined,
+          icon: AppIcons.statusCancelled,
           color: const Color(0xFFB26A00),
           background: const Color(0xFFFFF6E5),
         );
       default:
         return (
-          icon: Icons.schedule_outlined,
+          icon: AppIcons.statusPending,
           color: const Color(0xFF5F6B69),
           background: const Color(0xFFF1F4F3),
         );
@@ -593,7 +585,7 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
       if (!mounted) return;
       _toast(
         'Pengajuan ${f.name} berhasil dikirim.',
-        icon: Icons.check_circle_outline,
+        isSuccess: true,
       );
     }
   }
@@ -614,10 +606,12 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
             FacilitySearchPage(
               onFacilitySelected: _showFacilityDetail,
               refreshSignal: _syncVersion,
+              onOpenProfile: () => _onNavTap(3),
             ),
             LoanHistoryPage(
               refreshSignal: _syncVersion,
               onLoanChanged: _onChildLoanChanged,
+              onOpenProfile: () => _onNavTap(3),
             ),
             const ProfilePage(),
           ],
@@ -672,16 +666,11 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
         padding: const EdgeInsets.fromLTRB(20, 12, 12, 20),
         child: Row(
           children: [
-            GestureDetector(
-              onTap: () => _onNavTap(3),
-              child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: _buildHeaderAvatar(),
-              ),
+            ProfileAvatarMenu(
+              user: _currentUser,
+              size: 44,
+              borderColor: Colors.white,
+              onOpenProfile: () => _onNavTap(3),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -730,54 +719,17 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildHeaderAvatar() {
-    final url = ApiClient.instance.mediaUrl(_currentUser?.profilePicture) ?? '';
-    final fallback = Container(
-      color: const Color(0xFFDDF3EF),
-      alignment: Alignment.center,
-      child: Text(
-        _displayInitials,
-        style: const TextStyle(
-          color: AppColors.darkTeal,
-          fontWeight: FontWeight.w800,
-          fontSize: 14,
-        ),
-      ),
-    );
-
-    return ClipOval(
-      child: SizedBox(
-        width: 44,
-        height: 44,
-        child: url.isEmpty
-            ? fallback
-            : Stack(
-                fit: StackFit.expand,
-                children: [
-                  fallback,
-                  Image.network(
-                    url,
-                    fit: BoxFit.cover,
-                    webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-      ),
-    );
-  }
-
   Widget _buildLoanInfoCard() {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _cardBackground,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: _cardBorder),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
+            color: Colors.black.withValues(alpha: 0.045),
+            blurRadius: 14,
             offset: const Offset(0, 4),
           ),
         ],
@@ -785,15 +737,23 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
-                Icons.format_list_bulleted_rounded,
-                color: AppColors.darkTeal,
-                size: 20,
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: AppColors.darkTeal.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: const Icon(
+                  Icons.assignment_outlined,
+                  color: AppColors.darkTeal,
+                  size: 18,
+                ),
               ),
-              SizedBox(width: 8),
-              Expanded(
+              const SizedBox(width: 10),
+              const Expanded(
                 child: Text(
                   'Informasi Peminjaman Saya',
                   style: TextStyle(
@@ -805,7 +765,7 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -813,6 +773,7 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
                 Expanded(
                   child: _buildStatBox(
                     key: const ValueKey('stat-in-progress'),
+                    icon: AppIcons.statusPending,
                     title: 'Dalam Proses',
                     value: _isLoadingLoans && _loans.isEmpty
                         ? '…'
@@ -827,6 +788,7 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
                 Expanded(
                   child: _buildStatBox(
                     key: const ValueKey('stat-completed'),
+                    icon: AppIcons.statusCompleted,
                     title: 'Peminjaman Selesai',
                     value: _isLoadingLoans && _loans.isEmpty
                         ? '…'
@@ -842,13 +804,13 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
           ),
           const SizedBox(height: 14),
           _buildRecentActivity(),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
               key: const ValueKey('dashboard-view-history'),
               onPressed: () => _onNavTap(2),
-              icon: const Icon(Icons.arrow_forward, size: 16),
+              icon: const Icon(Icons.arrow_forward_rounded, size: 16),
               label: const Text('Lihat Riwayat Lengkap'),
               iconAlignment: IconAlignment.end,
               style: TextButton.styleFrom(
@@ -868,6 +830,7 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
 
   Widget _buildStatBox({
     Key? key,
+    required IconData icon,
     required String title,
     required String value,
     required String unit,
@@ -878,19 +841,29 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
     return Material(
       key: key,
       color: backgroundColor,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: () => _onNavTap(2),
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: foregroundColor.withValues(alpha: 0.14)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: foregroundColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: foregroundColor, size: 18),
+              ),
+              const SizedBox(height: 8),
               Text(
                 title,
                 style: TextStyle(
@@ -967,13 +940,25 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Aktivitas Terbaru',
-            style: TextStyle(
-              color: Color(0xFFB3472F),
-              fontSize: 13.5,
-              fontWeight: FontWeight.w800,
-            ),
+          const Row(
+            children: [
+              Icon(
+                Icons.history_rounded,
+                color: Color(0xFFB3472F),
+                size: 17,
+              ),
+              SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Aktivitas Terbaru',
+                  style: TextStyle(
+                    color: Color(0xFFB3472F),
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 2),
           const Text(
@@ -1068,80 +1053,128 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
 
   Widget _buildActivityItem(LoanRecord loan) {
     final c = _statusColors(loan.status);
+    final isEquipment = loan.isEquipment;
+    final facilityIcon = AppIcons.forLoan(isEquipment: isEquipment);
+    final iconColor = isEquipment
+        ? const Color(0xFFB26A00)
+        : AppColors.darkTeal;
+    final iconBg = isEquipment
+        ? const Color(0xFFFFF4E5)
+        : const Color(0xFFE6F6F3);
+
     return Material(
       key: ValueKey('dashboard-activity-${loan.code}'),
       color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         onTap: () => _showActivityDetail(loan),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
+        child: Container(
+          padding: const EdgeInsets.all(11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFF2DFD6)),
+          ),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: double.infinity,
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 4,
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(facilityIcon, color: iconColor, size: 20),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          Text(
+                            '#${loan.code}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textGrey,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: c.bg,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  AppIcons.forLoanStatus(loan.status),
+                                  size: 12,
+                                  color: c.fg,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    loan.status.dashboardLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: c.fg,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 5),
                     Text(
-                      '#${loan.code}',
+                      loan.facilityName,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      loan.activityName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
                         color: AppColors.textGrey,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: c.bg,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        loan.status.dashboardLabel,
-                        style: TextStyle(
-                          color: c.fg,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _fmtSubmittedDate(loan.submittedAt),
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: Colors.grey,
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                loan.facilityName,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textDark,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                loan.activityName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textGrey,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                _fmtSubmittedDate(loan.submittedAt),
-                style: const TextStyle(fontSize: 10.5, color: Colors.grey),
               ),
             ],
           ),
@@ -1218,25 +1251,64 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
                       color: c.bg,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(
-                      loan.status.dashboardLabel,
-                      style: TextStyle(
-                        color: c.fg,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          AppIcons.forLoanStatus(loan.status),
+                          size: 13,
+                          color: c.fg,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            loan.status.dashboardLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: c.fg,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                loan.facilityName,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textDark,
-                ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: loan.isEquipment
+                          ? const Color(0xFFFFF4E5)
+                          : const Color(0xFFE6F6F3),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      AppIcons.forLoan(isEquipment: loan.isEquipment),
+                      size: 18,
+                      color: loan.isEquipment
+                          ? const Color(0xFFB26A00)
+                          : AppColors.darkTeal,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      loan.facilityName,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               Container(
@@ -1275,11 +1347,7 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
                     child: Row(
                       children: [
                         Icon(
-                          step.status == LoanStatus.approved
-                              ? Icons.check_circle
-                              : step.status == LoanStatus.rejected
-                              ? Icons.cancel
-                              : Icons.schedule,
+                          AppIcons.forLoanStatus(step.status),
                           size: 16,
                           color: _statusColors(step.status).fg,
                         ),
@@ -1391,7 +1459,7 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
       if (!mounted) return;
       _toast(
         'Pengajuan ${loan.code} dibatalkan.',
-        icon: Icons.check_circle_outline,
+        isSuccess: true,
       );
     } on ApiException catch (e) {
       if (e.isUnauthorized) {
@@ -1399,10 +1467,16 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
         return;
       }
       if (!mounted) return;
-      _toast(e.message, icon: Icons.error_outline);
+      _toast(
+        'Gagal membatalkan pengajuan: ${e.message}',
+        isError: true,
+      );
     } catch (_) {
       if (!mounted) return;
-      _toast('Gagal membatalkan pengajuan.', icon: Icons.error_outline);
+      _toast(
+        'Gagal membatalkan pengajuan karena kendala koneksi atau server. Coba lagi nanti.',
+        isError: true,
+      );
     }
   }
 
@@ -1751,7 +1825,7 @@ class _FacilityCard extends StatelessWidget {
       ),
       child: Center(
         child: Icon(
-          _isRoom ? Icons.meeting_room_outlined : Icons.devices_outlined,
+          AppIcons.forFacilityType(facility.type),
           size: 52,
           color: Colors.white38,
         ),
@@ -1808,6 +1882,39 @@ class _FacilityCard extends StatelessWidget {
                   _buildImage(),
                   Positioned(
                     top: 10,
+                    left: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black54,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            AppIcons.forFacilityType(facility.type),
+                            size: 12,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            facility.type,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 10,
                     right: 10,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -1822,7 +1929,7 @@ class _FacilityCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(
-                            Icons.apartment,
+                            AppIcons.building,
                             size: 12,
                             color: Colors.white,
                           ),
