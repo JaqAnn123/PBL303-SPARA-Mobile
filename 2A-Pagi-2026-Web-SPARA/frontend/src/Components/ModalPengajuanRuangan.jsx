@@ -367,7 +367,7 @@ const ModalPengajuan = ({ ruangan, onClose, onSuccess }) => {
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl flex flex-col max-h-[95vh] md:max-h-[90vh] my-auto"
+          className="relative overflow-hidden bg-white w-full max-w-2xl rounded-2xl shadow-2xl flex flex-col max-h-[95vh] md:max-h-[90vh] my-auto"
         >
           {/* Header */}
           <div className="bg-[#A3264C] text-white px-4 md:px-6 py-3 md:py-4 flex justify-between items-center rounded-t-2xl flex-shrink-0">
