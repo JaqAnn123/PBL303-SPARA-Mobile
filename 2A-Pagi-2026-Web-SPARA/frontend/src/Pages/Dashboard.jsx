@@ -24,7 +24,7 @@ const Dashboard = () => {
           ? "bg-[#FBF7EE]"
           : isPic
             ? "bg-[#f3f8f6]"
-            : "bg-gradient-to-b from-[#FFF6F1] to-[#FFD1D1]"
+            : "bg-[#FBF7EE] ]"
       }`}
     >
       <Sidebar tealTheme={isManagementDashboard || isPic} />

@@ -149,25 +149,25 @@ const Sidebar = ({ tealTheme: tealThemeOverride, greenTheme: greenThemeOverride 
 const sidebarColors = tealTheme
     ? {
         background: "bg-[#1B4F4A]",
-        hover: "hover:bg-[#126A64]",
+        hover: "hover:bg-[#1B4F4A]",
         profile: "bg-[#126A6455]",
         profileHover: "hover:bg-[#164844]",
         profileTextHover: "group-hover:text-[#E8FFF9]",
-        active: "bg-[#126A64] font-bold",
+        active: "bg-[#126A64] hover:bg-[#1B4F4A] font-bold",
         menuText: "text-[#E8FFF9]",
         badge: "bg-[#126A64] text-[#E8FFF9]",
         avatarBorder: "border-[#1B4F4A]",
       }
     : {
-        background: "bg-[#862440]",
-        hover: "hover:bg-[#682B3C]",
-        profile: "bg-[#6d1c3055]",
-        profileHover: "hover:bg-[#6d1c30]",
-        profileTextHover: "group-hover:text-[#FFEDDD]",
-        active: "bg-[#682B3C] font-bold",
-        menuText: "text-[#FFEDDD]",
-        badge: "bg-[#682B3C] text-[#FFEDDD]",
-        avatarBorder: "border-[#862440]",
+        background: "bg-[#126A64]",
+        hover: "hover:bg-[#1B4F4A]",
+        profile: "bg-[#061917]/35",
+        profileHover: "hover:bg-[#126A64]",
+        profileTextHover: "group-hover:text-[#E6FAF7]",
+        active: "bg-[#126A64] hover:bg-[#1B4F4A] font-bold",
+        menuText: "text-[#E6FAF7]",
+        badge: "bg-[#126A64] text-[#E6FAF7]",
+        avatarBorder: "border-[#126A64]",
       };
 
   // Tutup sidebar saat resize ke desktop
@@ -251,12 +251,12 @@ const sidebarColors = tealTheme
                 className="w-full h-full rounded-full object-cover"
               />
             ) : (
-              <Icon icon="fa6-solid:user" className="text-gray-400" width="16" />
+              <Icon icon="fa6-solid:user" className="text-[#1B4F4A]" width="16" />
             )}
           </div>
           {/* Online dot */}
           <span
-            className={`absolute bottom-0 right-0 w-3 h-3 bg-green-400 border-2 ${sidebarColors.avatarBorder} rounded-full`}
+            className={`absolute bottom-0 right-0 w-3 h-3 bg-[#4CAF50] border-2 ${sidebarColors.avatarBorder} rounded-full`}
           />
         </div>
 
@@ -302,7 +302,7 @@ const sidebarColors = tealTheme
           onClick={handleLogoutClick}
           className={`flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-white/15
                      text-white/70 text-[13px] font-medium
-                     ${tealTheme ? "hover:bg-[#126a64] hover:text-white hover:border-[#20a99a]" : "hover:bg-red-700/30 hover:text-white hover:border-red-400/40"} transition-all duration-200`}
+                     ${tealTheme ? "hover:bg-[#126a64] hover:text-white hover:border-[#20a99a]" : "hover:bg-[#FF5252]/25 hover:text-white hover:border-[#FF5252]/50"} transition-all duration-200`}
         >
           <Icon icon="material-symbols:logout-rounded" width="18" />
           Keluar Aplikasi
@@ -376,18 +376,18 @@ const sidebarColors = tealTheme
           />
           <div className="relative bg-white rounded-2xl shadow-2xl p-8 w-[320px] mx-4 flex flex-col items-center gap-4 z-10">
             <div
-              className={`rounded-full p-4 ${tealTheme ? "bg-[#E8F4F1]" : "bg-[#FFF0F3]"}`}
+              className={`rounded-full p-4 ${tealTheme ? "bg-[#E8F4F1]" : "bg-[#E6F4F2]"}`}
             >
               <Icon
                 icon="uil:signout"
                 width="40"
-                color={tealTheme ? "#126A64" : "#862440"}
+                color={tealTheme ? "#126A64" : "#1B4F4A"}
               />
             </div>
-            <h2 className="text-[18px] font-bold text-gray-800 text-center">
+            <h2 className="text-[18px] font-bold text-[#202B2D] text-center">
               Konfirmasi Keluar
             </h2>
-            <p className="text-gray-500 text-center text-[14px]">
+            <p className="text-[#757575] text-center text-[14px]">
               Apakah anda yakin ingin keluar dari aplikasi?
             </p>
             <div className="flex flex-row gap-3 w-full mt-2">
@@ -396,7 +396,7 @@ const sidebarColors = tealTheme
                 className={`flex-1 py-2 rounded-lg border font-semibold transition-colors ${
                   tealTheme
                     ? "border-[#126A64] text-[#126A64] hover:bg-[#E8F4F1]"
-                    : "border-[#862440] text-[#862440] hover:bg-[#FFF0F3]"
+                    : "border-[#126A64] text-[#126A64] hover:bg-[#E6F4F2]"
                 }`}
               >
                 Batal
@@ -406,7 +406,7 @@ const sidebarColors = tealTheme
                 className={`flex-1 py-2 rounded-lg text-white font-semibold transition-colors ${
                   tealTheme
                     ? "bg-[#126A64] hover:bg-[#0F554F]"
-                    : "bg-[#862440] hover:bg-[#6a1c32]"
+                    : "bg-[#126A64] hover:bg-[#6a1c32]"
                 }`}
               >
                 Keluar
