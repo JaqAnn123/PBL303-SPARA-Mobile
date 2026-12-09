@@ -143,7 +143,7 @@ const PeminjamanPeralatan = () => {
   ];
 
   return (
-    <div data-pic-theme={isPic ? "true" : undefined} className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
+    <div data-pic-theme={isPic ? "true" : undefined} className="bg-[#FBF7EE] min-h-screen">
       <Sidebar />
 
       {/* ================= MODAL ================= */}
