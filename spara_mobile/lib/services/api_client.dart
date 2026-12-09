@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -145,10 +146,15 @@ class ApiClient {
     http.Response response;
     try {
       response = await request().timeout(const Duration(seconds: 20));
-    } catch (e) {
+    } on TimeoutException {
       throw ApiException(
-        'Tidak dapat terhubung ke server. Pastikan backend berjalan di '
-        '$baseUrl.',
+        'Waktu tunggu koneksi ke server habis. Periksa koneksi internet Anda '
+        'atau pastikan backend berjalan di $baseUrl, lalu coba lagi.',
+      );
+    } catch (_) {
+      throw ApiException(
+        'Tidak dapat terhubung ke server ($baseUrl). Pastikan koneksi jaringan '
+        'aktif dan server backend sedang berjalan.',
       );
     }
 
@@ -166,12 +172,13 @@ class ApiClient {
       return decoded;
     }
 
-    var message = 'Terjadi kesalahan (${response.statusCode}).';
+    var message = _defaultErrorMessage(response.statusCode);
     Map<String, List<String>>? errors;
 
     if (decoded is Map) {
-      if (decoded['message'] is String && (decoded['message'] as String).isNotEmpty) {
-        message = decoded['message'] as String;
+      if (decoded['message'] is String &&
+          (decoded['message'] as String).trim().isNotEmpty) {
+        message = (decoded['message'] as String).trim();
       }
       final rawErrors = decoded['errors'];
       if (rawErrors is Map) {
@@ -181,16 +188,83 @@ class ApiClient {
             value is List ? value.map((e) => '$e').toList() : ['$value'],
           ),
         );
-        if (errors.isNotEmpty) {
+        if (errors.isNotEmpty && errors.values.first.isNotEmpty) {
           message = errors.values.first.first;
         }
       }
     }
 
     throw ApiException(
-      message,
+      _humanizeMessage(message, statusCode: response.statusCode),
       statusCode: response.statusCode,
       errors: errors,
     );
+  }
+
+  static String _defaultErrorMessage(int statusCode) {
+    if (statusCode == 401) {
+      return 'Sesi Anda tidak valid atau telah berakhir. Silakan masuk kembali.';
+    }
+    if (statusCode == 403) {
+      return 'Anda tidak memiliki izin untuk mengakses fitur ini.';
+    }
+    if (statusCode == 404) {
+      return 'Data atau layanan yang diminta tidak ditemukan di server.';
+    }
+    if (statusCode == 422) {
+      return 'Data yang dikirim belum valid. Periksa kembali isian Anda.';
+    }
+    if (statusCode == 429) {
+      return 'Terlalu banyak permintaan dalam waktu singkat. Coba lagi sebentar lagi.';
+    }
+    if (statusCode >= 500) {
+      return 'Server sedang mengalami gangguan ($statusCode). Silakan coba beberapa saat lagi.';
+    }
+    return 'Permintaan gagal diproses oleh server ($statusCode).';
+  }
+
+  static String _humanizeMessage(String raw, {required int statusCode}) {
+    final trimmed = raw.trim();
+    final lower = trimmed.toLowerCase();
+
+    if (lower == 'unauthenticated.' || lower == 'token has expired') {
+      return 'Sesi Anda telah berakhir. Silakan masuk kembali.';
+    }
+    if (lower == 'validation failed') {
+      return 'Data yang dikirim belum valid. Periksa kembali semua kolom wajib.';
+    }
+    if (lower.contains('id number') && lower.contains('already been taken')) {
+      return 'Nomor Induk sudah terdaftar. Silakan masuk atau gunakan Nomor Induk lain.';
+    }
+    if (lower.contains('email') && lower.contains('already been taken')) {
+      return 'Alamat email sudah digunakan oleh akun lain.';
+    }
+    if (lower.contains('valid email')) {
+      return 'Format alamat email tidak valid (contoh: nama@polibatam.ac.id).';
+    }
+    if (lower.contains('password') && lower.contains('at least 8')) {
+      return 'Kata sandi baru minimal harus terdiri dari 8 karakter.';
+    }
+    if (lower.contains('password') && lower.contains('confirmation')) {
+      return 'Konfirmasi kata sandi tidak cocok dengan kata sandi baru.';
+    }
+    if (lower.startsWith('room already booked on ')) {
+      final slot = trimmed.substring('room already booked on '.length);
+      return 'Ruangan sudah dipesan pada jadwal $slot. Pilih tanggal atau jam lain.';
+    }
+    if (lower.startsWith('equipment already borrowed on ')) {
+      final slot = trimmed.substring('equipment already borrowed on '.length);
+      return 'Peralatan sedang dipinjam pada jadwal $slot. Pilih tanggal atau jam lain.';
+    }
+    if (lower == 'maximum loan period is 30 days.') {
+      return 'Durasi peminjaman maksimal 30 hari sekaligus.';
+    }
+    if (lower == 'end_date cannot be before start_date.') {
+      return 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.';
+    }
+    if (statusCode >= 500 && lower.startsWith('server error')) {
+      return 'Server sedang mengalami gangguan ($statusCode). Silakan coba beberapa saat lagi.';
+    }
+    return trimmed;
   }
 }

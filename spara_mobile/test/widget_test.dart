@@ -4,6 +4,7 @@ import 'package:spara_mobile/pages/dasbor.dart';
 import 'package:spara_mobile/pages/login.dart';
 import 'package:spara_mobile/pages/register.dart';
 import 'package:spara_mobile/services/notification_center.dart';
+import 'package:spara_mobile/theme/app_icons.dart';
 
 import 'support/mock_api.dart';
 
@@ -618,5 +619,94 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('login shows descriptive failure reason when credentials fail', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: LoginPage()));
+
+    await tester.enterText(find.byType(TextFormField).at(0), '2021101001');
+    await tester.enterText(find.byType(TextFormField).at(1), 'salah123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Masuk ke Akun'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('login-error-banner')), findsOneWidget);
+    expect(find.text('Gagal Masuk'), findsOneWidget);
+    expect(
+      find.textContaining('Nomor Induk atau kata sandi salah'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('dashboard displays consistent icons on loan stats and activity cards', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: DasborPage()));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('stat-in-progress')),
+        matching: find.byIcon(AppIcons.statusPending),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('stat-completed')),
+        matching: find.byIcon(AppIcons.statusCompleted),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dashboard-activity-REQ-2026-011')),
+        matching: find.byIcon(AppIcons.equipment),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dashboard-activity-REQ-2026-010')),
+        matching: find.byIcon(AppIcons.room),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('search and history headers expose profile menu with login switch and sign out', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: DasborPage()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Pencarian'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('header-profile-menu')), findsWidgets);
+
+    await tester.tap(find.text('Riwayat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pantau status pengajuan dan riwayat peminjaman kamu'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('header-profile-menu')).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Beralih ke Halaman Login'), findsOneWidget);
+    expect(find.text('Keluar (Sign Out)'), findsOneWidget);
+
+    await tester.tap(find.text('Beralih ke Halaman Login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selamat datang kembali!'), findsOneWidget);
   });
 }

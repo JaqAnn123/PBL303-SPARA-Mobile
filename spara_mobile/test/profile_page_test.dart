@@ -107,4 +107,24 @@ void main() {
     expect(find.text('Selamat datang kembali!'), findsOneWidget);
     expect(find.byType(BottomNavigationBar), findsNothing);
   });
+
+  testWidgets('password change modal fits narrow screen without overflow', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _openProfile(tester);
+    await _tapVisible(tester, find.byKey(const Key('profile-edit-password')));
+
+    expect(find.text('Ganti Kata Sandi'), findsOneWidget);
+    expect(find.text('Kata Sandi Saat Ini'), findsOneWidget);
+    expect(find.text('Kata Sandi Baru'), findsOneWidget);
+    expect(find.text('Konfirmasi Kata Sandi'), findsOneWidget);
+    expect(find.text('Batal'), findsOneWidget);
+    expect(find.text('Ganti'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

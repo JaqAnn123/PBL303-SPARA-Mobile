@@ -56,10 +56,55 @@ class _LoginPageState extends State<LoginPage> {
       setState(() => _errorMessage = e.message);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _errorMessage = 'Terjadi kesalahan. Coba lagi.');
+      setState(
+        () => _errorMessage =
+            'Gagal masuk karena kendala tak terduga. Periksa koneksi internet Anda lalu coba lagi.',
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _showForgotPasswordInfo() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        icon: const Icon(
+          Icons.lock_reset_rounded,
+          color: AppColors.primary,
+          size: 32,
+        ),
+        title: const Text(
+          'Lupa Kata Sandi?',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+        ),
+        content: const Text(
+          'Untuk mengatur ulang kata sandi akun SPARA, silakan hubungi Admin SBUM Polibatam dengan menyertakan Nomor Induk (NIM/NIP) Anda.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            color: AppColors.textGrey,
+            height: 1.45,
+          ),
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('Mengerti'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -147,6 +192,11 @@ class _LoginPageState extends State<LoginPage> {
                             controller: _idNumberController,
                             keyboardType: TextInputType.number,
                             validator: _requiredFieldValidator,
+                            onChanged: (_) {
+                              if (_errorMessage != null) {
+                                setState(() => _errorMessage = null);
+                              }
+                            },
                             decoration: _inputDecoration(
                               hint: 'Masukkan nomor induk anda',
                               prefixIcon: Icons.badge_outlined,
@@ -167,6 +217,11 @@ class _LoginPageState extends State<LoginPage> {
                             controller: _passwordController,
                             obscureText: _obscurePassword,
                             validator: _requiredFieldValidator,
+                            onChanged: (_) {
+                              if (_errorMessage != null) {
+                                setState(() => _errorMessage = null);
+                              }
+                            },
                             decoration: _inputDecoration(
                               hint: 'Masukkan kata sandi anda',
                               prefixIcon: Icons.lock_outline,
@@ -188,7 +243,7 @@ class _LoginPageState extends State<LoginPage> {
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
-                              onPressed: () {},
+                              onPressed: _showForgotPasswordInfo,
                               style: TextButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 4,
@@ -207,35 +262,56 @@ class _LoginPageState extends State<LoginPage> {
 
                           if (_errorMessage != null) ...[
                             Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
+                              key: const ValueKey('login-error-banner'),
+                              padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFFDECEC),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: const Color(0xFFF5C2C0),
+                                ),
                               ),
                               child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Icon(
-                                    Icons.error_outline,
-                                    size: 18,
-                                    color: AppColors.error,
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 1),
+                                    child: Icon(
+                                      Icons.error_outline_rounded,
+                                      size: 20,
+                                      color: Color(0xFFB3261E),
+                                    ),
                                   ),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: 10),
                                   Expanded(
-                                    child: Text(
-                                      _errorMessage!,
-                                      style: const TextStyle(
-                                        color: AppColors.error,
-                                        fontSize: 12.5,
-                                      ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'Gagal Masuk',
+                                          style: TextStyle(
+                                            color: Color(0xFFB3261E),
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          _errorMessage!,
+                                          style: const TextStyle(
+                                            color: Color(0xFF7D1D18),
+                                            fontSize: 12.5,
+                                            height: 1.35,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 14),
                           ],
 
                           SizedBox(

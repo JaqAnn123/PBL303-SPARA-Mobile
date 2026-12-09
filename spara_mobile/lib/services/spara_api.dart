@@ -28,17 +28,57 @@ class SparaApi {
     required String idNumber,
     required String password,
   }) async {
-    final response = await _client.post('/login', {
-      'id_number': idNumber,
-      'password': password,
-    });
+    final dynamic response;
+    try {
+      response = await _client.post('/login', {
+        'id_number': idNumber,
+        'password': password,
+      });
+    } on ApiException catch (e) {
+      final lower = e.message.trim().toLowerCase();
+      if (e.statusCode == 401 ||
+          lower == 'login gagal' ||
+          lower == 'unauthorized' ||
+          lower == 'kredensial tidak valid.') {
+        throw ApiException(
+          'Nomor Induk atau kata sandi salah. Pastikan Nomor Induk terdaftar '
+          'dan kata sandi yang Anda masukkan sudah benar.',
+          statusCode: e.statusCode,
+          errors: e.errors,
+        );
+      }
+      if (e.statusCode == 403) {
+        throw ApiException(
+          'Akun Anda belum aktif atau tidak memiliki akses masuk. '
+          'Hubungi Admin SBUM jika kendala berlanjut.',
+          statusCode: e.statusCode,
+          errors: e.errors,
+        );
+      }
+      if (e.statusCode == 422 &&
+          (lower == 'login gagal' || lower.contains('validation'))) {
+        throw ApiException(
+          'Format Nomor Induk atau kata sandi belum valid. Periksa kembali isian Anda.',
+          statusCode: e.statusCode,
+          errors: e.errors,
+        );
+      }
+      rethrow;
+    }
     if (response is! Map) {
-      throw ApiException('Response login tidak dikenali.');
+      throw ApiException(
+        'Respons login dari server tidak dikenali. Pastikan versi server sesuai.',
+      );
     }
     final token = '${response['access_token'] ?? ''}';
     final rawUser = response['user'];
     if (token.isEmpty || rawUser is! Map) {
-      throw ApiException('${response['message'] ?? 'Login gagal.'}');
+      final serverMessage = '${response['message'] ?? ''}'.trim();
+      final detail = serverMessage.isEmpty ||
+              serverMessage.toLowerCase() == 'login gagal'
+          ? 'Nomor Induk atau kata sandi tidak sesuai, atau data pengguna belum lengkap.'
+          : serverMessage;
+      throw ApiException(detail);
     }
     return (
       token: token,
@@ -122,11 +162,22 @@ class SparaApi {
     required String newPassword,
     required String confirmation,
   }) async {
-    await _client.post('/update-password', {
-      'current_password': currentPassword,
-      'password': newPassword,
-      'password_confirmation': confirmation,
-    });
+    try {
+      await _client.post('/update-password', {
+        'current_password': currentPassword,
+        'password': newPassword,
+        'password_confirmation': confirmation,
+      });
+    } on ApiException catch (e) {
+      if (e.message.trim().toLowerCase() == 'password lama tidak sesuai.') {
+        throw ApiException(
+          'Kata sandi saat ini tidak sesuai. Periksa kembali kata sandi lama Anda.',
+          statusCode: e.statusCode,
+          errors: e.errors,
+        );
+      }
+      rethrow;
+    }
   }
 
   Future<List<Facility>> getRuangan() async {

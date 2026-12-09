@@ -5,6 +5,7 @@ import '../services/api_client.dart';
 import '../services/session.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_icons.dart';
 
 typedef _PjOption = ({String idNumber, String name});
 
@@ -66,8 +67,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
     super.dispose();
   }
 
-  // ── Helpers ─────────────────────────────────────────────────────────────
-
   String _two(int value) => value.toString().padLeft(2, '0');
 
   String _fmtDate(DateTime d) => '${_two(d.day)}/${_two(d.month)}/${d.year}';
@@ -92,10 +91,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
     return '${_fmtDate(start)} s/d ${_fmtDate(_tanggalSelesai!)}';
   }
 
-  // ── Data ────────────────────────────────────────────────────────────────
-
-  /// Hanya dosen (lecturer) dan PIC yang boleh menjadi penanggung jawab,
-  /// sama seperti endpoint `/penanggung-jawab` di backend.
   static bool _isEligiblePj(String role) =>
       role == 'lecturer' || role == 'pic';
 
@@ -130,8 +125,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
       }
     });
   }
-
-  // ── Pickers ─────────────────────────────────────────────────────────────
 
   Future<void> _pickTanggal({required bool isEnd}) async {
     final now = DateTime.now();
@@ -312,8 +305,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
     });
   }
 
-  // ── Submit ──────────────────────────────────────────────────────────────
-
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
 
@@ -379,7 +370,8 @@ class _BookingFormPageState extends State<BookingFormPage> {
       await _showError(e.message);
     } catch (_) {
       if (!mounted) return;
-      const message = 'Gagal mengirim pengajuan. Silakan coba lagi.';
+      const message =
+          'Gagal mengirim pengajuan karena kendala koneksi atau server. Periksa jaringan Anda lalu coba lagi.';
       setState(() {
         _submitting = false;
         _error = message;
@@ -595,8 +587,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
       ),
     );
   }
-
-  // ── UI ──────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -836,7 +826,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              _isRoom ? Icons.meeting_room_outlined : Icons.devices_outlined,
+              AppIcons.forFacilityType(_facility.type),
               color: Colors.white,
               size: 24,
             ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/facility_model.dart';
 import '../services/api_client.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_icons.dart';
 import 'booking_form_page.dart';
 
 /// Halaman detail fasilitas (ruangan/peralatan) yang dibuka dari pencarian.
@@ -116,9 +117,7 @@ class _FacilityDetailPageState extends State<FacilityDetailPage> {
       ),
       child: Center(
         child: Icon(
-          _isRoom
-              ? Icons.meeting_room_outlined
-              : Icons.devices_other_outlined,
+          AppIcons.forFacilityType(_facility.type),
           size: 64,
           color: Colors.white38,
         ),
@@ -187,19 +186,23 @@ class _FacilityDetailPageState extends State<FacilityDetailPage> {
       ),
       child: Column(
         children: [
-          _infoRow(Icons.domain_outlined, 'Gedung', _facility.building),
+          _infoRow(AppIcons.building, 'Gedung', _facility.building),
           if (_isRoom)
-            _infoRow(Icons.stairs_outlined, 'Lantai', _facility.floor),
+            _infoRow(AppIcons.floor, 'Lantai', _facility.floor),
           if (_isRoom)
-            _infoRow(Icons.people_outlined, 'Kapasitas', _facility.capacity),
-          _infoRow(Icons.category_outlined, 'Kategori', _facility.type),
+            _infoRow(AppIcons.capacity, 'Kapasitas', _facility.capacity),
           _infoRow(
-            Icons.assignment_ind_outlined,
+            AppIcons.forFacilityType(_facility.type),
+            'Kategori',
+            _facility.type,
+          ),
+          _infoRow(
+            AppIcons.pic,
             'Penanggung Jawab',
             (_facility.pic ?? '').trim().isEmpty ? '-' : _facility.pic!,
           ),
           _infoRow(
-            Icons.task_alt_outlined,
+            AppIcons.statusApproved,
             'Status',
             _facility.status,
             valueColor: _statusColor,

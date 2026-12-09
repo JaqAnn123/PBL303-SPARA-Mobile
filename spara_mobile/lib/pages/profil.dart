@@ -8,6 +8,7 @@ import '../services/notification_center.dart';
 import '../services/session.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_feedback.dart';
 import 'login.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -97,8 +98,8 @@ class _ProfilePageState extends State<ProfilePage> {
     } catch (_) {
       if (!mounted) return;
       _showMessage(
-        'Tidak dapat membuka galeri.',
-        icon: Icons.error_outline,
+        'Tidak dapat membuka galeri. Pastikan izin akses foto telah diberikan.',
+        isError: true,
       );
       return;
     }
@@ -108,8 +109,8 @@ class _ProfilePageState extends State<ProfilePage> {
     if (bytes.lengthInBytes > 2 * 1024 * 1024) {
       if (!mounted) return;
       _showMessage(
-        'Ukuran foto maksimal 2 MB.',
-        icon: Icons.error_outline,
+        'Ukuran foto terlalu besar (maksimal 2 MB). Pilih foto lain yang lebih kecil.',
+        isError: true,
       );
       return;
     }
@@ -125,14 +126,17 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() => _user = updated);
       _showMessage(
         'Foto profil berhasil diperbarui.',
-        icon: Icons.check_circle_outline,
+        isSuccess: true,
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      _showMessage(e.message, icon: Icons.error_outline);
+      _showMessage('Gagal mengunggah foto profil: ${e.message}', isError: true);
     } catch (_) {
       if (!mounted) return;
-      _showMessage('Gagal mengunggah foto profil.', icon: Icons.error_outline);
+      _showMessage(
+        'Gagal mengunggah foto profil karena kendala koneksi atau server. Coba lagi.',
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _isUploadingPhoto = false);
     }
@@ -159,111 +163,154 @@ class _ProfilePageState extends State<ProfilePage> {
                   ? Icons.visibility_off_outlined
                   : Icons.visibility_outlined,
               size: 20,
+              color: AppColors.textGrey,
             ),
           );
 
-          return AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+          return Dialog(
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 24,
             ),
             backgroundColor: Colors.white,
             surfaceTintColor: Colors.transparent,
-            title: const Row(
-              children: [
-                _DialogIcon(icon: Icons.key_outlined),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Ganti Kata Sandi',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textDark,
-                    ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const _DialogIcon(icon: Icons.key_outlined),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Text(
+                              'Ganti Kata Sandi',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textDark,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Tutup',
+                            onPressed: () => Navigator.pop(dialogContext, false),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: AppColors.textGrey,
+                            ),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Masukkan kata sandi saat ini dan buat kata sandi baru minimal 8 karakter.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.textGrey,
+                          height: 1.4,
+                        ),
+                      ),
+                      const Divider(height: 24, color: Color(0xFFEAF0EF)),
+                      _formField(
+                        label: 'Kata Sandi Saat Ini',
+                        hint: 'Masukkan kata sandi saat ini',
+                        prefixIcon: Icons.lock_outline,
+                        obscureText: obscureCurrent,
+                        onChanged: (value) => currentPassword = value,
+                        suffix: eye(
+                          obscureCurrent,
+                          () => obscureCurrent = !obscureCurrent,
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Isi data terlebih dahulu!';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      _formField(
+                        label: 'Kata Sandi Baru',
+                        hint: 'Minimal 8 karakter',
+                        prefixIcon: Icons.lock_reset_outlined,
+                        obscureText: obscureNew,
+                        onChanged: (value) => newPassword = value,
+                        suffix: eye(
+                          obscureNew,
+                          () => obscureNew = !obscureNew,
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Isi data terlebih dahulu!';
+                          }
+                          if (value.length < 8) {
+                            return 'Gunakan minimal 8 karakter.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      _formField(
+                        label: 'Konfirmasi Kata Sandi',
+                        hint: 'Ulangi kata sandi baru',
+                        prefixIcon: Icons.verified_user_outlined,
+                        obscureText: obscureConfirm,
+                        onChanged: (value) => confirmPassword = value,
+                        suffix: eye(
+                          obscureConfirm,
+                          () => obscureConfirm = !obscureConfirm,
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Isi data terlebih dahulu!';
+                          }
+                          if (confirmPassword != newPassword) {
+                            return 'Konfirmasi kata sandi tidak sama.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 22),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext, false),
+                              style: _dialogOutlinedStyle,
+                              child: const Text('Batal'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: () {
+                                if (formKey.currentState!.validate()) {
+                                  Navigator.pop(dialogContext, true);
+                                }
+                              },
+                              style: _dialogFilledStyle,
+                              child: const Text('Ganti'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-            content: Form(
-              key: formKey,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _formField(
-                      label: 'Kata Sandi Saat Ini',
-                      prefixIcon: Icons.lock_outline,
-                      obscureText: obscureCurrent,
-                      onChanged: (value) => currentPassword = value,
-                      suffix: eye(
-                        obscureCurrent,
-                        () => obscureCurrent = !obscureCurrent,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Isi data terlebih dahulu!';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    _formField(
-                      label: 'Kata Sandi Baru',
-                      prefixIcon: Icons.lock_reset_outlined,
-                      obscureText: obscureNew,
-                      onChanged: (value) => newPassword = value,
-                      suffix: eye(obscureNew, () => obscureNew = !obscureNew),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Isi data terlebih dahulu!';
-                        }
-                        if (value.length < 8) {
-                          return 'Gunakan minimal 8 karakter.';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    _formField(
-                      label: 'Konfirmasi Kata Sandi',
-                      prefixIcon: Icons.verified_user_outlined,
-                      obscureText: obscureConfirm,
-                      onChanged: (value) => confirmPassword = value,
-                      suffix: eye(
-                        obscureConfirm,
-                        () => obscureConfirm = !obscureConfirm,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Isi data terlebih dahulu!';
-                        }
-                        if (confirmPassword != newPassword) {
-                          return 'Konfirmasi kata sandi tidak sama.';
-                        }
-                        return null;
-                      },
-                    ),
-                  ],
-                ),
               ),
             ),
-            actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-            actions: [
-              OutlinedButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                style: _dialogOutlinedStyle,
-                child: const Text('Batal'),
-              ),
-              FilledButton(
-                onPressed: () {
-                  if (formKey.currentState!.validate()) {
-                    Navigator.pop(dialogContext, true);
-                  }
-                },
-                style: _dialogFilledStyle,
-                child: const Text('Ganti'),
-              ),
-            ],
           );
         },
       ),
@@ -280,14 +327,17 @@ class _ProfilePageState extends State<ProfilePage> {
       if (!mounted) return;
       _showMessage(
         'Kata sandi berhasil diperbarui.',
-        icon: Icons.check_circle_outline,
+        isSuccess: true,
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      _showMessage(e.message, icon: Icons.error_outline);
+      _showMessage('Gagal memperbarui kata sandi: ${e.message}', isError: true);
     } catch (_) {
       if (!mounted) return;
-      _showMessage('Gagal memperbarui kata sandi.', icon: Icons.error_outline);
+      _showMessage(
+        'Gagal memperbarui kata sandi karena kendala koneksi atau server. Coba lagi.',
+        isError: true,
+      );
     }
   }
 
@@ -348,25 +398,19 @@ class _ProfilePageState extends State<ProfilePage> {
     _showMessage('NIM disalin ke papan klip.', icon: Icons.copy_all_outlined);
   }
 
-  void _showMessage(String message, {IconData icon = Icons.info_outline}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.textDark,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          content: Row(
-            children: [
-              Icon(icon, color: Colors.white, size: 20),
-              const SizedBox(width: 10),
-              Expanded(child: Text(message)),
-            ],
-          ),
-        ),
-      );
+  void _showMessage(
+    String message, {
+    bool isSuccess = false,
+    bool isError = false,
+    IconData icon = Icons.info_outline,
+  }) {
+    if (isError) {
+      AppFeedback.showError(context, message);
+    } else if (isSuccess) {
+      AppFeedback.showSuccess(context, message);
+    } else {
+      AppFeedback.showInfo(context, message, icon: icon);
+    }
   }
 
   ButtonStyle get _dialogOutlinedStyle => OutlinedButton.styleFrom(
@@ -738,47 +782,65 @@ class _ProfilePageState extends State<ProfilePage> {
     bool obscureText = false,
     Widget? suffix,
   }) {
-    return TextFormField(
-      controller: controller,
-      onChanged: onChanged,
-      keyboardType: keyboardType,
-      obscureText: obscureText,
-      validator: validator,
-      style: const TextStyle(fontSize: 14.5),
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        prefixIcon: prefixIcon == null
-            ? null
-            : Icon(prefixIcon, size: 20, color: AppColors.primary),
-        suffixIcon: suffix,
-        filled: true,
-        fillColor: const Color(0xFFF6F9F8),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 15,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textDark,
+          ),
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
+        const SizedBox(height: 6),
+        TextFormField(
+          controller: controller,
+          onChanged: onChanged,
+          keyboardType: keyboardType,
+          obscureText: obscureText,
+          validator: validator,
+          style: const TextStyle(fontSize: 14),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+            prefixIcon: prefixIcon == null
+                ? null
+                : Icon(prefixIcon, size: 20, color: AppColors.primary),
+            suffixIcon: suffix,
+            errorMaxLines: 3,
+            filled: true,
+            fillColor: const Color(0xFFF6F9F8),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: Color(0xFFE1E8E8)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(
+                color: AppColors.accentTeal,
+                width: 1.5,
+              ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppColors.error),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+            ),
+          ),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE1E8E8)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.accentTeal, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.error),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.5),
-        ),
-      ),
+      ],
     );
   }
 }
