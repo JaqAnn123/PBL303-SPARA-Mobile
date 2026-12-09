@@ -266,7 +266,7 @@ const GedungCard = ({ ruangan, onDetail, onAjukan, isPic = false }) => {
 
 const PeminjamanRuangan = () => {
   const { currentUser } = useStateContext();
-  const isPic = currentUser?.role?.toLowerCase() === "pic";
+  const isPic = ["pic", "lecturer"].includes(currentUser?.role?.toLowerCase());
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedRoom, setSelectedRoom] = useState(null);

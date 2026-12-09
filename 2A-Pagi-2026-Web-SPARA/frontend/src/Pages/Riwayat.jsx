@@ -333,7 +333,7 @@ const ModalBatal = ({ item, onClose, onConfirm, loading }) => {
 /* ─── Halaman Riwayat ───────────────────────────────────────────────────── */
 const Riwayat = () => {
   const { currentUser } = useStateContext();
-  const isPic = currentUser?.role?.toLowerCase() === "pic";
+  const isPic = ["pic", "lecturer"].includes(currentUser?.role?.toLowerCase());
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);

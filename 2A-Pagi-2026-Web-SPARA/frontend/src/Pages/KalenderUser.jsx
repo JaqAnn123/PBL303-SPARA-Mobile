@@ -21,7 +21,7 @@ const STATUS_LABEL = { disetujui: 'Disetujui', menunggu: 'Menunggu', ditolak: 'D
 export default function KalenderUser() {
   const { currentUser } = useStateContext();
   const isMahasiswa = isStudentRole(currentUser?.role);
-  const isPic = currentUser?.role?.toLowerCase() === "pic";
+  const isPic = ["pic", "lecturer"].includes(currentUser?.role?.toLowerCase());
 
   const [month, setMonth]   = useState(() => new Date().getMonth());
   const [year, setYear]     = useState(() => new Date().getFullYear());

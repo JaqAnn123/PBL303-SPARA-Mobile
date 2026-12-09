@@ -19,15 +19,9 @@ const Dashboard = () => {
 
   return (
     <div
-      className={`min-h-screen ${
-        isManagementDashboard
-          ? "bg-[#FBF7EE]"
-          : isPic
-            ? "bg-[#f3f8f6]"
-            : "bg-[#FBF7EE] ]"
-      }`}
+      className="min-h-screen bg-[#f3f8f6]"
     >
-      <Sidebar tealTheme={isManagementDashboard || isPic} />
+      <Sidebar tealTheme={isManagementDashboard || isPic || role === "lecturer"} />
       <div className="min-w-[300px] min-h-screen flex flex-col px-3">
         <div className="md:p-[50px] p-4 lg:ml-[300px]">
           {role === "admin" || role === "kepala" ? (

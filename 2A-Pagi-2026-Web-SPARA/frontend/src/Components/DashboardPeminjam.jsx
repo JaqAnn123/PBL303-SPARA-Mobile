@@ -52,7 +52,7 @@ const DashboardPeminjam = ({ isPic = false }) => {
 
   return (
     <>
-      <h1 className={`${isPic ? "text-[#1B4F4A]" : "text-[#481020]"} text-[36px] font-extrabold`}>
+      <h1 className="text-[#1B4F4A] text-[36px] font-extrabold">
         Halaman Dasbor
       </h1>
       <h1 className={`${isPic ? "text-[#757575]" : "text-[#757575]"} text-[20px] font-normal`}>
@@ -148,7 +148,7 @@ const DashboardPeminjam = ({ isPic = false }) => {
                   return (
                     <div
                       key={item.loan_id}
-                      className={`flex items-start justify-between p-3 rounded-xl ${isPic ? "bg-[#f3f8f6]" : "bg-[#FBF7EE] border border-[#ECE6D8]"} shadow-sm`}
+                      className="flex items-start justify-between p-3 rounded-xl bg-[#f3f8f6] shadow-sm"
                     >
                       <div className="flex items-center gap-4">
                         <div className={`${isPic ? "bg-[#126A64]" : "bg-[#126A64]"} text-white p-2 rounded-lg`}>
@@ -158,7 +158,7 @@ const DashboardPeminjam = ({ isPic = false }) => {
                           />
                         </div>
                         <div>
-                          <h4 className={`font-semibold ${isPic ? "text-[#1b4f4a]" : "text-[#471020]"}`}>
+                          <h4 className="font-semibold text-[#1b4f4a]">
                             {item.room || item.equipment || "-"}
                           </h4>
                           <p className="text-[12px] text-[#606060]">

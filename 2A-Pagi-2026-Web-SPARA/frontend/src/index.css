@@ -16,10 +16,10 @@ html {
 }
 
 .custom-scroll::-webkit-scrollbar-thumb {
-  background-color: #da6179;
+  background-color: #20a99a;
   border-radius: 10px;
 }
 
 .custom-scroll::-webkit-scrollbar-track {
-  background: #FADADD;
+  background: #e8f5f1;
 }

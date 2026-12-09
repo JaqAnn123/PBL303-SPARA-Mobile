@@ -84,7 +84,7 @@ const EquipmentCard = ({ name, deskripsi, status, onDetail, onAjukan, isPic = fa
 /* MAIN PAGE */
 const PeminjamanPeralatan = () => {
   const { currentUser } = useStateContext();
-  const isPic = currentUser?.role?.toLowerCase() === "pic";
+  const isPic = ["pic", "lecturer"].includes(currentUser?.role?.toLowerCase());
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedEquipment, setSelectedEquipment] = useState(null);
