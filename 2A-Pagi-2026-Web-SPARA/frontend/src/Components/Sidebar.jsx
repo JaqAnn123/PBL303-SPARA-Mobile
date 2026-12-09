@@ -208,7 +208,7 @@ const sidebarColors = tealTheme
       {/* Header / Logo */}
       <div className="flex flex-row items-center justify-between pt-3 pb-2">
         <div className="flex flex-row items-center">
-          {greenTheme ? (
+          {tealTheme ? (
             <div className="w-[76px] h-[48px] rounded-lg overflow-hidden">
               <img src={logoGelap} className="w-full h-full object-cover scale-[1.22]" alt="Logo SPARA" />
             </div>
@@ -302,7 +302,7 @@ const sidebarColors = tealTheme
           onClick={handleLogoutClick}
           className={`flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-white/15
                      text-white/70 text-[13px] font-medium
-                     ${greenTheme ? "hover:bg-[#126a64] hover:text-white hover:border-[#20a99a]" : "hover:bg-red-700/30 hover:text-white hover:border-red-400/40"} transition-all duration-200`}
+                     ${tealTheme ? "hover:bg-[#126a64] hover:text-white hover:border-[#20a99a]" : "hover:bg-red-700/30 hover:text-white hover:border-red-400/40"} transition-all duration-200`}
         >
           <Icon icon="material-symbols:logout-rounded" width="18" />
           Keluar Aplikasi
@@ -332,7 +332,7 @@ const sidebarColors = tealTheme
           <Icon icon="mdi:menu" width="30" />
         </button>
         <div className="flex flex-row items-center ml-3 gap-1">
-          {greenTheme ? (
+          {tealTheme ? (
             <div className="w-[44px] h-[34px] rounded-md overflow-hidden">
               <img src={logoGelap} className="w-full h-full object-cover scale-[1.22]" alt="Logo SPARA" />
             </div>

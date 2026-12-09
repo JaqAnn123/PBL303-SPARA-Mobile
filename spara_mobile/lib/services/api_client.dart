@@ -28,7 +28,7 @@ class ApiClient {
   static const String _envBaseUrl = String.fromEnvironment(
     'SPARA_API_BASE_URL',
   );
-
+  
   static String get baseUrl {
     if (_envBaseUrl.isNotEmpty) {
       return _envBaseUrl.endsWith('/') ? _envBaseUrl : '$_envBaseUrl/';

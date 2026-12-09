@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB, Validator};
 use App\Models\{Peminjaman, Persetujuan};
 use App\Http\Resources\PeminjamanResource;
+use App\Services\LoanMailService;
 
 class AdminPeminjamanController extends Controller
 {
@@ -145,6 +146,7 @@ class AdminPeminjamanController extends Controller
         ]);
 
         $peminjaman->load(['ruangan', 'alat', 'peminjam', 'persetujuans']);
+        app(LoanMailService::class)->sendApproved($peminjaman);
 
         return response()->json([
             'message'    => 'Peminjaman berhasil dibuat dan langsung disetujui.',

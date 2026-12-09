@@ -7,9 +7,10 @@ use Illuminate\Support\Facades\{DB, Validator, Mail, Log};
 use Carbon\Carbon;
 use App\Models\{Peminjaman, Persetujuan, Notification, User, Alat, Ruangan};
 use App\Http\Resources\{PeminjamanResource, PersetujuanResource, ListPersetujuanResource};
-use App\Mail\{ApprovalRequestMail, PeminjamanSelesaiMail, PersetujuanDitolakMail};
+use App\Mail\{ApprovalRequestMail, PersetujuanDitolakMail};
 use App\Http\Controllers\ApprovalTokenController;
 use App\Services\LoanReservation;
+use App\Services\LoanMailService;
 
 class PeminjamanController extends Controller
 {
@@ -432,7 +433,7 @@ class PeminjamanController extends Controller
         $approval = Persetujuan::find($id);
         if (!$approval) return response()->json(['message' => 'Approval not found.'], 404);
 
-        $loan = Peminjaman::with('persetujuans')->find($approval->loan_id);
+        $loan = Peminjaman::with(['persetujuans', 'ruangan', 'alat', 'peminjam'])->find($approval->loan_id);
         if (!$loan) return response()->json(['message' => 'Loan not found.'], 404);
 
         if ($loan->approval_status === 'rejected') return response()->json(['message' => 'Loan already rejected.'], 422);
@@ -472,18 +473,7 @@ class PeminjamanController extends Controller
                 'loan_id'   => $loan->loan_id,
             ]);
 
-            $borrower = User::where('id_number', $loan->borrower_id)->first();
-            if ($borrower?->email) {
-                try {
-                    Mail::to($borrower->email)->send(new PeminjamanSelesaiMail(
-                        namaPeminjam: $borrower->name,
-                        itemName:     $itemName,
-                        link:         $frontendUrl . '/riwayat',
-                    ));
-                } catch (\Throwable $e) {
-                    Log::warning('Failed to send loan completed email', ['to' => $borrower->email, 'error' => $e->getMessage()]);
-                }
-            }
+            app(LoanMailService::class)->sendApproved($loan);
         } else {
             Notification::create([
                 'id_number' => $loan->borrower_id,
