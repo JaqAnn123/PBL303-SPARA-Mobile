@@ -84,7 +84,7 @@ const EquipmentCard = ({ name, deskripsi, status, onDetail, onAjukan, isPic = fa
 /* MAIN PAGE */
 const PeminjamanPeralatan = () => {
   const { currentUser } = useStateContext();
-  const isPic = currentUser?.role?.toLowerCase() === "pic";
+  const isPic = ["pic", "lecturer"].includes(currentUser?.role?.toLowerCase());
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedEquipment, setSelectedEquipment] = useState(null);
@@ -143,7 +143,7 @@ const PeminjamanPeralatan = () => {
   ];
 
   return (
-    <div data-pic-theme={isPic ? "true" : undefined} className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
+    <div data-pic-theme={isPic ? "true" : undefined} className="bg-[#FBF7EE] min-h-screen">
       <Sidebar />
 
       {/* ================= MODAL ================= */}

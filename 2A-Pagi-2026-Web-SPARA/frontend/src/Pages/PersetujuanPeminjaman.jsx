@@ -494,7 +494,7 @@ const PersetujuanPeminjaman = () => {
   const [actionLoading, setActionLoading] = useState(false);
 
   const {showToast, currentUser} = useStateContext();
-  const isPic = currentUser?.role?.toLowerCase() === "pic";
+  const isPic = ["pic", "lecturer"].includes(currentUser?.role?.toLowerCase());
 
   const statusRef = useRef(null);
 

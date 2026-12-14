@@ -220,7 +220,7 @@ export default function KalenderPeminjaman() {
 
   return (
     <>
-      <div className="bg-gradient-to-b from-[#FFF6F1] to-[#FFD1D1] min-h-screen">
+      <div className="bg-[#FBF7EE] min-h-screen">
         <Sidebar />
         <div className="lg:ml-[300px] flex-1 lg:p-10 p-4">
 

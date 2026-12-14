@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\{Log, Mail};
 use App\Models\{Persetujuan, Peminjaman, Notification, User};
-use App\Mail\{ApprovalRequestMail, PeminjamanSelesaiMail, PersetujuanDitolakMail};
+use App\Mail\{ApprovalRequestMail, PersetujuanDitolakMail};
+use App\Services\LoanMailService;
 
 class ApprovalTokenController extends Controller
 {
@@ -74,18 +75,7 @@ class ApprovalTokenController extends Controller
                 'loan_id'   => $loan->loan_id,
             ]);
 
-            $borrower = User::where('id_number', $loan->borrower_id)->first();
-            if ($borrower?->email) {
-                try {
-                    Mail::to($borrower->email)->send(new PeminjamanSelesaiMail(
-                        namaPeminjam: $borrower->name,
-                        itemName:     $itemName,
-                        link:         $frontendUrl . '/riwayat',
-                    ));
-                } catch (\Throwable $e) {
-                    Log::warning('Failed to send completed email', ['error' => $e->getMessage()]);
-                }
-            }
+            app(LoanMailService::class)->sendApproved($loan);
 
             return $this->htmlResponse('✅ Approved', "Loan of <strong>{$itemName}</strong> has been approved. The borrower will be notified.", 'success');
         }

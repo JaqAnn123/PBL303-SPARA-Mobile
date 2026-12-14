@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import logo2 from "../Pages/Assets/logo2.png";
 import logoGelap from "../assets/logo_gelap.png";
 import { Icon } from "@iconify/react";
 import { useStateContext } from "../Contexts/context.jsx";
@@ -142,32 +141,32 @@ const Sidebar = ({ tealTheme: tealThemeOverride, greenTheme: greenThemeOverride 
   const backendRole = currentUser?.role?.toLowerCase();
   const role = roleAliases[backendRole] || backendRole || "loading";
   const tealTheme =
-    tealThemeOverride ?? (role === "admin" || role === "kepala");
+    tealThemeOverride ?? (role === "admin" || role === "kepala" || role === "pic" || role === "lecturer");
   const greenTheme = greenThemeOverride ?? role === "pic";
   const menus = menuByRole[role] || menuByRole["loading"];
   const currentPath = window.location.pathname;
 const sidebarColors = tealTheme
     ? {
         background: "bg-[#1B4F4A]",
-        hover: "hover:bg-[#126A64]",
+        hover: "hover:bg-[#1B4F4A]",
         profile: "bg-[#126A6455]",
         profileHover: "hover:bg-[#164844]",
         profileTextHover: "group-hover:text-[#E8FFF9]",
-        active: "bg-[#126A64] font-bold",
+        active: "bg-[#126A64] hover:bg-[#1B4F4A] font-bold",
         menuText: "text-[#E8FFF9]",
         badge: "bg-[#126A64] text-[#E8FFF9]",
         avatarBorder: "border-[#1B4F4A]",
       }
     : {
-        background: "bg-[#862440]",
-        hover: "hover:bg-[#682B3C]",
-        profile: "bg-[#6d1c3055]",
-        profileHover: "hover:bg-[#6d1c30]",
-        profileTextHover: "group-hover:text-[#FFEDDD]",
-        active: "bg-[#682B3C] font-bold",
-        menuText: "text-[#FFEDDD]",
-        badge: "bg-[#682B3C] text-[#FFEDDD]",
-        avatarBorder: "border-[#862440]",
+        background: "bg-[#126A64]",
+        hover: "hover:bg-[#1B4F4A]",
+        profile: "bg-[#061917]/35",
+        profileHover: "hover:bg-[#126A64]",
+        profileTextHover: "group-hover:text-[#E6FAF7]",
+        active: "bg-[#126A64] hover:bg-[#1B4F4A] font-bold",
+        menuText: "text-[#E6FAF7]",
+        badge: "bg-[#126A64] text-[#E6FAF7]",
+        avatarBorder: "border-[#126A64]",
       };
 
   // Tutup sidebar saat resize ke desktop
@@ -208,13 +207,9 @@ const sidebarColors = tealTheme
       {/* Header / Logo */}
       <div className="flex flex-row items-center justify-between pt-3 pb-2">
         <div className="flex flex-row items-center">
-          {greenTheme ? (
-            <div className="w-[76px] h-[48px] rounded-lg overflow-hidden">
-              <img src={logoGelap} className="w-full h-full object-cover scale-[1.22]" alt="Logo SPARA" />
-            </div>
-          ) : (
-            <img src={logo2} className="w-[88px]" alt="Logo" />
-          )}
+          <div className="w-[76px] h-[48px] rounded-lg overflow-hidden">
+            <img src={logoGelap} className="w-full h-full object-cover scale-[1.22]" alt="Logo SPARA" />
+          </div>
           <div>
             <h1 className="text-xl font-bold">SPARA</h1>
             <h3 className="text-[#B1B1B1] text-[12px]">
@@ -251,12 +246,12 @@ const sidebarColors = tealTheme
                 className="w-full h-full rounded-full object-cover"
               />
             ) : (
-              <Icon icon="fa6-solid:user" className="text-gray-400" width="16" />
+              <Icon icon="fa6-solid:user" className="text-[#1B4F4A]" width="16" />
             )}
           </div>
           {/* Online dot */}
           <span
-            className={`absolute bottom-0 right-0 w-3 h-3 bg-green-400 border-2 ${sidebarColors.avatarBorder} rounded-full`}
+            className={`absolute bottom-0 right-0 w-3 h-3 bg-[#4CAF50] border-2 ${sidebarColors.avatarBorder} rounded-full`}
           />
         </div>
 
@@ -300,9 +295,7 @@ const sidebarColors = tealTheme
       <div className="mt-auto mb-5 px-1">
         <button
           onClick={handleLogoutClick}
-          className={`flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-white/15
-                     text-white/70 text-[13px] font-medium
-                     ${greenTheme ? "hover:bg-[#126a64] hover:text-white hover:border-[#20a99a]" : "hover:bg-red-700/30 hover:text-white hover:border-red-400/40"} transition-all duration-200`}
+          className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-[#20A99A] bg-[#126A64] text-white text-[13px] font-medium hover:bg-[#20A99A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#20A99A] active:bg-[#0F554F] transition-all duration-200"
         >
           <Icon icon="material-symbols:logout-rounded" width="18" />
           Keluar Aplikasi
@@ -332,13 +325,9 @@ const sidebarColors = tealTheme
           <Icon icon="mdi:menu" width="30" />
         </button>
         <div className="flex flex-row items-center ml-3 gap-1">
-          {greenTheme ? (
-            <div className="w-[44px] h-[34px] rounded-md overflow-hidden">
-              <img src={logoGelap} className="w-full h-full object-cover scale-[1.22]" alt="Logo SPARA" />
-            </div>
-          ) : (
-            <img src={logo2} className="w-[44px]" alt="Logo" />
-          )}
+          <div className="w-[44px] h-[34px] rounded-md overflow-hidden">
+            <img src={logoGelap} className="w-full h-full object-cover scale-[1.22]" alt="Logo SPARA" />
+          </div>
           <div>
             <h1 className="text-[15px] font-bold leading-tight">SPARA</h1>
             <h3 className="text-[#B1B1B1] text-[9px] leading-tight">
@@ -375,39 +364,29 @@ const sidebarColors = tealTheme
             onClick={cancelLogout}
           />
           <div className="relative bg-white rounded-2xl shadow-2xl p-8 w-[320px] mx-4 flex flex-col items-center gap-4 z-10">
-            <div
-              className={`rounded-full p-4 ${tealTheme ? "bg-[#E8F4F1]" : "bg-[#FFF0F3]"}`}
-            >
+            <div className="rounded-full p-4 bg-[#E8F4F1]">
               <Icon
                 icon="uil:signout"
                 width="40"
-                color={tealTheme ? "#126A64" : "#862440"}
+                color="#126A64"
               />
             </div>
-            <h2 className="text-[18px] font-bold text-gray-800 text-center">
+            <h2 className="text-[18px] font-bold text-[#202B2D] text-center">
               Konfirmasi Keluar
             </h2>
-            <p className="text-gray-500 text-center text-[14px]">
+            <p className="text-[#757575] text-center text-[14px]">
               Apakah anda yakin ingin keluar dari aplikasi?
             </p>
             <div className="flex flex-row gap-3 w-full mt-2">
               <button
                 onClick={cancelLogout}
-                className={`flex-1 py-2 rounded-lg border font-semibold transition-colors ${
-                  tealTheme
-                    ? "border-[#126A64] text-[#126A64] hover:bg-[#E8F4F1]"
-                    : "border-[#862440] text-[#862440] hover:bg-[#FFF0F3]"
-                }`}
+                className="flex-1 py-2 rounded-lg border border-[#126A64] text-[#126A64] font-semibold hover:bg-[#E8F4F1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#20A99A] transition-colors"
               >
                 Batal
               </button>
               <button
                 onClick={confirmLogout}
-                className={`flex-1 py-2 rounded-lg text-white font-semibold transition-colors ${
-                  tealTheme
-                    ? "bg-[#126A64] hover:bg-[#0F554F]"
-                    : "bg-[#862440] hover:bg-[#6a1c32]"
-                }`}
+                className="flex-1 py-2 rounded-lg bg-[#126A64] hover:bg-[#0F554F] active:bg-[#0F554F] text-white font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#20A99A] transition-colors"
               >
                 Keluar
               </button>
