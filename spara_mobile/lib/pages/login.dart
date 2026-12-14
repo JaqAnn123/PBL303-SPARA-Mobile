@@ -180,7 +180,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
 
                           const Text(
-                            'Nomor Induk',
+                            'Nomor Induk (NIM/NIDN/NIP)',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -198,7 +198,7 @@ class _LoginPageState extends State<LoginPage> {
                               }
                             },
                             decoration: _inputDecoration(
-                              hint: 'Masukkan nomor induk anda',
+                              hint: 'Masukkan NIM/NIP/NIDN anda',
                               prefixIcon: Icons.badge_outlined,
                             ),
                           ),

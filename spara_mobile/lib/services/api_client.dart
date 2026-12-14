@@ -30,17 +30,37 @@ class ApiClient {
     'SPARA_API_BASE_URL',
   );
 
-  static String get baseUrl {
+  static String? _resolvedBaseUrl;
+
+  static String _normalizeBase(String raw) =>
+      raw.endsWith('/') ? raw : '$raw/';
+
+  static String get _defaultBaseUrl {
     if (_envBaseUrl.isNotEmpty) {
-      return _envBaseUrl.endsWith('/') ? _envBaseUrl : '$_envBaseUrl/';
-    }
-    if (kIsWeb) return 'http://127.0.0.1:8000/api/';
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      // Emulator Android memetakan host PC ke 10.0.2.2.
-      return 'http://10.0.2.2:8000/api/';
+      return _normalizeBase(_envBaseUrl);
     }
     return 'http://127.0.0.1:8000/api/';
   }
+
+  static List<String> get _candidateBaseUrls {
+    if (_envBaseUrl.isNotEmpty) {
+      return [_normalizeBase(_envBaseUrl)];
+    }
+    if (_resolvedBaseUrl != null) {
+      return [_resolvedBaseUrl!];
+    }
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      // HP fisik via USB (adb reverse tcp:8000 tcp:8000) memakai 127.0.0.1,
+      // sedangkan Android Emulator memakai 10.0.2.2 untuk mengakses host PC.
+      return const [
+        'http://127.0.0.1:8000/api/',
+        'http://10.0.2.2:8000/api/',
+      ];
+    }
+    return [_defaultBaseUrl];
+  }
+
+  static String get baseUrl => _resolvedBaseUrl ?? _defaultBaseUrl;
 
   http.Client _http = http.Client();
 
@@ -52,6 +72,7 @@ class ApiClient {
   @visibleForTesting
   void resetForTesting() {
     _token = null;
+    _resolvedBaseUrl = null;
     _http = http.Client();
   }
 
@@ -75,13 +96,14 @@ class ApiClient {
   };
 
   Future<dynamic> get(String path) async {
-    return _send(() => _http.get(_uri(path), headers: _headers));
+    return _send(path, (uri) => _http.get(uri, headers: _headers));
   }
 
   Future<dynamic> post(String path, [Map<String, dynamic>? body]) async {
     return _send(
-      () => _http.post(
-        _uri(path),
+      path,
+      (uri) => _http.post(
+        uri,
         headers: _headers,
         body: jsonEncode(body ?? const <String, dynamic>{}),
       ),
@@ -96,8 +118,8 @@ class ApiClient {
     required String filename,
     String? contentType,
   }) async {
-    return _send(() async {
-      final request = http.MultipartRequest('POST', _uri(path))
+    return _send(path, (uri) async {
+      final request = http.MultipartRequest('POST', uri)
         ..headers.addAll(_authHeaders)
         ..files.add(
           http.MultipartFile.fromBytes(
@@ -117,7 +139,7 @@ class ApiClient {
   /// URL absolut untuk file media (`/storage/...`) yang disajikan backend.
   ///
   /// Host disamakan dengan [baseUrl] supaya foto tetap terbuka di emulator
-  /// Android (10.0.2.2) meski backend mengembalikan URL 127.0.0.1.
+  /// Android (10.0.2.2) maupun HP fisik via `adb reverse` (127.0.0.1).
   String? mediaUrl(String? raw) {
     final value = raw?.trim() ?? '';
     if (value.isEmpty) return null;
@@ -137,24 +159,52 @@ class ApiClient {
         .toString();
   }
 
-  Uri _uri(String path) {
+  Uri _uriForBase(String base, String path) {
     final clean = path.startsWith('/') ? path.substring(1) : path;
-    return Uri.parse('$baseUrl$clean');
+    return Uri.parse('$base$clean');
   }
 
-  Future<dynamic> _send(Future<http.Response> Function() request) async {
-    http.Response response;
-    try {
-      response = await request().timeout(const Duration(seconds: 20));
-    } on TimeoutException {
+  Future<dynamic> _send(
+    String path,
+    Future<http.Response> Function(Uri uri) request,
+  ) async {
+    final candidates = _candidateBaseUrls;
+    http.Response? response;
+    Object? lastError;
+
+    for (var i = 0; i < candidates.length; i++) {
+      final base = candidates[i];
+      final isFallbackProbe = candidates.length > 1 && i == candidates.length - 1;
+      final timeout = isFallbackProbe
+          ? const Duration(seconds: 5)
+          : const Duration(seconds: 20);
+      try {
+        response = await request(_uriForBase(base, path)).timeout(timeout);
+        if (_envBaseUrl.isEmpty) {
+          _resolvedBaseUrl = base;
+        }
+        break;
+      } catch (e) {
+        lastError = e;
+      }
+    }
+
+    if (response == null) {
+      final androidHint =
+          (!kIsWeb &&
+              defaultTargetPlatform == TargetPlatform.android &&
+              _envBaseUrl.isEmpty)
+          ? ' Jika memakai HP via kabel USB, pastikan "adb reverse tcp:8000 tcp:8000" '
+              'sudah dijalankan dan server Laravel aktif di port 8000.'
+          : '';
+      if (lastError is TimeoutException) {
+        throw ApiException(
+          'Waktu tunggu koneksi ke server habis.$androidHint',
+        );
+      }
       throw ApiException(
-        'Waktu tunggu koneksi ke server habis. Periksa koneksi internet Anda '
-        'atau pastikan backend berjalan di $baseUrl, lalu coba lagi.',
-      );
-    } catch (_) {
-      throw ApiException(
-        'Tidak dapat terhubung ke server ($baseUrl). Pastikan koneksi jaringan '
-        'aktif dan server backend sedang berjalan.',
+        'Tidak dapat terhubung ke server ($baseUrl). Pastikan server backend '
+        'aktif.$androidHint',
       );
     }
 

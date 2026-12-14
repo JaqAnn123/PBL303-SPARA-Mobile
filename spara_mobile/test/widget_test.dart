@@ -1,8 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:spara_mobile/pages/dasbor.dart';
 import 'package:spara_mobile/pages/login.dart';
 import 'package:spara_mobile/pages/register.dart';
+import 'package:spara_mobile/services/api_client.dart';
 import 'package:spara_mobile/services/notification_center.dart';
 import 'package:spara_mobile/theme/app_icons.dart';
 
@@ -697,16 +702,36 @@ void main() {
 
     await tester.tap(find.text('Riwayat'));
     await tester.pumpAndSettle();
-    expect(find.text('Pantau status pengajuan dan riwayat peminjaman kamu'), findsOneWidget);
+    expect(find.text('Riwayat Peminjaman'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('header-profile-menu')).last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Beralih ke Halaman Login'), findsOneWidget);
+    expect(find.text('Lihat Profil'), findsOneWidget);
     expect(find.text('Keluar (Sign Out)'), findsOneWidget);
 
-    await tester.tap(find.text('Beralih ke Halaman Login'));
+    await tester.tap(find.text('Keluar (Sign Out)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keluar dari akun?'), findsOneWidget);
+    await tester.tap(find.text('Ya, keluar'));
     await tester.pumpAndSettle();
     expect(find.text('Selamat datang kembali!'), findsOneWidget);
+  });
+
+  test('ApiClient tries USB localhost first and falls back to emulator host', () async {
+    final visitedHosts = <String>[];
+    ApiClient.instance.resetForTesting();
+    ApiClient.instance.httpClient = MockClient((request) async {
+      visitedHosts.add(request.url.host);
+      if (request.url.host == '127.0.0.1') {
+        throw http.ClientException('Connection refused', request.url);
+      }
+      return http.Response(jsonEncode({'ok': true}), 200);
+    });
+
+    final res = await ApiClient.instance.get('/public-stats');
+    expect(res, {'ok': true});
+    expect(visitedHosts, ['127.0.0.1', '10.0.2.2']);
+    expect(ApiClient.baseUrl, 'http://10.0.2.2:8000/api/');
   });
 }

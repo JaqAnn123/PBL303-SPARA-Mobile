@@ -116,6 +116,10 @@ class _SearchPageState extends State<SearchPage> {
             ),
           ),
           const SizedBox(height: 4),
+          const Text(
+            'Temukan ruangan dan peralatan yang ingin anda pinjam!',
+            style: TextStyle(fontSize: 13, color: Colors.black87, height: 1.3),
+          ),
         ],
       ),
     );

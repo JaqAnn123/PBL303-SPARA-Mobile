@@ -1052,7 +1052,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
           children: [
             PageHeader(
               title: 'Riwayat Peminjaman',
-              subtitle: '',
+              subtitle: 'Temukan peminjaman yang telah anda ajukan sebelumnya!',
               onOpenProfile: widget.onOpenProfile,
             ),
             _buildSearchBar(),
