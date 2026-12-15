@@ -144,7 +144,15 @@ const ModalDetail = ({ ruangan, onClose, onAjukan, isPic = false }) => {
         </div>
 
         <div className="relative h-[240px] bg-gradient-to-br from-sky-300 to-blue-500 flex items-end justify-center pb-2 overflow-hidden">
-          <img src={gedung_utama} className="absolute inset-0 w-full h-full object-cover" />
+          <img
+            src={ruangan.path_foto || gedung_utama}
+            alt={ruangan.name}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = gedung_utama;
+            }}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
         </div>
 
         <div className="p-4 flex flex-col gap-2.5">
@@ -215,7 +223,15 @@ const GedungCard = ({ ruangan, onDetail, onAjukan, isPic = false }) => {
     <div className={`bg-white rounded-2xl overflow-hidden border ${isPic ? "border-[#c9e2da]" : "border-[#E6E0D4]"} shadow-[0_6px_20px_rgba(0,0,0,0.07)] flex flex-col hover:scale-[1.02] hover:shadow-xl transition duration-300`}>
       <div className={`relative h-[155px] ${isPic ? "bg-gradient-to-br from-[#0a5b54] to-[#0b4944]" : "bg-gradient-to-br from-sky-300 to-blue-500"} overflow-hidden`}>
         <div className="absolute inset-0 flex items-end justify-center pb-3">
-          <img src={gedung_utama} className="absolute inset-0 w-full h-full object-cover" />
+          <img
+            src={ruangan.path_foto || gedung_utama}
+            alt={name}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = gedung_utama;
+            }}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
         </div>
         <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 ${s.bg} text-white text-[9px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap`}>
           {s.text}

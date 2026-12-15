@@ -79,6 +79,10 @@ const AlatCard = ({ alat, onEdit, onDelete }) => {
         <img
           src={alat.foto || peralatanImg}
           alt={alat.name}
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = peralatanImg;
+          }}
           className="w-full h-full object-cover"
         />
         <span
@@ -179,18 +183,47 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
 
   const [fotoFile, setFotoFile]       = useState(null);
   const [fotoPreview, setFotoPreview] = useState(editData?.foto ?? null);
+  const [fotoRemoved, setFotoRemoved] = useState(false);
+
+  useEffect(() => {
+    const url = fotoPreview;
+    return () => {
+      if (url && url.startsWith("blob:")) {
+        URL.revokeObjectURL(url);
+      }
+    };
+  }, [fotoPreview]);
 
   const handleFotoChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    if (!["image/jpeg", "image/jpg", "image/png"].includes(file.type)) {
+      setErrors((prev) => ({
+        ...prev,
+        foto: "Format foto alat harus JPG, JPEG, atau PNG.",
+      }));
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setErrors((prev) => ({
+        ...prev,
+        foto: "Ukuran foto alat maksimal 2 MB.",
+      }));
+      e.target.value = "";
+      return;
+    }
     setFotoFile(file);
+    setFotoRemoved(false);
     setFotoPreview(URL.createObjectURL(file));
+    if (errors.foto) setErrors((prev) => ({ ...prev, foto: "" }));
   };
 
   const handleRemoveFoto = (e) => {
     e.preventDefault();
     setFotoFile(null);
     setFotoPreview(null);
+    setFotoRemoved(Boolean(editData?.foto));
   };
 
   const handleChange = (e) => {
@@ -210,7 +243,7 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
   const handleSubmit = () => {
     const e = validate();
     if (Object.keys(e).length) { setErrors(e); return; }
-    onSave(form, fotoFile);
+    onSave(form, fotoFile, fotoRemoved);
   };
 
   const inputBase =
@@ -384,6 +417,7 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
                 <img
                   src={fotoPreview}
                   alt="Preview"
+                  onError={() => setFotoPreview(null)}
                   className="w-full h-36 rounded-lg object-cover border border-gray-200"
                 />
                 <button
@@ -409,6 +443,7 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
               className="hidden"
             />
           </label>
+          {errors.foto && <p className={errorText}>{errors.foto}</p>}
         </div>
 
         <div className="px-5 py-4 flex gap-2 border-t border-gray-100 shrink-0">
@@ -482,7 +517,7 @@ const KelolaPeralatan = () => {
     fetchAlat();
   }, [fetchAlat]);
 
-  const handleSave = (formData, fotoFile) => {
+  const handleSave = (formData, fotoFile, fotoRemoved = false) => {
     const payload = new FormData();
     payload.append("equipment_code", formData.kode.trim());
     payload.append("equipment_name", formData.name.trim());
@@ -491,6 +526,8 @@ const KelolaPeralatan = () => {
     payload.append("pic_id_number", formData.id_number_pic || "");
     if (fotoFile) {
       payload.append("foto", fotoFile);
+    } else if (editData && fotoRemoved) {
+      payload.append("remove_foto", "1");
     }
     if (editData) {
       payload.append("_method", "PUT");
@@ -499,9 +536,7 @@ const KelolaPeralatan = () => {
     setSaving(true);
 
     const url = editData ? `/alat/${editData.id}` : "/alat";
-    axiosClient.post(url, payload, {
-      headers: { "Content-Type": "multipart/form-data" },
-    })
+    axiosClient.post(url, payload)
       .then(() => {
         showToast(editData ? "Alat berhasil diperbarui." : "Alat berhasil ditambahkan.", "success");
         fetchAlat();

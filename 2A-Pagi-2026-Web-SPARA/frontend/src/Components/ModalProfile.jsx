@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Icon } from "@iconify/react";
 import { useStateContext } from "../Contexts/context.jsx";
 import axiosClient from "../axios";
@@ -9,7 +9,17 @@ const ModalProfile = ({ onClose }) => {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    const url = previewUrl;
+    return () => {
+      if (url && url.startsWith("blob:")) {
+        URL.revokeObjectURL(url);
+      }
+    };
+  }, [previewUrl]);
 
   const [isEditingPhone, setIsEditingPhone] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState(
@@ -29,12 +39,14 @@ const ModalProfile = ({ onClose }) => {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      if (!file.type.startsWith("image/")) {
-        alert("Harap pilih file berupa gambar (PNG/JPG/JPEG)");
+      if (!["image/jpeg", "image/jpg", "image/png"].includes(file.type)) {
+        alert("Format foto profil harus JPG, JPEG, atau PNG.");
+        e.target.value = "";
         return;
       }
       if (file.size > 2 * 1024 * 1024) {
         alert("Ukuran file terlalu besar. Maksimal adalah 2MB");
+        e.target.value = "";
         return;
       }
       setSelectedFile(file);
@@ -175,7 +187,7 @@ const ModalProfile = ({ onClose }) => {
             {/* Hidden file input */}
             <input
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/jpg"
               ref={fileInputRef}
               onChange={handleFileChange}
               className="hidden"
@@ -184,10 +196,11 @@ const ModalProfile = ({ onClose }) => {
             {/* Avatar circle */}
             <div className="relative">
               <div className="w-20 h-20 rounded-full ring-4 ring-[#126a64]/20 shadow-md bg-gray-100 flex items-center justify-center overflow-hidden">
-                {avatarSrc ? (
+                {avatarSrc && failedAvatarUrl !== avatarSrc ? (
                   <img
                     src={avatarSrc}
                     alt="Profil"
+                    onError={() => setFailedAvatarUrl(avatarSrc)}
                     className="w-full h-full object-cover"
                   />
                 ) : (

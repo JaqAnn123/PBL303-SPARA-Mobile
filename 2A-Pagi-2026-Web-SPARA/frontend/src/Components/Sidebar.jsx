@@ -137,6 +137,7 @@ const Sidebar = ({ tealTheme: tealThemeOverride, greenTheme: greenThemeOverride 
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
 
   const backendRole = currentUser?.role?.toLowerCase();
   const role = roleAliases[backendRole] || backendRole || "loading";
@@ -239,10 +240,11 @@ const sidebarColors = tealTheme
         {/* Avatar */}
         <div className="relative shrink-0">
           <div className="w-11 h-11 rounded-full ring-2 ring-white/30 bg-gray-200 flex items-center justify-center overflow-hidden">
-            {currentUser?.profile_picture ? (
+            {currentUser?.profile_picture && failedAvatarUrl !== currentUser.profile_picture ? (
               <img
                 src={currentUser.profile_picture}
                 alt="Profil"
+                onError={() => setFailedAvatarUrl(currentUser.profile_picture)}
                 className="w-full h-full rounded-full object-cover"
               />
             ) : (

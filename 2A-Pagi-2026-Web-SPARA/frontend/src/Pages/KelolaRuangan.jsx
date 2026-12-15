@@ -101,7 +101,10 @@ const RoomCard = ({ room, onEdit, onDelete, canDelete }) => {
           src={room.path_foto || gedung_utama}
           alt={room.name_ruangan}
           className="w-full h-full object-cover"
-          onError={(e) => { e.target.src = gedung_utama; }}
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = gedung_utama;
+          }}
         />
         <span className={`absolute top-3 right-3 ${statusCfg.badge} text-white text-[10px] px-3 py-1 rounded-full font-bold shadow`}>
           {statusCfg.label}
@@ -199,6 +202,16 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
   const [errors, setErrors]         = useState({});
   const [fotoFile, setFotoFile]     = useState(null);
   const [fotoPreview, setFotoPreview] = useState(editData?.path_foto ?? null);
+  const [fotoRemoved, setFotoRemoved] = useState(false);
+
+  useEffect(() => {
+    const url = fotoPreview;
+    return () => {
+      if (url && url.startsWith("blob:")) {
+        URL.revokeObjectURL(url);
+      }
+    };
+  }, [fotoPreview]);
 
   // Dropdown states
   const [picList,       setPicList]       = useState([]);
@@ -256,7 +269,24 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
   const handleFotoChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    if (!["image/jpeg", "image/jpg", "image/png"].includes(file.type)) {
+      setErrors((prev) => ({
+        ...prev,
+        foto: "Format foto ruangan harus JPG, JPEG, atau PNG.",
+      }));
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setErrors((prev) => ({
+        ...prev,
+        foto: "Ukuran foto ruangan maksimal 2 MB.",
+      }));
+      e.target.value = "";
+      return;
+    }
     setFotoFile(file);
+    setFotoRemoved(false);
     setFotoPreview(URL.createObjectURL(file));
     if (errors.foto) setErrors((prev) => ({ ...prev, foto: "" }));
   };
@@ -265,6 +295,7 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
     e.preventDefault();
     setFotoFile(null);
     setFotoPreview(null);
+    setFotoRemoved(Boolean(editData?.path_foto));
   };
 
   const validate = () => {
@@ -288,7 +319,7 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
   const handleSubmit = () => {
     const e = validate();
     if (Object.keys(e).length) { setErrors(e); return; }
-    onSave(form, fotoFile);
+    onSave(form, fotoFile, fotoRemoved);
   };
 
   const inputBase  = "border border-gray-200 rounded-lg p-2 text-[12px] focus:outline-none focus:ring-2 focus:ring-pink-300 transition bg-white w-full";
@@ -458,7 +489,12 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
                 <label className="border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-pink-400 transition group">
                   {fotoPreview ? (
                     <div className="relative w-full">
-                      <img src={fotoPreview} alt="Preview" className="w-full h-36 rounded-lg object-cover border border-gray-200" />
+                      <img
+                        src={fotoPreview}
+                        alt="Preview"
+                        onError={() => setFotoPreview(null)}
+                        className="w-full h-36 rounded-lg object-cover border border-gray-200"
+                      />
                       <button
                         type="button"
                         onClick={handleRemoveFoto}
@@ -482,6 +518,7 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
                     className="hidden"
                   />
                 </label>
+                {errors.foto && <p className={errorText}>{errors.foto}</p>}
               </div>
             </>
           )}
@@ -586,7 +623,7 @@ const KelolaRuangan = () => {
   useEffect(() => { fetchRuangan(); }, [fetchRuangan]);
 
   // ── Save (Create / Update) ───────────────────
-  const handleSave = (formData, fotoFile) => {
+  const handleSave = (formData, fotoFile, fotoRemoved = false) => {
     const payload = new FormData();
     payload.append("kode_ruangan",      formData.kode_ruangan.trim());
     payload.append("name_ruangan",      formData.name_ruangan.trim());
@@ -599,6 +636,8 @@ const KelolaRuangan = () => {
     payload.append("id_number_pic",   Number(formData.id_number_pic));
     if (fotoFile) {
       payload.append("foto", fotoFile);
+    } else if (editData && fotoRemoved) {
+      payload.append("remove_foto", "1");
     }
     if (editData) {
       payload.append("_method", "PUT");
@@ -607,9 +646,7 @@ const KelolaRuangan = () => {
     setSaving(true);
 
     const url     = editData ? `/ruangan/${editData.id}` : "/ruangan";
-    const request = axiosClient.post(url, payload, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const request = axiosClient.post(url, payload);
 
     request
       .then(() => {

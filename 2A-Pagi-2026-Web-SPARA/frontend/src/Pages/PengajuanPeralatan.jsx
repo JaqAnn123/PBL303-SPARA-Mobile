@@ -13,7 +13,7 @@ const statusStyles = {
 };
 
 
-const EquipmentCard = ({ name, deskripsi, status, onDetail, onAjukan, isPic = false }) => {
+const EquipmentCard = ({ name, deskripsi, status, path_foto, onDetail, onAjukan, isPic = false }) => {
   const normalizedStatus = status?.toLowerCase();
   const s = statusStyles[normalizedStatus] || { bg: "bg-gray-500", text: "STATUS TIDAK DIKETAHUI" };
   const canApply = normalizedStatus === "tersedia" || normalizedStatus === "available";
@@ -23,8 +23,12 @@ const EquipmentCard = ({ name, deskripsi, status, onDetail, onAjukan, isPic = fa
 
       <div className="relative h-[120px] bg-[#DC4C75] overflow-hidden">
         <img
-          src={peralatanImg}
-          alt="equipment"
+          src={path_foto || peralatanImg}
+          alt={name || "equipment"}
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = peralatanImg;
+          }}
           className="w-full h-full object-cover"
         />
 
@@ -128,6 +132,7 @@ const PeminjamanPeralatan = () => {
           kode: item.kode_alat,
           deskripsi: item.deskripsi_alat,
           status: item.status_alat,
+          path_foto: item.path_foto ?? null,
         }));
         setEquipments(mapped);
       })
@@ -178,8 +183,12 @@ const PeminjamanPeralatan = () => {
             {/* BODY */}
             <div className="relative h-[120px] bg-[#DC4C75] overflow-hidden">
               <img
-                src={peralatanImg}
-                alt="equipment"
+                src={selectedEquipment.path_foto || peralatanImg}
+                alt={selectedEquipment.name || "equipment"}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = peralatanImg;
+                }}
                 className="w-full h-full object-cover"
               />
             </div>

@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{Storage, DB};
+use Illuminate\Support\Facades\DB;
 use App\Models\{Peminjaman, Ruangan, Gedungs, Lantai, User};
 use App\Http\Resources\{RuanganResource, JadwaRuanganResource};
+use App\Support\MediaUrl;
 
 class RuanganController extends Controller
 {
@@ -61,11 +62,49 @@ class RuanganController extends Controller
         return response()->json(['data' => $floors]);
     }
 
+    private function normalizeRoomRequest(Request $request): void
+    {
+        $map = [
+            'kode_ruangan'      => 'room_code',
+            'name_ruangan'      => 'room_name',
+            'kapasitas'         => 'capacity',
+            'fasilitas'         => 'facilities',
+            'deskripsi_ruangan' => 'room_description',
+            'status_ruangan'    => 'room_status',
+            'nomor_lantai'      => 'floor_number',
+            'id_gedung'         => 'building_id',
+            'id_number_pic'     => 'pic_id_number',
+        ];
+
+        $merged = [];
+        foreach ($map as $legacy => $canonical) {
+            if (!$request->has($canonical) && $request->has($legacy)) {
+                $merged[$canonical] = $request->input($legacy);
+            }
+        }
+
+        $rawStatus = $merged['room_status'] ?? $request->input('room_status');
+        if (is_string($rawStatus)) {
+            $normalizedStatus = match (strtolower(trim($rawStatus))) {
+                'tersedia'       => 'available',
+                'tidak_tersedia' => 'unavailable',
+                default          => strtolower(trim($rawStatus)),
+            };
+            $merged['room_status'] = $normalizedStatus;
+        }
+
+        if ($merged !== []) {
+            $request->merge($merged);
+        }
+    }
+
     public function store(Request $request)
     {
-        if ($request->user()?->role === 'pic') {
-            abort(403, 'PIC is not allowed to add rooms.');
+        if (!$request->user()?->isAdmin()) {
+            abort(403, 'Hanya Admin yang diizinkan menambahkan ruangan.');
         }
+
+        $this->normalizeRoomRequest($request);
 
         $validated = $request->validate([
             'room_code'        => 'required|unique:rooms,room_code',
@@ -78,12 +117,16 @@ class RuanganController extends Controller
             'building_id'      => 'required|exists:buildings,building_id',
             'pic_id_number'    => 'required|exists:users,id_number',
             'foto'             => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ], [
+            'foto.image' => 'File foto ruangan harus berupa gambar.',
+            'foto.mimes' => 'Format foto ruangan harus JPG, JPEG, atau PNG.',
+            'foto.max'   => 'Ukuran foto ruangan maksimal 2 MB.',
         ]);
 
         if ($request->hasFile('foto')) {
             $validated['photo_path'] = $request->file('foto')->store('ruangan', 'public');
         } else {
-            $validated['photo_path'] = $validated['photo_path'] ?? 'ruangan/default.jpg';
+            $validated['photo_path'] = MediaUrl::ROOM_DEFAULT_PLACEHOLDER;
         }
         unset($validated['foto']);
 
@@ -107,11 +150,17 @@ class RuanganController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $ruangan = Ruangan::findOrFail($id);
+        $user = $request->user();
+        if (!$user || (!$user->isAdmin() && !$user->isPic())) {
+            abort(403, 'Anda tidak memiliki izin mengubah data ruangan.');
+        }
 
-        if ($request->user()?->role === 'pic') {
+        $ruangan = Ruangan::findOrFail($id);
+        $this->normalizeRoomRequest($request);
+
+        if ($user->isPic()) {
             if (!in_array($request->room_status, ['available', 'maintenance'], true)) {
-                abort(403, 'PIC may only set status to available or maintenance.');
+                abort(403, 'PIC hanya dapat mengubah status ruangan ke Tersedia atau Maintenance.');
             }
 
             $validated = $request->validate([
@@ -137,13 +186,18 @@ class RuanganController extends Controller
             'building_id'      => 'required|exists:buildings,building_id',
             'pic_id_number'    => 'required|exists:users,id_number',
             'foto'             => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ], [
+            'foto.image' => 'File foto ruangan harus berupa gambar.',
+            'foto.mimes' => 'Format foto ruangan harus JPG, JPEG, atau PNG.',
+            'foto.max'   => 'Ukuran foto ruangan maksimal 2 MB.',
         ]);
 
         if ($request->hasFile('foto')) {
-            if ($ruangan->photo_path && !str_starts_with($ruangan->photo_path, 'ruangan/default')) {
-                Storage::disk('public')->delete($ruangan->photo_path);
-            }
+            MediaUrl::deletePublic($ruangan->photo_path, 'ruangan/');
             $validated['photo_path'] = $request->file('foto')->store('ruangan', 'public');
+        } elseif ($request->boolean('remove_foto')) {
+            MediaUrl::deletePublic($ruangan->photo_path, 'ruangan/');
+            $validated['photo_path'] = MediaUrl::ROOM_DEFAULT_PLACEHOLDER;
         }
         unset($validated['foto']);
 
@@ -166,11 +220,12 @@ class RuanganController extends Controller
 
     public function destroy(int $id)
     {
-        if (request()->user()?->role === 'pic') {
-            abort(403, 'PIC is not allowed to delete rooms.');
+        if (!request()->user()?->isAdmin()) {
+            abort(403, 'Hanya Admin yang diizinkan menghapus ruangan.');
         }
 
         $ruangan = Ruangan::findOrFail($id);
+        MediaUrl::deletePublic($ruangan->photo_path, 'ruangan/');
         $ruangan->delete();
 
         return response()->json(['message' => 'Room deleted successfully']);

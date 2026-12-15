@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\MediaUrl;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,9 +25,7 @@ class RuanganResource extends JsonResource
             'fasilitas'         => $this->fasilitasNames(),
             'deskripsi_ruangan' => $this->room_description,
             'status_ruangan'    => $status,
-            'path_foto' => $this->photo_path
-                ? asset('storage/' . $this->photo_path)
-                : null,
+            'path_foto'         => MediaUrl::fromPath($this->photo_path, $request),
             'nomor_lantai'      => $this->floor_number,
             'id_gedung'         => $this->building_id,
             'name_gedung'       => $this->building?->building_name ?? '-',

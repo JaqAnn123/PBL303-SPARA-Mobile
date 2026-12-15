@@ -131,11 +131,12 @@ class SparaApi {
     required String filename,
   }) async {
     final lower = filename.toLowerCase();
-    final contentType = lower.endsWith('.png')
-        ? 'image/png'
-        : lower.endsWith('.gif')
-        ? 'image/gif'
-        : 'image/jpeg';
+    if (!lower.endsWith('.jpg') &&
+        !lower.endsWith('.jpeg') &&
+        !lower.endsWith('.png')) {
+      throw ApiException('Format foto profil harus JPG, JPEG, atau PNG.');
+    }
+    final contentType = lower.endsWith('.png') ? 'image/png' : 'image/jpeg';
     final response = await _client.postMultipart(
       '/update-profile-photo',
       field: 'profile_picture',

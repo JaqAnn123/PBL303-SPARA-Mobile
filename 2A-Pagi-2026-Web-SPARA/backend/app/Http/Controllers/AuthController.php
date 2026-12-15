@@ -4,18 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\mahasiswa;
+use App\Support\MediaUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
-    private function formatProfilePhoto($user)
+    private function formatProfilePhoto($user, ?Request $request = null)
     {
-        if ($user && $user->profile_picture && !str_starts_with($user->profile_picture, 'http')) {
-            $user->profile_picture = asset('storage/' . $user->profile_picture);
+        if ($user) {
+            $raw = $user->getRawOriginal('profile_picture') ?: $user->profile_picture;
+            $user->profile_picture = MediaUrl::fromPath($raw, $request);
         }
         return $user;
     }
@@ -68,7 +69,7 @@ class AuthController extends Controller
 
         // ambil data user yang login
         $user = auth()->user();
-        $user = $this->formatProfilePhoto($user);
+        $user = $this->formatProfilePhoto($user, $request);
 
         return $this->respondWithToken($token, $user);
     }
@@ -82,10 +83,10 @@ class AuthController extends Controller
             'expires_in' => auth()->factory()->getTTL() * 60
         ]);
     }
-    public function me()
+    public function me(Request $request)
     {
         $user = auth()->user();
-        $user = $this->formatProfilePhoto($user);
+        $user = $this->formatProfilePhoto($user, $request);
 
 
         return response()->json([
@@ -109,18 +110,18 @@ class AuthController extends Controller
     {
         $request->validate([
             'profile_picture' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+        ], [
+            'profile_picture.required' => 'Pilih file foto profil terlebih dahulu.',
+            'profile_picture.image'    => 'File foto profil harus berupa gambar.',
+            'profile_picture.mimes'    => 'Format foto profil harus JPG, JPEG, atau PNG.',
+            'profile_picture.max'      => 'Ukuran foto profil maksimal 2 MB.',
         ]);
 
         $user = auth()->user();
 
         // Ambil path asli dari DB
         $oldPath = $user->getRawOriginal('profile_picture') ?: $user->profile_picture;
-
-        if ($oldPath && !str_starts_with($oldPath, 'http')) {
-            if (Storage::disk('public')->exists($oldPath)) {
-                Storage::disk('public')->delete($oldPath);
-            }
-        }
+        MediaUrl::deletePublic($oldPath, 'profile_picture/');
 
         // simpan foto baru ke folder storage/profile_picture
         $path = $request->file('profile_picture')->store('profile_picture', 'public');
@@ -131,7 +132,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Foto profil berhasil diperbarui',
-            'user' => $this->formatProfilePhoto($user),
+            'user' => $this->formatProfilePhoto($user->fresh(), $request),
         ]);
     }
     public function updateProfilePhone(Request $request)

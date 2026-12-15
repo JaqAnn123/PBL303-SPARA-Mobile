@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use App\Models\{Alat, Peminjaman};
 use App\Http\Resources\{AlatResource, JadwaRuanganResource};
+use App\Support\MediaUrl;
 
 class AlatController extends Controller
 {
@@ -21,8 +21,30 @@ class AlatController extends Controller
         return new AlatResource($alat);
     }
 
+    private function ensureCanManageEquipment(Request $request): void
+    {
+        $user = $request->user();
+        if (!$user || (!$user->isAdmin() && !$user->isPic())) {
+            abort(403, 'Hanya Admin atau PIC yang diizinkan mengelola data peralatan.');
+        }
+    }
+
+    private function normalizeEquipmentRequest(Request $request): void
+    {
+        $rawStatus = $request->input('equipment_status');
+        if (is_string($rawStatus) && strtolower(trim($rawStatus)) === 'tersedia') {
+            $request->merge(['equipment_status' => 'available']);
+        }
+        if ($request->has('pic_id_number') && trim((string) $request->input('pic_id_number')) === '') {
+            $request->merge(['pic_id_number' => null]);
+        }
+    }
+
     public function store(Request $request)
     {
+        $this->ensureCanManageEquipment($request);
+        $this->normalizeEquipmentRequest($request);
+
         $validated = $request->validate([
             'equipment_code'        => 'required|unique:equipment,equipment_code',
             'equipment_name'        => 'required|string|max:255',
@@ -30,6 +52,10 @@ class AlatController extends Controller
             'equipment_status'      => 'required|in:available,maintenance',
             'pic_id_number'         => 'nullable|exists:users,id_number',
             'foto'                  => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ], [
+            'foto.image' => 'File foto alat harus berupa gambar.',
+            'foto.mimes' => 'Format foto alat harus JPG, JPEG, atau PNG.',
+            'foto.max'   => 'Ukuran foto alat maksimal 2 MB.',
         ]);
 
         if ($request->hasFile('foto')) {
@@ -41,12 +67,15 @@ class AlatController extends Controller
 
         return response()->json([
             'message' => 'Equipment added successfully',
-            'data'    => $alat,
+            'data'    => new AlatResource($alat->fresh('picUser')),
         ], 201);
     }
 
     public function update(Request $request, $id)
     {
+        $this->ensureCanManageEquipment($request);
+        $this->normalizeEquipmentRequest($request);
+
         $alat = Alat::findOrFail($id);
 
         $validated = $request->validate([
@@ -56,13 +85,18 @@ class AlatController extends Controller
             'equipment_status'      => 'required|in:available,maintenance',
             'pic_id_number'         => 'nullable|exists:users,id_number',
             'foto'                  => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ], [
+            'foto.image' => 'File foto alat harus berupa gambar.',
+            'foto.mimes' => 'Format foto alat harus JPG, JPEG, atau PNG.',
+            'foto.max'   => 'Ukuran foto alat maksimal 2 MB.',
         ]);
 
         if ($request->hasFile('foto')) {
-            if ($alat->photo_path) {
-                Storage::disk('public')->delete($alat->photo_path);
-            }
+            MediaUrl::deletePublic($alat->photo_path, 'alat/');
             $validated['photo_path'] = $request->file('foto')->store('alat', 'public');
+        } elseif ($request->boolean('remove_foto')) {
+            MediaUrl::deletePublic($alat->photo_path, 'alat/');
+            $validated['photo_path'] = null;
         }
         unset($validated['foto']);
 
@@ -70,7 +104,7 @@ class AlatController extends Controller
 
         return response()->json([
             'message' => 'Equipment updated successfully',
-            'data'    => $alat,
+            'data'    => new AlatResource($alat->fresh('picUser')),
         ]);
     }
 
@@ -93,7 +127,10 @@ class AlatController extends Controller
 
     public function destroy($id)
     {
+        $this->ensureCanManageEquipment(request());
+
         $alat = Alat::findOrFail($id);
+        MediaUrl::deletePublic($alat->photo_path, 'alat/');
         $alat->delete();
 
         return response()->json(['message' => 'Equipment deleted successfully']);

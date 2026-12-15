@@ -293,10 +293,15 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
 
   void _onNavTap(int index) {
     FocusManager.instance.primaryFocus?.unfocus();
-    final returningToDashboard = index == 0 && _navIndex != 0;
+    final changed = index != _navIndex;
     setState(() => _navIndex = index);
-    if (returningToDashboard) {
+    if (!changed) return;
+    if (index == 0) {
       _loadDashboardData(silent: true);
+    } else if (index == 1 || index == 2) {
+      _syncVersion.value++;
+    } else if (index == 3) {
+      _refreshUser();
     }
   }
 
