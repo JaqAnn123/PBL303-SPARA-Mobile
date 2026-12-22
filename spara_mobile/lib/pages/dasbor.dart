@@ -12,7 +12,9 @@ import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_pagination.dart';
 import '../widgets/bottom_nav_bar.dart';
+import '../widgets/facility_image.dart';
 import '../widgets/profile_avatar_menu.dart';
 import 'bottom_nav_pages.dart';
 import 'facility_detail_page.dart';
@@ -34,8 +36,6 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
   static const _pageBackground = Color(0xFFFBF2EA);
   static const _cardBackground = Color(0xFFFFFAF6);
   static const _cardBorder = Color(0xFFF0E2D6);
-  static const _deepTeal = Color(0xFF064B45);
-  static const _chipBorder = Color(0xFFD7E3E0);
   static const _months = [
     'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
     'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
@@ -1548,7 +1548,14 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
         if (!_isLoadingFacilities &&
             _facilitiesError == null &&
             filtered.isNotEmpty)
-          _buildPagination(page, pageCount, filtered.length),
+          AppPagination(
+            currentPage: page,
+            pageCount: pageCount,
+            totalItems: filtered.length,
+            itemLabel: 'fasilitas',
+            keyPrefix: 'recommendation',
+            onPageChanged: (nextPage) => _goToPage(nextPage, pageCount),
+          ),
       ],
     );
   }
@@ -1642,156 +1649,6 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
     title: 'Belum ada rekomendasi',
     message: 'Fasilitas yang tersedia akan muncul di sini.',
   );
-
-  List<int> _pageTokens(int page, int count) {
-    if (count <= 5) return List.generate(count, (i) => i + 1);
-    final set = <int>{1, count, page - 1, page, page + 1}
-      ..removeWhere((p) => p < 1 || p > count);
-    final sorted = set.toList()..sort();
-    final out = <int>[];
-    for (var i = 0; i < sorted.length; i++) {
-      if (i > 0 && sorted[i] - sorted[i - 1] > 1) out.add(-1);
-      out.add(sorted[i]);
-    }
-    return out;
-  }
-
-  Widget _buildPagination(int page, int pageCount, int total) {
-    final tokens = _pageTokens(page, pageCount);
-
-    Widget arrow({
-      required Key key,
-      required String tooltip,
-      required IconData icon,
-      required VoidCallback? onTap,
-    }) {
-      final enabled = onTap != null;
-      return Tooltip(
-        message: tooltip,
-        child: GestureDetector(
-          key: key,
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: enabled ? _deepTeal : const Color(0xFFE3E8E6),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              size: 24,
-              color: enabled ? Colors.white : Colors.grey,
-            ),
-          ),
-        ),
-      );
-    }
-
-    return SizedBox(
-      width: double.infinity,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            if (pageCount > 1)
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    arrow(
-                      key: const ValueKey('recommendation-previous'),
-                      tooltip: 'Sebelumnya',
-                      icon: Icons.chevron_left_rounded,
-                      onTap: page > 1
-                          ? () => _goToPage(page - 1, pageCount)
-                          : null,
-                    ),
-                    const SizedBox(width: 8),
-                    for (final t in tokens)
-                      if (t == -1)
-                        const SizedBox(
-                          width: 24,
-                          child: Center(
-                            child: Text(
-                              '…',
-                              style: TextStyle(
-                                color: AppColors.textGrey,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        )
-                      else
-                        Semantics(
-                          button: true,
-                          selected: t == page,
-                          label: 'Halaman $t',
-                          child: GestureDetector(
-                            onTap: () => _goToPage(t, pageCount),
-                            behavior: HitTestBehavior.opaque,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 3,
-                              ),
-                              child: AnimatedContainer(
-                                key: ValueKey('recommendation-page-$t'),
-                                duration: const Duration(milliseconds: 200),
-                                width: 38,
-                                height: 38,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: t == page ? _deepTeal : Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: t == page ? _deepTeal : _chipBorder,
-                                  ),
-                                ),
-                                child: Text(
-                                  '$t',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: t == page ? Colors.white : _deepTeal,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    const SizedBox(width: 8),
-                    arrow(
-                      key: const ValueKey('recommendation-next'),
-                      tooltip: 'Berikutnya',
-                      icon: Icons.chevron_right_rounded,
-                      onTap: page < pageCount
-                          ? () => _goToPage(page + 1, pageCount)
-                          : null,
-                    ),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 10),
-            Text(
-              'Halaman $page dari $pageCount  ·  $total fasilitas',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textGrey,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 
@@ -1817,38 +1674,6 @@ class _FacilityCard extends StatelessWidget {
     final m = RegExp(r'\d+').firstMatch(facility.capacity);
     if (_isRoom && m != null) return 'Maks. ${m.group(0)} Orang';
     return facility.capacity.trim();
-  }
-
-  Widget _imagePlaceholder() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF1B4F4A), Color(0xFF2C7A72)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          AppIcons.forFacilityType(facility.type),
-          size: 52,
-          color: Colors.white38,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildImage() {
-    final url = ApiClient.instance.mediaUrl(facility.imageUrl) ?? '';
-    if (url.isEmpty) return _imagePlaceholder();
-    return Image.network(
-      url,
-      fit: BoxFit.cover,
-      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-      loadingBuilder: (context, child, progress) =>
-          progress == null ? child : _imagePlaceholder(),
-      errorBuilder: (_, _, _) => _imagePlaceholder(),
-    );
   }
 
   @override
@@ -1884,7 +1709,7 @@ class _FacilityCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _buildImage(),
+                  FacilityImage(facility: facility, iconSize: 52),
                   Positioned(
                     top: 10,
                     left: 10,

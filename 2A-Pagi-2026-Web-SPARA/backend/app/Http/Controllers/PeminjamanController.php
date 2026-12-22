@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB, Validator, Mail, Log};
+use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 use App\Models\{Peminjaman, Persetujuan, Notification, User, Alat, Ruangan};
 use App\Http\Resources\{PeminjamanResource, PersetujuanResource, ListPersetujuanResource};
@@ -22,15 +23,18 @@ class PeminjamanController extends Controller
         $validator = Validator::make($request->all(), [
             'activity_name'              => 'required|string|max:255',
             'activity_type'              => 'required|in:academic,non-academic',
-            'activity_date'              => 'required|date',
+            'activity_date'              => 'required|date|after_or_equal:today',
             'start_date'                 => 'nullable|date|after_or_equal:today',
             'end_date'                   => 'nullable|date|after_or_equal:start_date',
             'start_time'                 => 'required|date_format:H:i',
             'end_time'                   => 'required|date_format:H:i|after:start_time',
             'notes'                      => 'nullable|string',
-            'equipment_id'               => 'nullable|exists:equipment,equipment_id',
-            'room_id'                    => 'nullable|exists:rooms,room_id',
-            'id_number_penanggungjawab'  => 'required|exists:users,id_number',
+            'equipment_id'               => 'nullable|required_without:room_id|exists:equipment,equipment_id',
+            'room_id'                    => 'nullable|required_without:equipment_id|exists:rooms,room_id',
+            'id_number_penanggungjawab'  => [
+                'required',
+                Rule::exists('users', 'id_number')->whereIn('role', ['lecturer', 'pic']),
+            ],
         ]);
 
         if ($validator->fails()) {
@@ -62,6 +66,14 @@ class PeminjamanController extends Controller
                 $request->filled('room_id') ? (int) $request->room_id : null,
                 $request->filled('equipment_id') ? (int) $request->equipment_id : null,
             );
+
+            if ($resources['room'] && $resources['room']->room_status !== 'available') {
+                return ['unavailable' => 'Room is currently unavailable for booking.'];
+            }
+
+            if ($resources['equipment'] && $resources['equipment']->equipment_status !== 'available') {
+                return ['unavailable' => 'Equipment is currently unavailable for booking.'];
+            }
 
             if ($resources['room']) {
                 $conflictDate = $reservation->conflictingDate(
@@ -108,13 +120,20 @@ class PeminjamanController extends Controller
                 'modified_on'     => null,
             ]);
 
-            $picIdNumber = $resources['room']?->pic_id_number ?? $resources['equipment']?->pic_id_number;
-            $pjSameAsPic = $picIdNumber && (string) $request->id_number_penanggungjawab === (string) $picIdNumber;
+            $pjId = (string) $request->id_number_penanggungjawab;
+            $picIds = collect([
+                $resources['room']?->pic_id_number,
+                $resources['equipment']?->pic_id_number,
+            ])
+                ->filter(fn ($id) => $id !== null && (string) $id !== $pjId)
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values();
 
             $approvals = [
                 ['loan_id' => $loan->loan_id, 'approver_id_number' => $request->id_number_penanggungjawab, 'approval_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
             ];
-            if (!$pjSameAsPic && $picIdNumber) {
+            foreach ($picIds as $picIdNumber) {
                 $approvals[] = ['loan_id' => $loan->loan_id, 'approver_id_number' => $picIdNumber, 'approval_status' => 'pending', 'created_at' => now(), 'updated_at' => now()];
             }
             $approvals[] = ['loan_id' => $loan->loan_id, 'approver_id_number' => null, 'approval_status' => 'pending', 'created_at' => now(), 'updated_at' => now()];
@@ -123,7 +142,7 @@ class PeminjamanController extends Controller
 
             $firstApproval = Persetujuan::where('loan_id', $loan->loan_id)->orderBy('id')->first();
             $token = ApprovalTokenController::generateToken($firstApproval);
-            $loan->load(['ruangan', 'alat']);
+            $loan->load(['ruangan.picUser', 'alat.picUser', 'peminjam', 'persetujuans.user']);
             $itemName = $loan->ruangan?->room_name ?? $loan->alat?->equipment_name ?? 'Item';
 
             Notification::create([
@@ -136,6 +155,10 @@ class PeminjamanController extends Controller
 
             return ['loan' => $loan, 'token' => $token, 'item_name' => $itemName];
         }, 3);
+
+        if (isset($result['unavailable'])) {
+            return response()->json(['message' => $result['unavailable']], 422);
+        }
 
         if (isset($result['conflict'])) {
             return response()->json(['message' => $result['conflict']], 409);
@@ -168,8 +191,8 @@ class PeminjamanController extends Controller
 
         return response()->json([
             'message'    => 'Loan submitted successfully.',
-            'peminjaman' => $loan,
-            'approvals'  => Persetujuan::where('loan_id', $loan->loan_id)->get(),
+            'peminjaman' => new PeminjamanResource($loan),
+            'approvals'  => PersetujuanResource::collection($loan->persetujuans),
         ], 201);
     }
 
@@ -243,7 +266,7 @@ class PeminjamanController extends Controller
         } elseif ($user->role === 'admin') {
             $perluDisetujui = Persetujuan::whereNull('approver_id_number')
                 ->where('approval_status', 'pending')
-                ->whereRaw('NOT EXISTS (SELECT 1 FROM approvals AS earlier WHERE earlier.loan_id = approvals.loan_id AND earlier.id < approvals.id AND earlier.approval_status != "approved")')
+                ->whereRaw("NOT EXISTS (SELECT 1 FROM approvals AS earlier WHERE earlier.loan_id = approvals.loan_id AND earlier.id < approvals.id AND earlier.approval_status != 'approved')")
                 ->count();
         } else {
             $perluDisetujui = Peminjaman::where('borrower_id', $user->id_number)
@@ -267,7 +290,7 @@ class PeminjamanController extends Controller
                     $q->orWhereNull('approver_id_number');
                 }
             })
-            ->whereRaw('NOT EXISTS (SELECT 1 FROM approvals AS earlier WHERE earlier.loan_id = approvals.loan_id AND earlier.id < approvals.id AND earlier.approval_status != "approved")')
+            ->whereRaw("NOT EXISTS (SELECT 1 FROM approvals AS earlier WHERE earlier.loan_id = approvals.loan_id AND earlier.id < approvals.id AND earlier.approval_status != 'approved')")
             ->latest()->take(5)->get();
 
         return response()->json(['persetujuan' => $approvals]);
@@ -287,7 +310,7 @@ class PeminjamanController extends Controller
                     $q->orWhereNull('approver_id_number');
                 }
             })
-            ->whereRaw('NOT EXISTS (SELECT 1 FROM approvals AS earlier WHERE earlier.loan_id = approvals.loan_id AND earlier.id < approvals.id AND earlier.approval_status != "approved")')
+            ->whereRaw("NOT EXISTS (SELECT 1 FROM approvals AS earlier WHERE earlier.loan_id = approvals.loan_id AND earlier.id < approvals.id AND earlier.approval_status != 'approved')")
             ->latest()->get();
 
         return response()->json(['persetujuan_list' => ListPersetujuanResource::collection($list)]);
@@ -430,16 +453,27 @@ class PeminjamanController extends Controller
     // ────────────────────────────────────────────────────────────────────────
     public function setujuPeminjaman($id)
     {
+        $user = request()->user();
         $approval = Persetujuan::find($id);
         if (!$approval) return response()->json(['message' => 'Approval not found.'], 404);
+
+        if ($approval->approver_id_number === null) {
+            if (!$user->isAdmin()) {
+                return response()->json(['message' => 'Only Admin can approve this step.'], 403);
+            }
+        } elseif ((string) $approval->approver_id_number !== (string) $user->id_number) {
+            return response()->json(['message' => 'You are not authorized to approve this request.'], 403);
+        }
 
         $loan = Peminjaman::with(['persetujuans', 'ruangan', 'alat', 'peminjam'])->find($approval->loan_id);
         if (!$loan) return response()->json(['message' => 'Loan not found.'], 404);
 
+        if ($loan->approval_status === 'cancelled') return response()->json(['message' => 'Loan already cancelled.'], 422);
         if ($loan->approval_status === 'rejected') return response()->json(['message' => 'Loan already rejected.'], 422);
         if ($loan->approval_status === 'approved') return response()->json(['message' => 'Loan already approved.'], 422);
+        if ($approval->approval_status !== 'pending') return response()->json(['message' => 'Approval step already processed.'], 422);
 
-        $allApprovals  = $loan->persetujuans->sortBy('id');
+        $allApprovals  = $loan->persetujuans->sortBy('id')->values();
         $currentIndex  = $allApprovals->search(fn ($item) => (int) $item->id === (int) $id);
         if ($currentIndex === false) return response()->json(['message' => 'Invalid data.'], 422);
 
@@ -449,8 +483,10 @@ class PeminjamanController extends Controller
             }
         }
 
-        $approval->approval_status = 'approved';
-        $approval->updated_at      = Carbon::now();
+        $approval->approval_status  = 'approved';
+        $approval->approval_token   = null;
+        $approval->token_expires_at = null;
+        $approval->updated_at       = Carbon::now();
         $approval->save();
 
         $itemName     = $loan->ruangan?->room_name ?? $loan->alat?->equipment_name ?? 'Item';
@@ -550,19 +586,37 @@ class PeminjamanController extends Controller
 
     public function tolakPeminjaman($id)
     {
+        $user = request()->user();
         $approval = Persetujuan::find($id);
         if (!$approval) return response()->json(['message' => 'Approval not found.'], 404);
+
+        if ($approval->approver_id_number === null) {
+            if (!$user->isAdmin()) {
+                return response()->json(['message' => 'Only Admin can reject this step.'], 403);
+            }
+        } elseif ((string) $approval->approver_id_number !== (string) $user->id_number) {
+            return response()->json(['message' => 'You are not authorized to reject this request.'], 403);
+        }
 
         $loan = Peminjaman::find($approval->loan_id);
         if (!$loan) return response()->json(['message' => 'Loan not found.'], 404);
 
+        if ($loan->approval_status !== 'pending') {
+            return response()->json(['message' => 'Only pending loans can be rejected.'], 422);
+        }
+        if ($approval->approval_status !== 'pending') {
+            return response()->json(['message' => 'Approval step already processed.'], 422);
+        }
+
         $itemName = $loan->ruangan?->room_name ?? $loan->alat?->equipment_name ?? 'Item';
-        $rejector = auth()->user()?->name ?? 'System';
+        $rejector = $user->name ?? 'System';
 
         DB::beginTransaction();
         try {
-            $approval->approval_status = 'rejected';
-            $approval->updated_at      = Carbon::now();
+            $approval->approval_status  = 'rejected';
+            $approval->approval_token   = null;
+            $approval->token_expires_at = null;
+            $approval->updated_at       = Carbon::now();
             $approval->save();
 
             if ($loan->approval_status !== 'rejected') {
@@ -623,9 +677,16 @@ class PeminjamanController extends Controller
         }
 
         $loan->approval_status = 'cancelled';
+        $loan->modified_on     = Carbon::now();
         $loan->save();
 
-        Persetujuan::where('loan_id', $id)->where('approval_status', 'pending')->update(['approval_status' => 'rejected']);
+        Persetujuan::where('loan_id', $id)
+            ->where('approval_status', 'pending')
+            ->update([
+                'approval_status'  => 'cancelled',
+                'approval_token'   => null,
+                'token_expires_at' => null,
+            ]);
 
         $itemName  = $loan->ruangan?->room_name ?? $loan->alat?->equipment_name ?? 'Item';
         $approvals = Persetujuan::where('loan_id', $id)->get();

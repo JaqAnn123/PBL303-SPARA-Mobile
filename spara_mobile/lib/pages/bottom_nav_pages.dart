@@ -5,6 +5,8 @@ import '../services/api_client.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
+import '../widgets/app_pagination.dart';
+import '../widgets/facility_image.dart';
 import '../widgets/page_header.dart';
 
 const _teal = Color(0xFF08766C);
@@ -27,6 +29,7 @@ class FacilitySearchPage extends StatefulWidget {
 }
 
 class _FacilitySearchPageState extends State<FacilitySearchPage> {
+  static const int _itemsPerPage = 8;
   static const _statusFilters = [
     'Semua',
     'Tersedia',
@@ -38,6 +41,10 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
   String _query = '';
   String _category = 'Semua';
   String _status = 'Semua';
+  int _page = 1;
+
+  int _pageCountFor(int total) =>
+      (total / _itemsPerPage).ceil().clamp(1, 999).toInt();
 
   List<Facility> _facilities = const [];
   bool _isLoading = true;
@@ -122,6 +129,13 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
   @override
   Widget build(BuildContext context) {
     final results = _results;
+    final pageCount = _pageCountFor(results.length);
+    final page = _page.clamp(1, pageCount).toInt();
+    final visible = results
+        .skip((page - 1) * _itemsPerPage)
+        .take(_itemsPerPage)
+        .toList();
+
     return Scaffold(
       backgroundColor: _pageBackground,
       body: SafeArea(
@@ -130,7 +144,7 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
           children: [
             PageHeader(
               title: 'Pencarian',
-              subtitle: 'Temukan ruangan dan peralatan yang kamu butuhkan',
+              subtitle: 'Temuan ruangan atau peralatan yang ingin anda pakai!',
               onOpenProfile: widget.onOpenProfile,
             ),
             _buildSearchRow(),
@@ -156,7 +170,7 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
                           actionLabel: 'Coba lagi',
                           onAction: _loadFacilities,
                         )
-                      : results.isEmpty
+                      : visible.isEmpty
                           ? const _EmptyState(
                               icon: Icons.search_off,
                               title: 'Fasilitas tidak ditemukan',
@@ -171,20 +185,30 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
                                   20,
                                   20,
                                 ),
-                                itemCount: results.length,
+                                itemCount: visible.length,
                                 separatorBuilder: (_, _) =>
                                     const SizedBox(height: 10),
                                 itemBuilder: (context, index) =>
                                     _SearchResultCard(
-                                      facility: results[index],
+                                      facility: visible[index],
                                       onTap: () =>
                                           widget.onFacilitySelected(
-                                            results[index],
+                                            visible[index],
                                           ),
                                     ),
                               ),
                             ),
             ),
+            if (!_isLoading && _error == null && results.isNotEmpty)
+              AppPagination(
+                currentPage: page,
+                pageCount: pageCount,
+                totalItems: results.length,
+                itemLabel: 'fasilitas',
+                keyPrefix: 'search',
+                dockedBottom: true,
+                onPageChanged: (nextPage) => setState(() => _page = nextPage),
+              ),
           ],
         ),
       ),
@@ -200,7 +224,10 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
           Expanded(
             child: TextField(
               controller: _searchController,
-              onChanged: (value) => setState(() => _query = value),
+              onChanged: (value) => setState(() {
+                _query = value;
+                _page = 1;
+              }),
               textInputAction: TextInputAction.search,
               style: const TextStyle(fontSize: 14),
               decoration: InputDecoration(
@@ -213,7 +240,10 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
                         tooltip: 'Hapus pencarian',
                         onPressed: () {
                           _searchController.clear();
-                          setState(() => _query = '');
+                          setState(() {
+                            _query = '';
+                            _page = 1;
+                          });
                         },
                         icon: const Icon(Icons.close, size: 20),
                       ),
@@ -390,6 +420,7 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
                       onPressed: () => setState(() {
                         _category = draftCategory;
                         _status = draftStatus;
+                        _page = 1;
                         Navigator.pop(context);
                       }),
                       style: FilledButton.styleFrom(
@@ -523,25 +554,13 @@ class _SearchResultCard extends StatelessWidget {
   }
 
   Widget _buildThumbnail() {
-    final fallback = Container(
+    return FacilityImage(
+      facility: facility,
       width: 72,
       height: 72,
-      color: const Color(0xFFE3F1EE),
-      child: Icon(
-        AppIcons.forFacilityType(facility.type),
-        color: _teal,
-        size: 30,
-      ),
-    );
-    final url = ApiClient.instance.mediaUrl(facility.imageUrl) ?? '';
-    if (url.isEmpty) return fallback;
-    return Image.network(
-      url,
-      width: 72,
-      height: 72,
-      fit: BoxFit.cover,
-      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-      errorBuilder: (_, _, _) => fallback,
+      iconSize: 30,
+      placeholderBackgroundColor: const Color(0xFFE3F1EE),
+      placeholderIconColor: _teal,
     );
   }
 

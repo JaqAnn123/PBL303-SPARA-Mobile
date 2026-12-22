@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import 'profile_avatar_menu.dart';
+import 'spara_logo.dart';
 
 /// Header seragam untuk halaman Pencarian dan Riwayat Peminjaman.
 class PageHeader extends StatelessWidget {
@@ -10,8 +11,8 @@ class PageHeader extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.brandLabel = 'SPARA MOBILE',
-    this.logoPath = 'lib/assets/images/logo_spara/logo_gelap.png',
-    this.logoSize = 48,
+    this.logoPath = SparaLogo.markDarkAsset,
+    this.logoSize = 36,
     this.showProfileMenu = true,
     this.onOpenProfile,
   });
@@ -34,20 +35,10 @@ class PageHeader extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Image.asset(
-                logoPath,
-                width: logoSize,
-                height: logoSize,
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => SizedBox(
-                  width: logoSize,
-                  height: logoSize,
-                  child: const Icon(
-                    Icons.apartment_outlined,
-                    color: AppColors.primary,
-                    size: 28,
-                  ),
-                ),
+              SparaLogo(
+                size: logoSize,
+                assetPath: logoPath,
+                fallbackIconSize: 24,
               ),
               const SizedBox(width: 12),
               Expanded(

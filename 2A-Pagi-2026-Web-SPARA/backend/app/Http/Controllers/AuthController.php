@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\mahasiswa;
+use App\Models\Mahasiswa;
 use App\Support\MediaUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -22,35 +23,37 @@ class AuthController extends Controller
     }
 
     public function register(Request $request)
-{
-    $request->validate([
-        'id_number' => 'required|unique:users,id_number',
-        'name' => 'required',
-        'email' => 'required|email|unique:users,email',
-        'phone_number' => 'required',
-        'study_program_id' => 'required',
-        'password' => 'required|confirmed|min:8',
-    ]);
+    {
+        $validated = $request->validate([
+            'id_number' => 'required|numeric|digits_between:1,20|unique:users,id_number',
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|max:100|unique:users,email',
+            'phone_number' => 'required|string|max:15',
+            'study_program_id' => 'required|integer|exists:study_programs,study_program_id',
+            'password' => 'required|confirmed|min:8',
+        ]);
 
-    User::create([
-        'id_number' => $request->id_number,
-        'name' => $request->name,
-        'email' => $request->email,
-        'phone_number' => $request->phone_number,
-        'password' => Hash::make($request->password),
-        'role' => 'mahasiswa'
-    ]);
+        DB::transaction(function () use ($validated) {
+            User::create([
+                'id_number' => $validated['id_number'],
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone_number' => $validated['phone_number'],
+                'password' => Hash::make($validated['password']),
+                'role' => 'student',
+            ]);
 
-    mahasiswa::create([
-        'id_number' => $request->id_number,
-        'study_program_id' => $request->study_program_id,
-        'status' => 'aktif'
-    ]);
+            Mahasiswa::create([
+                'id_number' => $validated['id_number'],
+                'study_program_id' => $validated['study_program_id'],
+                'status' => 'active',
+            ]);
+        });
 
-    return response()->json([
-        'message' => 'Register berhasil'
-    ], 201);
-}
+        return response()->json([
+            'message' => 'Register berhasil',
+        ], 201);
+    }
 
     public function login(Request $request)
     {

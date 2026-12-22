@@ -22,6 +22,11 @@ class Persetujuan extends Model
         'token_expires_at' => 'datetime',
     ];
 
+    protected $hidden = [
+        'approval_token',
+        'token_expires_at',
+    ];
+
     public function loan(): BelongsTo
     {
         return $this->belongsTo(Peminjaman::class, 'loan_id', 'loan_id');

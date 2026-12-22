@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spara_mobile/pages/dasbor.dart';
 import 'package:spara_mobile/services/api_client.dart';
 import 'package:spara_mobile/services/spara_api.dart';
+import 'package:spara_mobile/widgets/spara_logo.dart';
 
 import 'support/mock_api.dart';
 
@@ -38,6 +39,8 @@ void main() {
     await _openProfile(tester);
 
     expect(find.text('Profil Akun'), findsOneWidget);
+    final profileLogo = tester.widget<SparaLogo>(find.byType(SparaLogo));
+    expect(profileLogo.assetPath, SparaLogo.markLightAsset);
     expect(find.text('Rajiv Tajusa David'), findsOneWidget);
     expect(find.text('+62 812-3456-7890'), findsOneWidget);
     expect(find.text('rajivcream@gmail.com'), findsOneWidget);

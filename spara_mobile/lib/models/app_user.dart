@@ -24,7 +24,7 @@ class AppUser {
       name: '${json['name'] ?? ''}',
       email: '${json['email'] ?? ''}',
       phoneNumber: '${json['phone_number'] ?? ''}',
-      role: '${json['role'] ?? 'mahasiswa'}',
+      role: '${json['role'] ?? 'student'}',
       profilePicture: json['profile_picture'] as String?,
       studyProgramId: json['study_program_id'] == null
           ? null

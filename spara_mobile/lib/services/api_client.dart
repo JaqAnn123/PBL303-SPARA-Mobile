@@ -73,10 +73,14 @@ class ApiClient {
   void resetForTesting() {
     _token = null;
     _resolvedBaseUrl = null;
+    onUnauthorized = null;
     _http = http.Client();
   }
 
   String? _token;
+
+  /// Dipanggil saat permintaan terautentikasi menerima HTTP 401 (token kedaluwarsa/tidak valid).
+  VoidCallback? onUnauthorized;
 
   String? get token => _token;
 
@@ -242,6 +246,10 @@ class ApiClient {
           message = errors.values.first.first;
         }
       }
+    }
+
+    if (response.statusCode == 401 && _token != null && _token!.isNotEmpty) {
+      onUnauthorized?.call();
     }
 
     throw ApiException(

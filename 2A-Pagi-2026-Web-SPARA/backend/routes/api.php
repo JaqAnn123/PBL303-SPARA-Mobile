@@ -46,7 +46,6 @@ Route::get('/get-program-studi', function () {
 
 Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
 Route::middleware('auth:api')->group(function () {
-Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
     Route::get('/test', [AuthController::class, 'test']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);

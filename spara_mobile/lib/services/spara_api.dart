@@ -202,6 +202,41 @@ class SparaApi {
     return [...results[0], ...results[1]];
   }
 
+  Future<
+    List<({String startTime, String endTime, String activityName, String status})>
+  > getJadwalFasilitas({
+    required bool isRoom,
+    required int id,
+    required DateTime date,
+  }) async {
+    String two(int value) => value.toString().padLeft(2, '0');
+    final dateStr = '${date.year}-${two(date.month)}-${two(date.day)}';
+    final path = isRoom ? '/jadwal-ruangan/$id/$dateStr' : '/jadwal-alat/$id/$dateStr';
+    final response = await _client.get(path);
+    return _asList(response)
+        .whereType<Map>()
+        .map((raw) {
+          final item = Map<String, dynamic>.from(raw);
+          String shortTime(dynamic value) {
+            final text = '${value ?? ''}'.trim();
+            return text.length >= 5 ? text.substring(0, 5) : text;
+          }
+
+          return (
+            startTime: shortTime(item['start_time'] ?? item['jam_mulai']),
+            endTime: shortTime(item['end_time'] ?? item['jam_selesai']),
+            activityName:
+                '${item['activity_name'] ?? item['name_kegiatan'] ?? 'Terjadwal'}'.trim(),
+            status:
+                '${item['approval_status'] ?? item['status_konfirmasi'] ?? 'pending'}'
+                    .trim()
+                    .toLowerCase(),
+          );
+        })
+        .where((e) => e.startTime.isNotEmpty && e.endTime.isNotEmpty)
+        .toList();
+  }
+
   Future<List<Map<String, dynamic>>> getProgramStudi() async {
     final response = await _client.get('/get-program-studi');
     return _asList(response)

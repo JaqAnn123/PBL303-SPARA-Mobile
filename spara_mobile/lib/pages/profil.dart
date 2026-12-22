@@ -9,6 +9,7 @@ import '../services/session.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/spara_logo.dart';
 import 'login.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -489,7 +490,6 @@ class _ProfilePageState extends State<ProfilePage> {
                               label: 'Nomor Telepon',
                               value: _phone,
                             ),
-                            const _TileDivider(),
                             _ProfileTile(
                               icon: Icons.mail_outline,
                               label: 'Alamat Email',
@@ -542,25 +542,13 @@ class _ProfilePageState extends State<ProfilePage> {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Image.asset(
-                      'lib/assets/images/logo_spara/logo_gelap.png',
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => const Icon(
-                        Icons.account_balance,
-                        size: 20,
-                        color: AppColors.primary,
-                      ),
-                    ),
+                  const SparaLogo(
+                    size: 36,
+                    assetPath: SparaLogo.markLightAsset,
+                    fallbackColor: Colors.white,
+                    fallbackIconSize: 22,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -886,15 +874,6 @@ class _SectionCard extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _TileDivider extends StatelessWidget {
-  const _TileDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Divider(height: 1, indent: 70, endIndent: 16);
   }
 }
 

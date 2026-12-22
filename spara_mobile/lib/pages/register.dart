@@ -3,6 +3,7 @@ import '../services/api_client.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/auth_shell.dart';
 import 'login.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -13,7 +14,6 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
-  static const Color _cardColor = Color(0xFFFAF5EC);
   static const int _totalPages = 2;
   static const String _requiredFieldMessage = 'Isi data terlebih dahulu!';
 
@@ -123,30 +123,47 @@ class _RegisterPageState extends State<RegisterPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(
-          Icons.help_outline,
-          color: AppColors.accentTeal,
-          size: 32,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        icon: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: const BoxDecoration(
+            color: Color(0xFFE7F4F1),
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.help_outline_rounded,
+            color: AppColors.primary,
+            size: 28,
+          ),
+        ),
+        title: const Text(
+          'Konfirmasi Pendaftaran',
+          style: TextStyle(
+            fontSize: 16.5,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textDark,
+          ),
         ),
         content: const Text(
           'Apakah anda yakin data yang dimasukkan sudah benar?',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: AppColors.textDark,
-            fontWeight: FontWeight.w600,
+            fontSize: 13.5,
+            color: AppColors.textGrey,
+            height: 1.4,
           ),
         ),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
           OutlinedButton(
+            style: AuthUi.outlinedButtonStyle(),
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Periksa Kembali'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accentTeal,
-              foregroundColor: Colors.white,
-            ),
+            style: AuthUi.primaryButtonStyle(),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Ya, benar'),
           ),
@@ -197,101 +214,153 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      backgroundColor: Colors.transparent,
-      body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.loginGradient),
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Image.asset(
-                      'lib/assets/images/logo_spara/logo_gelap.png',
-                      height: 100,
-                      fit: BoxFit.contain,
-                    ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'Daftar Akun',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Isi data di bawah ini dengan baik dan benar!',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 14, color: Colors.white70),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
+    return AuthShell(
+      title: 'Daftar Akun',
+      subtitle: 'Isi data di bawah ini dengan baik dan benar!',
+      onBackPressed: _currentPage == 1 ? _back : _goToLogin,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
+            child: _buildStepIndicator(),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+              child: Form(
+                key: _formKey,
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: _cardColor,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(32),
-                      topRight: Radius.circular(32),
-                    ),
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: const Color(0xFFE5ECEA)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.navDark.withValues(alpha: 0.05),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
                   ),
                   child: Column(
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
-                          child: Form(
-                            key: _formKey,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: _currentPage == 0
-                                  ? _buildPageOne()
-                                  : _buildPageTwo(),
-                            ),
-                          ),
-                        ),
-                      ),
-                      _buildBottomActions(),
-                    ],
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: _currentPage == 0
+                        ? _buildPageOne()
+                        : _buildPageTwo(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          _buildBottomActions(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepIndicator() {
+    final bool isFirst = _currentPage == 0;
+    final String stepTitle = isFirst ? 'Identitas Pengguna' : 'Kredensial Akun';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE5ECEA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE7F4F1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    stepTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Halaman ${_currentPage + 1} dari $_totalPages',
+                style: const TextStyle(
+                  color: AppColors.textGrey,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: Container(
+                    height: 5,
+                    color: AppColors.accentTeal,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: Container(
+                    height: 5,
+                    color: isFirst
+                        ? const Color(0xFFE0E8E6)
+                        : AppColors.accentTeal,
                   ),
                 ),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
 
   List<Widget> _buildPageOne() {
     return [
-      _label('Nama'),
+      AuthUi.fieldLabel('Nama'),
       const SizedBox(height: 8),
       TextFormField(
         controller: _nameController,
         textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.next,
         validator: _requiredFieldValidator,
-        decoration: _inputDecoration(
+        decoration: AuthUi.inputDecoration(
           hint: 'Masukkan nama anda',
-          prefixIcon: Icons.person_outline,
+          prefixIcon: Icons.person_outline_rounded,
         ),
       ),
-      const SizedBox(height: 16),
-      _label('Email'),
+      const SizedBox(height: 14),
+      AuthUi.fieldLabel('Email'),
       const SizedBox(height: 8),
       TextFormField(
         controller: _emailController,
         keyboardType: TextInputType.emailAddress,
+        textInputAction: TextInputAction.next,
         validator: (value) {
           final requiredMsg = _requiredFieldValidator(value);
           if (requiredMsg != null) return requiredMsg;
@@ -301,49 +370,68 @@ class _RegisterPageState extends State<RegisterPage> {
           }
           return null;
         },
-        decoration: _inputDecoration(
+        decoration: AuthUi.inputDecoration(
           hint: 'Masukkan email anda',
-          prefixIcon: Icons.mail_outline,
+          prefixIcon: Icons.mail_outline_rounded,
         ),
       ),
-      const SizedBox(height: 16),
-      _label('Nomor Telepon'),
+      const SizedBox(height: 14),
+      AuthUi.fieldLabel('Nomor Telepon'),
       const SizedBox(height: 8),
       TextFormField(
         controller: _phoneController,
         keyboardType: TextInputType.phone,
-        validator: _requiredFieldValidator,
-        decoration: _inputDecoration(
+        textInputAction: TextInputAction.next,
+        validator: (value) {
+          final requiredMsg = _requiredFieldValidator(value);
+          if (requiredMsg != null) return requiredMsg;
+          if (value!.trim().length > 15) {
+            return 'Nomor telepon maksimal 15 karakter.';
+          }
+          return null;
+        },
+        decoration: AuthUi.inputDecoration(
           hint: 'Masukkan nomor telepon anda',
           prefixIcon: Icons.phone_outlined,
         ),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 14),
       if (_isLoadingProdi) ...[
         const LinearProgressIndicator(minHeight: 3),
         const SizedBox(height: 10),
       ],
       if (_prodiError != null) ...[
-        TextButton.icon(
-          onPressed: _loadProgramStudi,
-          icon: const Icon(Icons.refresh, size: 18),
-          label: Text('$_prodiError Ketuk untuk mencoba lagi.'),
+        Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: AppColors.errorBg,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: TextButton.icon(
+            onPressed: _loadProgramStudi,
+            icon: const Icon(Icons.refresh_rounded, size: 17),
+            label: Text(
+              '$_prodiError Ketuk untuk mencoba lagi.',
+              style: const TextStyle(fontSize: 12),
+            ),
+          ),
         ),
-        const SizedBox(height: 8),
       ],
-      _label('Jurusan'),
+      AuthUi.fieldLabel('Jurusan'),
       const SizedBox(height: 8),
       _dropdown(
         value: _jurusan,
         hint: 'Pilih jurusan anda',
+        prefixIcon: Icons.account_balance_outlined,
         items: _jurusanList,
         onChanged: (v) => setState(() {
           _jurusan = v;
           _prodi = null;
         }),
       ),
-      const SizedBox(height: 16),
-      _label('Program Studi'),
+      const SizedBox(height: 14),
+      AuthUi.fieldLabel('Program Studi'),
       const SizedBox(height: 8),
       _dropdown(
         key: ValueKey(_jurusan),
@@ -351,6 +439,7 @@ class _RegisterPageState extends State<RegisterPage> {
         hint: _jurusan == null
             ? 'Pilih jurusan terlebih dahulu'
             : 'Pilih program studi anda',
+        prefixIcon: Icons.menu_book_outlined,
         items: _prodiList,
         onChanged: _jurusan == null ? null : (v) => setState(() => _prodi = v),
       ),
@@ -359,23 +448,25 @@ class _RegisterPageState extends State<RegisterPage> {
 
   List<Widget> _buildPageTwo() {
     return [
-      _label('Nomor Induk'),
+      AuthUi.fieldLabel('NIM'),
       const SizedBox(height: 8),
       TextFormField(
         controller: _nimController,
         keyboardType: TextInputType.number,
+        textInputAction: TextInputAction.next,
         validator: _requiredFieldValidator,
-        decoration: _inputDecoration(
+        decoration: AuthUi.inputDecoration(
           hint: 'Masukkan nomor induk anda',
-          prefixIcon: Icons.person_outline,
+          prefixIcon: Icons.badge_outlined,
         ),
       ),
-      const SizedBox(height: 16),
-      _label('Kata Sandi'),
+      const SizedBox(height: 14),
+      AuthUi.fieldLabel('Kata Sandi'),
       const SizedBox(height: 8),
       TextFormField(
         controller: _passwordController,
         obscureText: _obscurePassword,
+        textInputAction: TextInputAction.next,
         validator: (value) {
           final requiredMsg = _requiredFieldValidator(value);
           if (requiredMsg != null) return requiredMsg;
@@ -384,9 +475,9 @@ class _RegisterPageState extends State<RegisterPage> {
           }
           return null;
         },
-        decoration: _inputDecoration(
-          hint: 'Masukkan kata sandi anda',
-          prefixIcon: Icons.lock_open_outlined,
+        decoration: AuthUi.inputDecoration(
+          hint: 'Minimal 8 karakter',
+          prefixIcon: Icons.lock_outline_rounded,
           suffix: _visibilityButton(
             obscure: _obscurePassword,
             onPressed: () =>
@@ -394,12 +485,13 @@ class _RegisterPageState extends State<RegisterPage> {
           ),
         ),
       ),
-      const SizedBox(height: 16),
-      _label('Konfirmasi Kata Sandi'),
+      const SizedBox(height: 14),
+      AuthUi.fieldLabel('Konfirmasi Kata Sandi'),
       const SizedBox(height: 8),
       TextFormField(
         controller: _confirmController,
         obscureText: _obscureConfirm,
+        textInputAction: TextInputAction.done,
         validator: (value) {
           final requiredMsg = _requiredFieldValidator(value);
           if (requiredMsg != null) return requiredMsg;
@@ -408,9 +500,9 @@ class _RegisterPageState extends State<RegisterPage> {
           }
           return null;
         },
-        decoration: _inputDecoration(
-          hint: 'Konfirmasi kata sandi anda',
-          prefixIcon: Icons.lock_open_outlined,
+        decoration: AuthUi.inputDecoration(
+          hint: 'Ulangi kata sandi anda',
+          prefixIcon: Icons.lock_reset_rounded,
           suffix: _visibilityButton(
             obscure: _obscureConfirm,
             onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
@@ -423,107 +515,98 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget _buildBottomActions() {
     final bool isFirst = _currentPage == 0;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Halaman ${_currentPage + 1} dari $_totalPages',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-          ),
-          const SizedBox(height: 10),
-          if (isFirst)
-            SizedBox(
-              height: 52,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accentTeal,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+        decoration: const BoxDecoration(
+          color: AppColors.backgroundWhite,
+          border: Border(top: BorderSide(color: Color(0xFFE7DFD1))),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (isFirst)
+              SizedBox(
+                height: 50,
+                child: ElevatedButton(
+                  style: AuthUi.primaryButtonStyle(),
+                  onPressed: _next,
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Berikutnya',
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      Icon(Icons.arrow_forward_rounded, size: 18),
+                    ],
                   ),
                 ),
-                onPressed: _next,
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Berikutnya',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    flex: 4,
+                    child: SizedBox(
+                      height: 50,
+                      child: OutlinedButton(
+                        style: AuthUi.outlinedButtonStyle(),
+                        onPressed: _back,
+                        child: const Text(
+                          'Kembali',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
-                    SizedBox(width: 8),
-                    Icon(Icons.arrow_forward, size: 18),
-                  ],
-                ),
-              ),
-            )
-          else ...[
-            SizedBox(
-              height: 52,
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.accentTeal,
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(
-                    color: AppColors.accentTeal,
-                    width: 1.5,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                onPressed: _back,
-                child: const Text(
-                  'Kembali',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 52,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accentTeal,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                onPressed: _isSubmitting ? null : _submit,
-                child: _isSubmitting
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.4,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text(
-                        'Daftar akun',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 6,
+                    child: SizedBox(
+                      height: 50,
+                      child: ElevatedButton(
+                        style: AuthUi.primaryButtonStyle(),
+                        onPressed: _isSubmitting ? null : _submit,
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.4,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Daftar akun',
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                       ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            const SizedBox(height: 10),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 4,
               children: [
-                Text(
-                  'Sudah memiliki akun? ',
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                const Text(
+                  'Sudah memiliki akun?',
+                  style: TextStyle(color: AppColors.textGrey, fontSize: 12.5),
                 ),
                 GestureDetector(
                   onTap: _goToLogin,
@@ -531,27 +614,15 @@ class _RegisterPageState extends State<RegisterPage> {
                     'Masuk',
                     style: TextStyle(
                       color: AppColors.darkTeal,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                      decoration: TextDecoration.underline,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12.5,
                     ),
                   ),
                 ),
               ],
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _label(String text) {
-    return Text(
-      text,
-      style: const TextStyle(
-        fontWeight: FontWeight.bold,
-        fontSize: 13,
-        color: AppColors.textDark,
+        ),
       ),
     );
   }
@@ -563,7 +634,7 @@ class _RegisterPageState extends State<RegisterPage> {
     return IconButton(
       icon: Icon(
         obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-        color: Colors.grey,
+        color: AppColors.textGrey,
         size: 20,
       ),
       onPressed: onPressed,
@@ -574,6 +645,7 @@ class _RegisterPageState extends State<RegisterPage> {
     Key? key,
     required String? value,
     required String hint,
+    required IconData prefixIcon,
     required List<String> items,
     required ValueChanged<String?>? onChanged,
   }) {
@@ -581,11 +653,11 @@ class _RegisterPageState extends State<RegisterPage> {
       key: key,
       initialValue: value,
       isExpanded: true,
-      icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textDark),
-      decoration: _inputDecoration(
-        hint: hint,
-        prefixIcon: Icons.apartment_outlined,
+      icon: const Icon(
+        Icons.keyboard_arrow_down_rounded,
+        color: AppColors.primary,
       ),
+      decoration: AuthUi.inputDecoration(hint: hint, prefixIcon: prefixIcon),
       validator: (selectedValue) {
         if (selectedValue == null || selectedValue.isEmpty) {
           return _requiredFieldMessage;
@@ -594,13 +666,18 @@ class _RegisterPageState extends State<RegisterPage> {
       },
       hint: Text(
         hint,
-        style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: Color(0xFF9BA6A5), fontSize: 13.5),
       ),
       items: items
           .map(
             (e) => DropdownMenuItem(
               value: e,
-              child: Text(e, style: const TextStyle(fontSize: 14)),
+              child: Text(
+                e,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13.5),
+              ),
             ),
           )
           .toList(),
@@ -613,33 +690,5 @@ class _RegisterPageState extends State<RegisterPage> {
       return _requiredFieldMessage;
     }
     return null;
-  }
-
-  InputDecoration _inputDecoration({
-    required String hint,
-    required IconData prefixIcon,
-    Widget? suffix,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-      prefixIcon: Icon(prefixIcon, color: Colors.grey, size: 20),
-      suffixIcon: suffix,
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(vertical: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade200),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade200),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.accentTeal, width: 1.5),
-      ),
-    );
   }
 }

@@ -43,6 +43,9 @@ class _BookingFormPageState extends State<BookingFormPage> {
   String _pjName = '';
   List<_PjOption> _pjOptions = const [];
   bool _loadingPj = true;
+  List<({String startTime, String endTime, String activityName, String status})>
+  _scheduleSlots = const [];
+  bool _loadingSchedule = false;
   bool _submitting = false;
   String? _error;
 
@@ -153,6 +156,47 @@ class _BookingFormPageState extends State<BookingFormPage> {
       }
       _error = null;
     });
+    if (!isEnd) {
+      _loadSchedule(picked);
+    }
+  }
+
+  Future<void> _loadSchedule(DateTime date) async {
+    final dbId = _facility.dbId;
+    if (dbId == null) return;
+    setState(() {
+      _loadingSchedule = true;
+      _scheduleSlots = const [];
+    });
+    try {
+      final slots = await SparaApi.instance.getJadwalFasilitas(
+        isRoom: _isRoom,
+        id: dbId,
+        date: date,
+      );
+      if (!mounted) return;
+      setState(() {
+        _scheduleSlots = slots
+            .where((s) => s.status != 'rejected' && s.status != 'ditolak')
+            .toList();
+        _loadingSchedule = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loadingSchedule = false);
+    }
+  }
+
+  bool get _hasConfirmedConflict {
+    if (_jamMulai == null || _jamSelesai == null) return false;
+    final start = _fmtTime(_jamMulai!);
+    final end = _fmtTime(_jamSelesai!);
+    return _scheduleSlots.any(
+      (slot) =>
+          (slot.status == 'approved' || slot.status == 'disetujui') &&
+          start.compareTo(slot.endTime) < 0 &&
+          end.compareTo(slot.startTime) > 0,
+    );
   }
 
   Future<void> _pickTime({required bool isStart}) async {
@@ -322,6 +366,9 @@ class _BookingFormPageState extends State<BookingFormPage> {
       message = 'Pilih jam mulai dan jam selesai.';
     } else if (_minutes(_jamSelesai!) <= _minutes(_jamMulai!)) {
       message = 'Jam selesai harus setelah jam mulai.';
+    } else if (_hasConfirmedConflict) {
+      message =
+          'Jam yang dipilih bentrok dengan jadwal yang sudah disetujui. Pilih jam lain.';
     } else if (_pjId == null || _pjId!.isEmpty) {
       message = 'Pilih penanggung jawab.';
     } else if (_facility.dbId == null) {
@@ -687,6 +734,10 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 ),
               ],
             ),
+            if (_tanggal != null && (_loadingSchedule || _scheduleSlots.isNotEmpty)) ...[
+              const SizedBox(height: 12),
+              _buildSchedulePreview(),
+            ],
             const SizedBox(height: 22),
             _sectionTitle('Detail Pengajuan'),
             const SizedBox(height: 12),
@@ -805,6 +856,91 @@ class _BookingFormPageState extends State<BookingFormPage> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildSchedulePreview() {
+    if (_loadingSchedule) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: const Row(
+          children: [
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 10),
+            Text(
+              'Memeriksa jadwal terpakai...',
+              style: TextStyle(fontSize: 12.5, color: AppColors.textGrey),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final hasConflict = _hasConfirmedConflict;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: hasConflict ? AppColors.errorBg : const Color(0xFFF3F8F6),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: hasConflict
+              ? const Color(0xFFF5C2C0)
+              : const Color(0xFFD5E6E1),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                hasConflict
+                    ? Icons.warning_amber_rounded
+                    : Icons.event_note_outlined,
+                size: 16,
+                color: hasConflict ? AppColors.error : AppColors.primary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  hasConflict
+                      ? 'Bentrok dengan jadwal terpakai:'
+                      : 'Jadwal terpakai pada tanggal ini:',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: hasConflict ? AppColors.error : AppColors.darkTeal,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ..._scheduleSlots.take(4).map((slot) {
+            final isApproved =
+                slot.status == 'approved' || slot.status == 'disetujui';
+            return Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                '• ${slot.startTime}–${slot.endTime} · ${slot.activityName} '
+                '(${isApproved ? 'Disetujui' : 'Menunggu'})',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, color: AppColors.textDark),
+              ),
+            );
+          }),
+        ],
       ),
     );
   }

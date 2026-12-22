@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../widgets/spara_logo.dart';
 import 'login.dart';
 
 class OnboardingPage extends StatefulWidget {
@@ -95,7 +96,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         Color.lerp(AppColors.accentTeal, Colors.white24, tClamped)!;
 
     final double logoTerangOpacity = tClamped;
-    final double logoGelapOpacity  = 1.0 - tClamped;
+    final double logoGelapOpacity = 1.0 - tClamped;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -114,24 +115,24 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     SizedBox(
-                      height: 64,
+                      height: 36,
                       child: Stack(
                         alignment: Alignment.centerLeft,
                         children: [
                           Opacity(
                             opacity: logoGelapOpacity,
-                            child: Image.asset(
-                              'lib/assets/images/logo_spara/logo_gelap.png',
-                              height: 64,
-                              fit: BoxFit.contain,
+                            child: const SparaLogo(
+                              size: 36,
+                              assetPath: SparaLogo.horizontalDarkAsset,
+                              fallbackColor: AppColors.darkTeal,
                             ),
                           ),
                           Opacity(
                             opacity: logoTerangOpacity,
-                            child: Image.asset(
-                              'lib/assets/images/logo_spara/logo_terang.png',
-                              height: 64,
-                              fit: BoxFit.contain,
+                            child: const SparaLogo(
+                              size: 36,
+                              assetPath: SparaLogo.horizontalLightAsset,
+                              fallbackColor: Colors.white,
                             ),
                           ),
                         ],
@@ -163,11 +164,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   itemBuilder: (context, index) {
                     return LayoutBuilder(
                       builder: (ctx, constraints) {
-                        final imageHeight = constraints.maxHeight * 0.45;
-                        return Padding(
+                        final imageHeight =
+                            (constraints.maxHeight * 0.42).clamp(110.0, 260.0);
+                        return SingleChildScrollView(
                           padding:
                               const EdgeInsets.symmetric(horizontal: 32.0),
                           child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const SizedBox(height: 8),

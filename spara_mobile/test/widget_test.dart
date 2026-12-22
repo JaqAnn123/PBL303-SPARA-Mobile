@@ -1,15 +1,21 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:spara_mobile/models/facility_model.dart';
 import 'package:spara_mobile/pages/dasbor.dart';
+import 'package:spara_mobile/pages/facility_detail_page.dart';
 import 'package:spara_mobile/pages/login.dart';
+import 'package:spara_mobile/pages/onboarding.dart';
 import 'package:spara_mobile/pages/register.dart';
 import 'package:spara_mobile/services/api_client.dart';
 import 'package:spara_mobile/services/notification_center.dart';
 import 'package:spara_mobile/theme/app_icons.dart';
+import 'package:spara_mobile/theme/app_theme.dart';
+import 'package:spara_mobile/widgets/spara_logo.dart';
 
 import 'support/mock_api.dart';
 
@@ -156,10 +162,7 @@ void main() {
     await tester.tap(find.text('Pencarian'));
     await tester.pumpAndSettle();
     expect(tester.widget<BottomNavigationBar>(bottomNav).currentIndex, 1);
-    expect(
-      find.text('Temukan ruangan dan peralatan yang kamu butuhkan'),
-      findsOneWidget,
-    );
+    expect(find.text('Hasil Pencarian'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Proyektor');
     await tester.pumpAndSettle();
@@ -493,6 +496,54 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('facility detail photo opens in zoomable full-screen viewer', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FacilityDetailPage(
+          facility: const Facility(
+            id: 'AL01',
+            dbId: 101,
+            name: 'Auditorium Utama',
+            category: 'AL01',
+            imagePath: 'lib/assets/images/facility/room1.jpg',
+            capacity: '30 Orang',
+            building: 'Gedung A',
+            floor: 'Lantai 2',
+            type: 'Ruangan',
+            pic: 'Andi Wijaya',
+            facilities: ['AC', 'Proyektor', 'Sound System'],
+            description: 'Ruang utama untuk kegiatan akademik dan seminar.',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('facility-photo-zoom')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('facility-photo-interactive-viewer')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('facility-photo-close')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('facility-photo-interactive-viewer')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'notification bell shows backend notifications and clears unread',
     (WidgetTester tester) async {
@@ -733,5 +784,113 @@ void main() {
     expect(res, {'ok': true});
     expect(visitedHosts, ['127.0.0.1', '10.0.2.2']);
     expect(ApiClient.baseUrl, 'http://10.0.2.2:8000/api/');
+  });
+
+  testWidgets('login and register render enlarged logo and gedung background cleanly', (
+    WidgetTester tester,
+  ) async {
+    bool hasAsset(Image img, String assetName) {
+      var provider = img.image;
+      if (provider is ResizeImage) {
+        provider = provider.imageProvider;
+      }
+      return provider is AssetImage && provider.assetName == assetName;
+    }
+
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: const LoginPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SPARA • Politeknik Negeri Batam'), findsNothing);
+    expect(find.text('Akses Peminjaman Kampus'), findsNothing);
+    expect(
+      tester
+          .widgetList<Image>(find.byType(Image))
+          .where((img) => hasAsset(img, 'lib/assets/images/gedung.jpg')),
+      isNotEmpty,
+    );
+    final loginLogos = tester
+        .widgetList<SparaLogo>(find.byType(SparaLogo))
+        .toList();
+    expect(loginLogos, isNotEmpty);
+    expect(
+      loginLogos.first.assetPath,
+      'lib/assets/images/logo_new/logo_samping_terang.svg',
+    );
+    expect(loginLogos.first.size, inInclusiveRange(40, 54));
+    expect(find.byType(SvgPicture), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: const RegisterPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SPARA • Politeknik Negeri Batam'), findsNothing);
+    expect(
+      tester
+          .widgetList<Image>(find.byType(Image))
+          .where((img) => hasAsset(img, 'lib/assets/images/gedung.jpg')),
+      isNotEmpty,
+    );
+    final registerLogos = tester
+        .widgetList<SparaLogo>(find.byType(SparaLogo))
+        .toList();
+    expect(registerLogos, isNotEmpty);
+    expect(
+      registerLogos.first.assetPath,
+      'lib/assets/images/logo_new/logo_samping_terang.svg',
+    );
+    expect(find.byType(SvgPicture), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: const OnboardingPage()));
+    await tester.pumpAndSettle();
+    final onboardingLogos = tester
+        .widgetList<SparaLogo>(find.byType(SparaLogo))
+        .map((logo) => logo.assetPath)
+        .toList();
+    expect(onboardingLogos, [
+      'lib/assets/images/logo_new/logo_samping_gelap.svg',
+      'lib/assets/images/logo_new/logo_samping_terang.svg',
+    ]);
+    expect(find.byType(SvgPicture), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  test('AppTheme enforces Poppins font across text roles', () {
+    final theme = AppTheme.light();
+    expect(theme.textTheme.bodyMedium?.fontFamily, contains('Poppins'));
+    expect(theme.textTheme.titleLarge?.fontFamily, contains('Poppins'));
+    expect(theme.textTheme.labelLarge?.fontFamily, contains('Poppins'));
+    expect(theme.primaryTextTheme.bodyMedium?.fontFamily, contains('Poppins'));
+    expect(theme.dialogTheme.titleTextStyle?.fontFamily, contains('Poppins'));
+    expect(theme.snackBarTheme.contentTextStyle?.fontFamily, contains('Poppins'));
+  });
+
+  test('ApiClient triggers onUnauthorized only for authenticated 401 responses', () async {
+    var unauthorizedCalls = 0;
+    ApiClient.instance.resetForTesting();
+    ApiClient.instance.onUnauthorized = () => unauthorizedCalls++;
+    ApiClient.instance.httpClient = MockClient((request) async {
+      return http.Response(jsonEncode({'message': 'Unauthorized'}), 401);
+    });
+
+    // Unauthenticated login 401 should NOT trigger global session clear.
+    await expectLater(
+      ApiClient.instance.post('/login', {'id_number': '1', 'password': 'x'}),
+      throwsA(isA<ApiException>()),
+    );
+    expect(unauthorizedCalls, 0);
+
+    // Authenticated 401 should trigger onUnauthorized.
+    ApiClient.instance.setToken('expired-jwt-token');
+    await expectLater(
+      ApiClient.instance.get('/me'),
+      throwsA(isA<ApiException>()),
+    );
+    expect(unauthorizedCalls, 1);
   });
 }

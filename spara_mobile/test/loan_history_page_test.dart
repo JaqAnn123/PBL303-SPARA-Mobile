@@ -98,6 +98,12 @@ void main() {
     expect(find.text('Preview Surat Izin'), findsOneWidget);
     expect(find.text('SURAT IZIN PEMINJAMAN'), findsOneWidget);
     expect(find.text('Download PDF'), findsOneWidget);
+
+    final letterContext = tester.element(find.text('SURAT IZIN PEMINJAMAN'));
+    expect(
+      DefaultTextStyle.of(letterContext).style.fontFamily,
+      'Times New Roman',
+    );
   });
 
   testWidgets('history pagination changes the visible records', (
