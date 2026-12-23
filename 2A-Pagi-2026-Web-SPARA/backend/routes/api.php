@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{AdminController, AuthController, PeminjamanController, RuanganController, AlatController, KepalaController, NotificationController, ApprovalTokenController, AdminPeminjamanController};
 use App\Models\{Alat, Ruangan, User};
+use Illuminate\Support\Facades\DB;
 // Route::get('/user', function (Request $request) {
 //     return $request->user();
 // })->middleware('auth:sanctum');
@@ -35,7 +36,7 @@ Route::get('/get-program-studi', function () {
             'sp.study_program_name',
             'd.department_name',
         ])
-        ->map(fn ($program) => [
+        ->map(fn($program) => [
             'study_program_id'   => $program->study_program_id,
             'study_program_name' => $program->study_program_name,
             'department_name'    => $program->department_name ?? 'Lainnya',
@@ -44,8 +45,12 @@ Route::get('/get-program-studi', function () {
     return response()->json(['data' => $programs]);
 });
 
-Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
 Route::middleware('auth:api')->group(function () {
+<<<<<<< Updated upstream
+=======
+    Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
+    Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
+>>>>>>> Stashed changes
     Route::get('/test', [AuthController::class, 'test']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -118,3 +123,9 @@ Route::middleware('auth:api')->group(function () {
         Route::get('/rekap-peminjaman/export-excel', [KepalaController::class, 'exportExcel']);
     });
 });
+
+
+
+// routes/api.php  (LAB ONLY)
+
+//

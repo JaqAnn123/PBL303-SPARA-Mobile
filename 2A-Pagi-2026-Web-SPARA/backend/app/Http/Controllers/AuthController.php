@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Mahasiswa;
+<<<<<<< Updated upstream
 use App\Support\MediaUrl;
+=======
+>>>>>>> Stashed changes
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +16,33 @@ use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
+<<<<<<< Updated upstream
     private function formatProfilePhoto($user, ?Request $request = null)
+=======
+    private function recordLoginAudit(Request $request, string $result, ?User $user = null): void
+    {
+        $attemptedId = $request->input('id_number');
+
+        DB::table('audit_logs')->insert([
+            'actor' => $user
+                ? (string) $user->id_number
+                : (is_scalar($attemptedId) ? (string) $attemptedId : null),
+            'actor_type' => $user ? $user->role : 'unknown',
+            'event_type' => 'AUTHENTICATION',
+            'action' => 'LOGIN',
+            'result' => $result,
+            'event_time' => now(),
+            'route' => $request->path(),
+            'method' => $request->method(),
+            'status_code' => $result === 'SUCCESS' ? 200 : 401,
+            'request_id' => $request->header('X-Request-ID'),
+            'ip_address' => $request->ip(),
+            'details' => $result === 'SUCCESS' ? 'Login berhasil' : 'Login gagal',
+        ]);
+    }
+
+    private function formatProfilePhoto($user)
+>>>>>>> Stashed changes
     {
         if ($user) {
             $raw = $user->getRawOriginal('profile_picture') ?: $user->profile_picture;
@@ -25,16 +54,26 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $validated = $request->validate([
+<<<<<<< Updated upstream
             'id_number' => 'required|numeric|digits_between:1,20|unique:users,id_number',
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:100|unique:users,email',
+=======
+            'id_number' => 'required|integer|unique:users,id_number',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+>>>>>>> Stashed changes
             'phone_number' => 'required|string|max:15',
             'study_program_id' => 'required|integer|exists:study_programs,study_program_id',
             'password' => 'required|confirmed|min:8',
         ]);
 
         DB::transaction(function () use ($validated) {
+<<<<<<< Updated upstream
             User::create([
+=======
+            $user = User::create([
+>>>>>>> Stashed changes
                 'id_number' => $validated['id_number'],
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -44,7 +83,11 @@ class AuthController extends Controller
             ]);
 
             Mahasiswa::create([
+<<<<<<< Updated upstream
                 'id_number' => $validated['id_number'],
+=======
+                'id_number' => $user->id_number,
+>>>>>>> Stashed changes
                 'study_program_id' => $validated['study_program_id'],
                 'status' => 'active',
             ]);
@@ -63,6 +106,8 @@ class AuthController extends Controller
         ];
 
         if (!$token = auth()->attempt($credentials)) {
+            $this->recordLoginAudit($request, 'FAILURE');
+
             return response()->json([
                 'message' => 'Login gagal',
                
@@ -72,7 +117,12 @@ class AuthController extends Controller
 
         // ambil data user yang login
         $user = auth()->user();
+<<<<<<< Updated upstream
         $user = $this->formatProfilePhoto($user, $request);
+=======
+        $this->recordLoginAudit($request, 'SUCCESS', $user);
+        $user = $this->formatProfilePhoto($user);
+>>>>>>> Stashed changes
 
         return $this->respondWithToken($token, $user);
     }

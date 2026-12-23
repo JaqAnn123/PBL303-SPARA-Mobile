@@ -20,11 +20,11 @@ class UserSeeder extends Seeder
             ['id_number' => 19900004, 'name' => 'Dra. Lina Hartati','email' => 'lina.hartati@polibatam.ac.id','phone_number' => '081200000012', 'role' => 'lecturer'],
             ['id_number' => 20230001, 'name' => 'Andi Wijaya',    'email' => 'andi.wijaya@polibatam.ac.id',  'phone_number' => '081200000004', 'role' => 'pic'],
             ['id_number' => 20230002, 'name' => 'Maya Sari',      'email' => 'maya.sari@polibatam.ac.id',    'phone_number' => '081200000013', 'role' => 'pic'],
-            ['id_number' => 2021101001, 'name' => 'Rizky Pratama',   'email' => 'rizky.pratama@polibatam.ac.id',  'phone_number' => '081200000005', 'role' => 'student'],
+            ['id_number' => 2022202002, 'name' => 'Rizky Pratama',   'email' => 'rizky.pratama@polibatam.ac.id',  'phone_number' => '081200000005', 'role' => 'student'],
             ['id_number' => 2021101002, 'name' => 'Siti Nurhaliza',  'email' => 'siti.nurhaliza@polibatam.ac.id', 'phone_number' => '081200000006', 'role' => 'student'],
             ['id_number' => 2021101003, 'name' => 'Dewi Anggraini',  'email' => 'dewi.anggraini@polibatam.ac.id', 'phone_number' => '081200000014', 'role' => 'student'],
             ['id_number' => 2021101004, 'name' => 'Teguh Saputra',   'email' => 'teguh.saputra@polibatam.ac.id',  'phone_number' => '081200000015', 'role' => 'student'],
-            ['id_number' => 2022202001, 'name' => 'Fajar Hidayat',   'email' => 'fajar.hidayat@polibatam.ac.id',  'phone_number' => '081200000007', 'role' => 'student'],
+            ['id_number' => 2   , 'name' => 'Fajar Hidayat',   'email' => 'fajar.hidayat@polibatam.ac.id',  'phone_number' => '081200000007', 'role' => 'student'],
             ['id_number' => 2022202002, 'name' => 'Nadia Lestari',   'email' => 'nadia.lestari@polibatam.ac.id',  'phone_number' => '081200000016', 'role' => 'student'],
             ['id_number' => 4342501029, 'name' => 'Kiza Haysmala',   'email' => 'zakyalamsyah.oke@gmail.com',     'phone_number' => '085806231986', 'role' => 'student'],
         ];

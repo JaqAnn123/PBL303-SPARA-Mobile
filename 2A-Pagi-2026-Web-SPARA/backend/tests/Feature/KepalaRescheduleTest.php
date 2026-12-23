@@ -20,35 +20,38 @@ class KepalaRescheduleTest extends TestCase
             'email' => 'kepala@example.com',
             'phone_number' => '081234567890',
             'password' => Hash::make('password'),
-            'role' => 'kepala',
+            'role' => 'head',
         ]);
 
         $peminjaman = Peminjaman::create([
-            'name_kegiatan' => 'Rapat Internal',
-            'jenis_kegiatan' => 'akademik',
-            'hari_tanggal' => now()->addDay()->toDateString(),
-            'jam_mulai' => '08:00:00',
-            'jam_selesai' => '10:00:00',
-            'keterangan' => 'Awal',
-            'status_persetujuan' => 'disetujui',
-            'id_peminjam' => $user->id_number,
-            'id_alat' => null,
-            'id_ruangan' => null,
+            'activity_name' => 'Rapat Internal',
+            'activity_type' => 'academic',
+            'activity_date' => now()->addDay()->toDateString(),
+            'start_date' => now()->addDay()->toDateString(),
+            'end_date' => now()->addDay()->toDateString(),
+            'start_time' => '08:00:00',
+            'end_time' => '10:00:00',
+            'approval_status' => 'pending',
+            'borrower_id' => $user->id_number,
         ]);
 
         $response = $this->actingAs($user, 'api')
-            ->postJson("/api/kepala/jadwalkan-ulang/{$peminjaman->id_peminjaman}", [
-                'hari_tanggal_baru' => now()->addDays(2)->toDateString(),
-                'jam_mulai_baru' => '09:00',
-                'jam_selesai_baru' => '11:00',
-                'alasan_kepala' => 'Perlu penyesuaian jadwal',
+            ->postJson("/api/kepala/jadwalkan-ulang/{$peminjaman->loan_id}", [
+                'activity_date_new' => now()->addDays(2)->toDateString(),
+                'start_time_new' => '09:00',
+                'end_time_new' => '11:00',
+                'head_reason' => 'Perlu penyesuaian jadwal',
             ]);
 
         $response->assertOk();
 
         $peminjaman->refresh();
 
-        $this->assertSame('disetujui', $peminjaman->status_persetujuan);
-        $this->assertSame(now()->addDays(2)->toDateString(), $peminjaman->hari_tanggal->toDateString());
+        $this->assertSame('approved', $peminjaman->approval_status);
+        $this->assertSame(now()->addDays(2)->toDateString(), $peminjaman->activity_date->toDateString());
+        $this->assertDatabaseHas('notifications', [
+            'loan_id' => $peminjaman->loan_id,
+            'type' => 'approved',
+        ]);
     }
 }

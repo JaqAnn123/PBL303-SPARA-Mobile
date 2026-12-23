@@ -63,16 +63,46 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
   static const _teal = Color(0xFF08766C);
   static const _pageBackground = Color(0xFFF5F4EE);
   static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
   ];
   static const _longMonths = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
   ];
   static const _romanMonths = [
-    'I', 'II', 'III', 'IV', 'V', 'VI',
-    'VII', 'VIII', 'IX', 'X', 'XI', 'XII',
+    'I',
+    'II',
+    'III',
+    'IV',
+    'V',
+    'VI',
+    'VII',
+    'VIII',
+    'IX',
+    'X',
+    'XI',
+    'XII',
   ];
 
   static const _logoAsset = 'lib/assets/images/logo_polibatam.png';
@@ -132,7 +162,8 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
       final facilities = results[1] as List<Facility>;
 
       final byName = <String, Facility>{
-        for (final facility in facilities) facility.name.toLowerCase(): facility,
+        for (final facility in facilities)
+          facility.name.toLowerCase(): facility,
       };
 
       final records = rawRecords.map((loan) {
@@ -182,7 +213,8 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
   String _fmt(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')} ${_months[d.month - 1]} ${d.year}';
 
-  String _fmtLong(DateTime d) => '${d.day} ${_longMonths[d.month - 1]} ${d.year}';
+  String _fmtLong(DateTime d) =>
+      '${d.day} ${_longMonths[d.month - 1]} ${d.year}';
 
   String _letterNumber(_LoanRecord r) {
     final seq = r.id.split('-').last;
@@ -262,14 +294,14 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
   }
 
   void _updateStatus(String status) => setState(() {
-        _selectedStatus = status;
-        _page = 1;
-      });
+    _selectedStatus = status;
+    _page = 1;
+  });
 
   void _updateQuery(String query) => setState(() {
-        _query = query;
-        _page = 1;
-      });
+    _query = query;
+    _page = 1;
+  });
 
   void _resetAll() {
     _searchController.clear();
@@ -335,8 +367,11 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
             return ChoiceChip(
               avatar: icon == null
                   ? null
-                  : Icon(icon,
-                      size: 18, color: selected ? Colors.white : _teal),
+                  : Icon(
+                      icon,
+                      size: 18,
+                      color: selected ? Colors.white : _teal,
+                    ),
               label: Text(label),
               selected: selected,
               onSelected: (_) => onTap(),
@@ -349,8 +384,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                 fontWeight: FontWeight.w600,
                 color: selected ? Colors.white : AppColors.textDark,
               ),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -358,16 +392,16 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
           }
 
           Widget sectionTitle(String text) => Padding(
-                padding: const EdgeInsets.only(bottom: 10, top: 6),
-                child: Text(
-                  text,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textDark,
-                  ),
-                ),
-              );
+            padding: const EdgeInsets.only(bottom: 10, top: 6),
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textDark,
+              ),
+            ),
+          );
 
           return SafeArea(
             child: SingleChildScrollView(
@@ -433,7 +467,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                         chip(
                           label: p == _Period.custom && draftRange != null
                               ? '${_fmt(draftRange!.start)} – '
-                                  '${_fmt(draftRange!.end)}'
+                                    '${_fmt(draftRange!.end)}'
                               : p.label,
                           icon: p == _Period.custom
                               ? Icons.date_range_outlined
@@ -469,7 +503,9 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                       child: const Text(
                         'Terapkan filter',
                         style: TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.bold),
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
@@ -592,11 +628,18 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
               ),
             ),
             pw.SizedBox(height: 3),
-            pw.Text('polibatam',
-                style: pw.TextStyle(
-                    fontSize: 8, fontWeight: pw.FontWeight.bold, color: navy)),
-            pw.Text('University',
-                style: pw.TextStyle(fontSize: 5.5, color: navy)),
+            pw.Text(
+              'polibatam',
+              style: pw.TextStyle(
+                fontSize: 8,
+                fontWeight: pw.FontWeight.bold,
+                color: navy,
+              ),
+            ),
+            pw.Text(
+              'University',
+              style: pw.TextStyle(fontSize: 5.5, color: navy),
+            ),
           ],
         ),
       );
@@ -610,8 +653,10 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
           children: [
             pw.SizedBox(
               width: 62,
-              child: pw.Text(label,
-                  style: pw.TextStyle(fontSize: 10, color: ink)),
+              child: pw.Text(
+                label,
+                style: pw.TextStyle(fontSize: 10, color: ink),
+              ),
             ),
             pw.Text(': ', style: pw.TextStyle(fontSize: 10, color: ink)),
             pw.Expanded(
@@ -786,20 +831,14 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
   Future<void> _downloadLetter(_LoanRecord record) async {
     try {
       final logo = await _loadLogo();
-      final bytes = await _buildLetterPdf(
-        record,
-        PdfPageFormat.a4,
-        logo,
-      );
+      final bytes = await _buildLetterPdf(record, PdfPageFormat.a4, logo);
       final saved = await Printing.sharePdf(
         bytes: bytes,
         filename: 'Surat-Izin-${record.id}.pdf',
       );
       if (!mounted) return;
       _toast(
-        saved
-            ? 'PDF berhasil diunduh.'
-            : 'Gagal mengunduh PDF karena proses berbagi/penyimpanan dibatalkan.',
+        saved ? 'PDF berhasil diunduh.' : 'Gagal mengunduh PDF karena proses berbagi/penyimpanan dibatalkan.',
         isSuccess: saved,
         isError: !saved,
       );
@@ -833,7 +872,9 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                     child: Text(
                       'Preview Surat Izin',
                       style: TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 16),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -877,6 +918,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
   Widget _buildLetterPaper(_LoanRecord record) {
     const navy = Color(0xFF1F3A5F);
     const ink = Color(0xFF1E2B2B);
+<<<<<<< Updated upstream
     const letterFontStyle = TextStyle(
       fontFamily: 'Times New Roman',
       fontFamilyFallback: ['Times', 'Liberation Serif', 'Noto Serif', 'serif'],
@@ -908,6 +950,29 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                       size: 28,
                     ),
                   ),
+=======
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE5EAE7)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 48,
+                height: 38,
+                child: Image.asset(
+                  _logoAsset,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Icons.account_balance, color: _teal, size: 28),
+>>>>>>> Stashed changes
                 ),
                 const SizedBox(width: 8),
                 const Expanded(
@@ -930,12 +995,97 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                           color: ink,
                         ),
                       ),
+<<<<<<< Updated upstream
                       Text(
                         'Jalan Ahmad Yani, Teluk Tering, Kecamatan Batam Kota, '
                         'Kota Batam, Kepulauan Riau 29461',
                         style: TextStyle(fontSize: 6.5, color: Colors.grey),
                       ),
                     ],
+=======
+                    ),
+                    Text(
+                      'Jalan Ahmad Yani, Teluk Tering, Kecamatan Batam Kota, '
+                      'Kota Batam, Kepulauan Riau 29461',
+                      style: TextStyle(fontSize: 6.5, color: Colors.grey),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Container(height: 2.5, color: Colors.black),
+          const SizedBox(height: 14),
+          const Center(
+            child: Text(
+              'SURAT IZIN PEMINJAMAN',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: ink,
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Center(
+            child: Text(
+              'Nomor: ${_letterNumber(record)}',
+              style: const TextStyle(fontSize: 10, color: ink),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Subbagian umum Politeknik Negeri Batam menerangkan bahwa '
+            'permohonan berikut telah disetujui:',
+            style: TextStyle(fontSize: 11, height: 1.45, color: ink),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F6F5),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFD5DCD9)),
+            ),
+            child: Column(
+              children: [
+                _previewLine('Pemohon', record.applicant),
+                _previewLine('Fasilitas', record.name, bold: true),
+                _previewLine(
+                  'Waktu',
+                  '${_fmtLong(record.scheduledAt)} · ${_letterTime(record.timeSlot)}',
+                ),
+                _previewLine('Kegiatan', record.purpose),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Izin berlaku sesuai jadwal. Pemohon wajib menjaga kebersihan, '
+            'keamanan, dan mengembalikan fasilitas dalam kondisi semula.',
+            style: TextStyle(fontSize: 11, height: 1.45, color: ink),
+          ),
+          const SizedBox(height: 28),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Batam, ${_fmtLong(record.submittedAt)}',
+                  style: const TextStyle(fontSize: 10.5, color: ink),
+                ),
+                const SizedBox(height: 36),
+                const Text(
+                  'Sugi Hapni Delima, SE, M.Sc.',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.bold,
+                    decoration: TextDecoration.underline,
+                    color: ink,
+>>>>>>> Stashed changes
                   ),
                 ),
               ],
@@ -1054,8 +1204,10 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
     final filtered = _applyFilters();
     final pageCount = _pageCountFor(filtered.length);
     final page = _page.clamp(1, pageCount).toInt();
-    final visible =
-        filtered.skip((page - 1) * _itemsPerPage).take(_itemsPerPage).toList();
+    final visible = filtered
+        .skip((page - 1) * _itemsPerPage)
+        .take(_itemsPerPage)
+        .toList();
 
     return Scaffold(
       backgroundColor: _pageBackground,
@@ -1066,7 +1218,11 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
           children: [
             PageHeader(
               title: 'Riwayat Peminjaman',
+<<<<<<< Updated upstream
               subtitle: 'Temukan peminjaman yang telah anda ajukan sebelumnya!',
+=======
+              subtitle: 'Pantau status pengajuan dan riwayat peminjaman kamu',
+>>>>>>> Stashed changes
               onOpenProfile: widget.onOpenProfile,
             ),
             _buildSearchBar(),
@@ -1097,48 +1253,46 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : _loadError != null
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.cloud_off,
-                                  size: 48,
-                                  color: AppColors.textGrey,
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  _loadError!,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: AppColors.textGrey,
-                                  ),
-                                ),
-                                const SizedBox(height: 14),
-                                OutlinedButton.icon(
-                                  onPressed: _loadRecords,
-                                  icon: const Icon(Icons.refresh, size: 18),
-                                  label: const Text('Coba lagi'),
-                                ),
-                              ],
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.cloud_off,
+                              size: 48,
+                              color: AppColors.textGrey,
                             ),
-                          ),
-                        )
-                      : visible.isEmpty
-                          ? _buildEmptyState()
-                          : RefreshIndicator(
-                              onRefresh: _loadRecords,
-                              child: ListView.separated(
-                                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                                itemCount: visible.length,
-                                separatorBuilder: (context, index) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (context, index) =>
-                                    _buildRecordCard(visible[index]),
-                              ),
+                            const SizedBox(height: 10),
+                            Text(
+                              _loadError!,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: AppColors.textGrey),
                             ),
+                            const SizedBox(height: 14),
+                            OutlinedButton.icon(
+                              onPressed: _loadRecords,
+                              icon: const Icon(Icons.refresh, size: 18),
+                              label: const Text('Coba lagi'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : visible.isEmpty
+                  ? _buildEmptyState()
+                  : RefreshIndicator(
+                      onRefresh: _loadRecords,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                        itemCount: visible.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 12),
+                        itemBuilder: (context, index) =>
+                            _buildRecordCard(visible[index]),
+                      ),
+                    ),
             ),
             if (!_isLoading && _loadError == null && filtered.isNotEmpty)
               AppPagination(
@@ -1209,10 +1363,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                   child: SizedBox(
                     width: 48,
                     height: 48,
-                    child: Icon(
-                      Icons.tune,
-                      color: Colors.white,
-                    ),
+                    child: Icon(Icons.tune, color: Colors.white),
                   ),
                 ),
               ),
@@ -1306,7 +1457,8 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
   Widget _buildRecordCard(_LoanRecord record) {
     final statusColor = _statusColor(record.status);
     final canCancel = record.status == 'Menunggu';
-    final hasLetter = record.status == 'Disetujui' || record.status == 'Selesai';
+    final hasLetter =
+        record.status == 'Disetujui' || record.status == 'Selesai';
     return Container(
       key: ValueKey('loan-record-${record.id}'),
       padding: const EdgeInsets.all(14),
@@ -1340,8 +1492,10 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
               ),
               const Spacer(),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
@@ -1380,8 +1534,10 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
           const SizedBox(height: 10),
           _buildProgressCard(record),
           const SizedBox(height: 10),
-          _infoRow(AppIcons.calendar,
-              '${_fmt(record.scheduledAt)} · ${record.timeSlot}'),
+          _infoRow(
+            AppIcons.calendar,
+            '${_fmt(record.scheduledAt)} · ${record.timeSlot}',
+          ),
           const SizedBox(height: 6),
           _infoRow(AppIcons.location, record.location),
           const SizedBox(height: 12),
@@ -1394,7 +1550,10 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
               Text(
                 '${record.id}\nDiajukan ${_fmt(record.submittedAt)}',
                 style: const TextStyle(
-                    fontSize: 11, color: Colors.grey, height: 1.4),
+                  fontSize: 11,
+                  color: Colors.grey,
+                  height: 1.4,
+                ),
               ),
               if (canCancel)
                 OutlinedButton.icon(
@@ -1407,7 +1566,9 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                     minimumSize: const Size(0, 40),
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     textStyle: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w600),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                     side: const BorderSide(color: Color(0xFFD34E4E)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -1425,7 +1586,9 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                     minimumSize: const Size(0, 40),
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     textStyle: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w600),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -1505,7 +1668,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(  
+          Row(
             children: [
               const Expanded(
                 child: Text(
@@ -1536,14 +1699,14 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                     done
                         ? AppIcons.statusApproved
                         : active
-                            ? AppIcons.statusPending
-                            : Icons.radio_button_unchecked,
+                        ? AppIcons.statusPending
+                        : Icons.radio_button_unchecked,
                     size: 14,
                     color: done
                         ? _teal
                         : active
-                            ? const Color(0xFFDBA629)
-                            : Colors.grey.shade400,
+                        ? const Color(0xFFDBA629)
+                        : Colors.grey.shade400,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -1551,8 +1714,9 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                       steps[index],
                       style: TextStyle(
                         fontSize: 11.5,
-                        color:
-                            done || active ? AppColors.textDark : Colors.grey,
+                        color: done || active
+                            ? AppColors.textDark
+                            : Colors.grey,
                       ),
                     ),
                   ),
@@ -1607,6 +1771,88 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
     );
   }
 
+<<<<<<< Updated upstream
+=======
+  Widget _buildPagination(int page, int pageCount) {
+    final canPrev = page > 1;
+    final canNext = page < pageCount;
+    return Container(
+      color: Colors.white,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                tooltip: 'Sebelumnya',
+                onPressed: canPrev
+                    ? () => setState(() => _page = page - 1)
+                    : null,
+                icon: const Icon(Icons.chevron_left),
+                color: _teal,
+                disabledColor: Colors.grey.shade400,
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: List.generate(pageCount, (index) {
+                      final p = index + 1;
+                      final selected = p == page;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: TextButton(
+                            key: ValueKey('history-page-$p'),
+                            onPressed: () => setState(() => _page = p),
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              backgroundColor: selected
+                                  ? _teal
+                                  : const Color(0xFFF1F4F2),
+                              foregroundColor: selected
+                                  ? Colors.white
+                                  : AppColors.textDark,
+                              minimumSize: Size.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            child: Text(
+                              '$p',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Berikutnya',
+                onPressed: canNext
+                    ? () => setState(() => _page = page + 1)
+                    : null,
+                icon: const Icon(Icons.chevron_right),
+                color: _teal,
+                disabledColor: Colors.grey.shade400,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+>>>>>>> Stashed changes
   Color _statusColor(String status) {
     return switch (status) {
       'Menunggu' => const Color(0xFFC98F0A),

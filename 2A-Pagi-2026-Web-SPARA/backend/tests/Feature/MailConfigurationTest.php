@@ -6,12 +6,9 @@ use Tests\TestCase;
 
 class MailConfigurationTest extends TestCase
 {
-    public function test_smtp_mailer_is_configured_for_gmail(): void
+    public function test_testing_uses_in_memory_mailer(): void
     {
-        $this->assertSame('smtp', config('mail.default'));
-        $this->assertSame('smtp', config('mail.mailers.smtp.transport'));
-        $this->assertSame('smtp.gmail.com', config('mail.mailers.smtp.host'));
-        $this->assertSame('587', config('mail.mailers.smtp.port'));
-        $this->assertSame('sbumtrpl209@gmail.com', config('mail.from.address'));
+        $this->assertSame('array', config('mail.default'));
+        $this->assertSame('array', config('mail.mailers.array.transport'));
     }
 }

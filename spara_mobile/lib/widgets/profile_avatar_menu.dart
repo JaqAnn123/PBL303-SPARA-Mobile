@@ -209,6 +209,31 @@ class ProfileAvatarMenu extends StatelessWidget {
                 ),
               ),
             const PopupMenuItem<_ProfileMenuAction>(
+              value: _ProfileMenuAction.switchLogin,
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.switch_account_outlined,
+                    size: 19,
+                    color: AppColors.darkTeal,
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Beralih ke Halaman Login',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const PopupMenuItem<_ProfileMenuAction>(
               value: _ProfileMenuAction.signOut,
               child: Row(
                 children: [
