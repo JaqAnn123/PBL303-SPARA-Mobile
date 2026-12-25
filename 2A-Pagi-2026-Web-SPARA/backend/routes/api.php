@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 // })->middleware('auth:sanctum');
 //init untuk auth
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/refresh', [AuthController::class, 'refresh']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::get('/riwayat-debug', [PeminjamanController::class, 'riwayatDebug']);
 
@@ -46,15 +47,10 @@ Route::get('/get-program-studi', function () {
 });
 
 Route::middleware('auth:api')->group(function () {
-<<<<<<< Updated upstream
-=======
     Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
-    Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
->>>>>>> Stashed changes
     Route::get('/test', [AuthController::class, 'test']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::post('/update-profile-photo', [AuthController::class, 'updateProfilePhoto']);
     Route::post('/update-profile-phone', [AuthController::class, 'updateProfilePhone']);
     Route::post('/update-profile-email', [AuthController::class, 'updateProfileEmail']);

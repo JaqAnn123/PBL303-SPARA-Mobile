@@ -918,7 +918,6 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
   Widget _buildLetterPaper(_LoanRecord record) {
     const navy = Color(0xFF1F3A5F);
     const ink = Color(0xFF1E2B2B);
-<<<<<<< Updated upstream
     const letterFontStyle = TextStyle(
       fontFamily: 'Times New Roman',
       fontFamilyFallback: ['Times', 'Liberation Serif', 'Noto Serif', 'serif'],
@@ -950,29 +949,6 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                       size: 28,
                     ),
                   ),
-=======
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE5EAE7)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              SizedBox(
-                width: 48,
-                height: 38,
-                child: Image.asset(
-                  _logoAsset,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const Icon(Icons.account_balance, color: _teal, size: 28),
->>>>>>> Stashed changes
                 ),
                 const SizedBox(width: 8),
                 const Expanded(
@@ -995,97 +971,12 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
                           color: ink,
                         ),
                       ),
-<<<<<<< Updated upstream
                       Text(
                         'Jalan Ahmad Yani, Teluk Tering, Kecamatan Batam Kota, '
                         'Kota Batam, Kepulauan Riau 29461',
                         style: TextStyle(fontSize: 6.5, color: Colors.grey),
                       ),
                     ],
-=======
-                    ),
-                    Text(
-                      'Jalan Ahmad Yani, Teluk Tering, Kecamatan Batam Kota, '
-                      'Kota Batam, Kepulauan Riau 29461',
-                      style: TextStyle(fontSize: 6.5, color: Colors.grey),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Container(height: 2.5, color: Colors.black),
-          const SizedBox(height: 14),
-          const Center(
-            child: Text(
-              'SURAT IZIN PEMINJAMAN',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: ink,
-              ),
-            ),
-          ),
-          const SizedBox(height: 2),
-          Center(
-            child: Text(
-              'Nomor: ${_letterNumber(record)}',
-              style: const TextStyle(fontSize: 10, color: ink),
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Subbagian umum Politeknik Negeri Batam menerangkan bahwa '
-            'permohonan berikut telah disetujui:',
-            style: TextStyle(fontSize: 11, height: 1.45, color: ink),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF3F6F5),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFD5DCD9)),
-            ),
-            child: Column(
-              children: [
-                _previewLine('Pemohon', record.applicant),
-                _previewLine('Fasilitas', record.name, bold: true),
-                _previewLine(
-                  'Waktu',
-                  '${_fmtLong(record.scheduledAt)} · ${_letterTime(record.timeSlot)}',
-                ),
-                _previewLine('Kegiatan', record.purpose),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'Izin berlaku sesuai jadwal. Pemohon wajib menjaga kebersihan, '
-            'keamanan, dan mengembalikan fasilitas dalam kondisi semula.',
-            style: TextStyle(fontSize: 11, height: 1.45, color: ink),
-          ),
-          const SizedBox(height: 28),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Batam, ${_fmtLong(record.submittedAt)}',
-                  style: const TextStyle(fontSize: 10.5, color: ink),
-                ),
-                const SizedBox(height: 36),
-                const Text(
-                  'Sugi Hapni Delima, SE, M.Sc.',
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.bold,
-                    decoration: TextDecoration.underline,
-                    color: ink,
->>>>>>> Stashed changes
                   ),
                 ),
               ],
@@ -1218,11 +1109,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
           children: [
             PageHeader(
               title: 'Riwayat Peminjaman',
-<<<<<<< Updated upstream
               subtitle: 'Temukan peminjaman yang telah anda ajukan sebelumnya!',
-=======
-              subtitle: 'Pantau status pengajuan dan riwayat peminjaman kamu',
->>>>>>> Stashed changes
               onOpenProfile: widget.onOpenProfile,
             ),
             _buildSearchBar(),
@@ -1771,88 +1658,6 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
     );
   }
 
-<<<<<<< Updated upstream
-=======
-  Widget _buildPagination(int page, int pageCount) {
-    final canPrev = page > 1;
-    final canNext = page < pageCount;
-    return Container(
-      color: Colors.white,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                tooltip: 'Sebelumnya',
-                onPressed: canPrev
-                    ? () => setState(() => _page = page - 1)
-                    : null,
-                icon: const Icon(Icons.chevron_left),
-                color: _teal,
-                disabledColor: Colors.grey.shade400,
-              ),
-              Flexible(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: List.generate(pageCount, (index) {
-                      final p = index + 1;
-                      final selected = p == page;
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: SizedBox(
-                          width: 40,
-                          height: 40,
-                          child: TextButton(
-                            key: ValueKey('history-page-$p'),
-                            onPressed: () => setState(() => _page = p),
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              backgroundColor: selected
-                                  ? _teal
-                                  : const Color(0xFFF1F4F2),
-                              foregroundColor: selected
-                                  ? Colors.white
-                                  : AppColors.textDark,
-                              minimumSize: Size.zero,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                            child: Text(
-                              '$p',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Berikutnya',
-                onPressed: canNext
-                    ? () => setState(() => _page = page + 1)
-                    : null,
-                icon: const Icon(Icons.chevron_right),
-                color: _teal,
-                disabledColor: Colors.grey.shade400,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
->>>>>>> Stashed changes
   Color _statusColor(String status) {
     return switch (status) {
       'Menunggu' => const Color(0xFFC98F0A),
