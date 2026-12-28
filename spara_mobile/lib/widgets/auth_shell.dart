@@ -217,10 +217,13 @@ class AuthUi {
     required String hint,
     required IconData prefixIcon,
     Widget? suffix,
+    String? errorText,
   }) {
     return InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(color: Color(0xFF9BA6A5), fontSize: 13.5),
+      errorText: errorText,
+      errorMaxLines: 3,
       prefixIcon: Padding(
         padding: const EdgeInsets.only(left: 12, right: 8),
         child: Icon(prefixIcon, color: AppColors.primary, size: 20),

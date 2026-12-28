@@ -70,7 +70,7 @@ const ConfirmDialog = ({ message, onConfirm, onCancel }) => (
   </div>
 );
 
-const AlatCard = ({ alat, onEdit, onDelete }) => {
+const AlatCard = ({ alat, onEdit, onDelete, canDelete }) => {
   const statusCfg = STATUS_STYLES[alat.status] ?? STATUS_STYLES.tersedia;
 
   return (
@@ -127,13 +127,15 @@ const AlatCard = ({ alat, onEdit, onDelete }) => {
             <Icon icon="mdi:pencil-outline" width={12} />
             Ubah
           </button>
-          <button
-            onClick={() => onDelete(alat)}
-            className="bg-[#862440] text-white p-2 rounded-lg hover:bg-[#6e1d35] hover:scale-105 transition-all"
-            title="Hapus alat"
-          >
-            <Icon icon="mdi:delete-outline" width={14} />
-          </button>
+          {canDelete && (
+            <button
+              onClick={() => onDelete(alat)}
+              className="bg-[#862440] text-white p-2 rounded-lg hover:bg-[#6e1d35] hover:scale-105 transition-all"
+              title="Hapus alat"
+            >
+              <Icon icon="mdi:delete-outline" width={14} />
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -148,7 +150,7 @@ const EMPTY_FORM = {
   id_number_pic: "",
 };
 
-const ModalAlat = ({ onClose, onSave, editData, saving }) => {
+const ModalAlat = ({ onClose, onSave, editData, saving, isPic }) => {
   const [form, setForm] = useState(
     editData
       ? {
@@ -232,10 +234,16 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
+  const isPicEditing = isPic && Boolean(editData);
+
   const validate = () => {
     const e = {};
+    if (isPicEditing) {
+      if (!form.status) e.status = "Status wajib dipilih.";
+      return e;
+    }
     if (!form.kode.trim()) e.kode = "Kode alat wajib diisi.";
-    if (!form.name.trim()) e.name = "name alat wajib diisi.";
+    if (!form.name.trim()) e.name = "Nama alat wajib diisi.";
     if (!form.status)      e.status = "Status wajib dipilih.";
     return e;
   };
@@ -277,94 +285,98 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
         </div>
 
         <div className="p-5 flex flex-col gap-4 overflow-y-auto">
-          <div>
-            <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
-              Kode Alat <span className="text-red-500">*</span>
-            </label>
-            <input
-              name="kode"
-              value={form.kode}
-              onChange={handleChange}
-              placeholder="Contoh: ALT-001"
-              className={`${inputBase} w-full ${errors.kode ? "border-red-400" : ""}`}
-            />
-            {errors.kode && <p className={errorText}>{errors.kode}</p>}
-          </div>
-
-          <div>
-            <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
-              name Peralatan <span className="text-red-500">*</span>
-            </label>
-            <input
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Contoh: Obeng Set Philips"
-              className={`${inputBase} w-full ${errors.name ? "border-red-400" : ""}`}
-            />
-            {errors.name && <p className={errorText}>{errors.name}</p>}
-          </div>
-
-          <div>
-            <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
-              PIC (Penanggung Jawab){" "}
-              <span className="text-gray-400 font-normal">(opsional)</span>
-            </label>
-
-            {picLoading ? (
-              <div className="border border-gray-200 rounded-lg p-2 flex items-center gap-2 bg-gray-50">
-                <Icon icon="mdi:loading" className="animate-spin text-gray-400" width={14} />
-                <span className="text-[12px] text-gray-400">Memuat daftar PIC...</span>
-              </div>
-            ) : picError ? (
-              <div className="border border-red-200 rounded-lg p-2 flex items-center gap-2 bg-red-50">
-                <Icon icon="mdi:alert-circle-outline" className="text-red-400" width={14} />
-                <span className="text-[12px] text-red-500">Gagal memuat daftar PIC.</span>
-                <button
-                  onClick={() => {
-                    setPicError(false);
-                    setPicLoading(true);
-                    axiosClient
-                      .get("/penanggung-jawab")
-                      .then(({ data }) => setPicList(data.penanggung_jawab ?? []))
-                      .catch(() => setPicError(true))
-                      .finally(() => setPicLoading(false));
-                  }}
-                  className="ml-auto text-[11px] text-red-500 underline hover:text-red-700"
-                >
-                  Coba lagi
-                </button>
-              </div>
-            ) : (
-              <div className="relative">
-                <select
-                  name="id_number_pic"
-                  value={form.id_number_pic}
+          {!isPicEditing && (
+            <>
+              <div>
+                <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
+                  Kode Alat <span className="text-red-500">*</span>
+                </label>
+                <input
+                  name="kode"
+                  value={form.kode}
                   onChange={handleChange}
-                  className={`${inputBase} w-full pr-8 appearance-none cursor-pointer`}
-                >
-                  <option value="">— Tidak ada PIC —</option>
-                  {picList.map((pic) => (
-                    <option key={pic.id_number} value={pic.id_number}>
-                      {pic.name} ({pic.id_number})
-                    </option>
-                  ))}
-                </select>
-                <Icon
-                  icon="mdi:chevron-down"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-                  width={16}
+                  placeholder="Contoh: ALT-001"
+                  className={`${inputBase} w-full ${errors.kode ? "border-red-400" : ""}`}
                 />
+                {errors.kode && <p className={errorText}>{errors.kode}</p>}
               </div>
-            )}
 
-            {selectedPic && (
-              <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-emerald-600">
-                <Icon icon="mdi:account-check-outline" width={13} />
-                <span>Terpilih: <b>{selectedPic.name}</b></span>
+              <div>
+                <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
+                  Nama Peralatan <span className="text-red-500">*</span>
+                </label>
+                <input
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="Contoh: Obeng Set Philips"
+                  className={`${inputBase} w-full ${errors.name ? "border-red-400" : ""}`}
+                />
+                {errors.name && <p className={errorText}>{errors.name}</p>}
               </div>
-            )}
-          </div>
+
+              <div>
+                <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
+                  PIC (Penanggung Jawab){" "}
+                  <span className="text-gray-400 font-normal">(opsional)</span>
+                </label>
+
+                {picLoading ? (
+                  <div className="border border-gray-200 rounded-lg p-2 flex items-center gap-2 bg-gray-50">
+                    <Icon icon="mdi:loading" className="animate-spin text-gray-400" width={14} />
+                    <span className="text-[12px] text-gray-400">Memuat daftar PIC...</span>
+                  </div>
+                ) : picError ? (
+                  <div className="border border-red-200 rounded-lg p-2 flex items-center gap-2 bg-red-50">
+                    <Icon icon="mdi:alert-circle-outline" className="text-red-400" width={14} />
+                    <span className="text-[12px] text-red-500">Gagal memuat daftar PIC.</span>
+                    <button
+                      onClick={() => {
+                        setPicError(false);
+                        setPicLoading(true);
+                        axiosClient
+                          .get("/penanggung-jawab")
+                          .then(({ data }) => setPicList(data.penanggung_jawab ?? []))
+                          .catch(() => setPicError(true))
+                          .finally(() => setPicLoading(false));
+                      }}
+                      className="ml-auto text-[11px] text-red-500 underline hover:text-red-700"
+                    >
+                      Coba lagi
+                    </button>
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <select
+                      name="id_number_pic"
+                      value={form.id_number_pic}
+                      onChange={handleChange}
+                      className={`${inputBase} w-full pr-8 appearance-none cursor-pointer`}
+                    >
+                      <option value="">— Tidak ada PIC —</option>
+                      {picList.map((pic) => (
+                        <option key={pic.id_number} value={pic.id_number}>
+                          {pic.name} ({pic.id_number})
+                        </option>
+                      ))}
+                    </select>
+                    <Icon
+                      icon="mdi:chevron-down"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+                      width={16}
+                    />
+                  </div>
+                )}
+
+                {selectedPic && (
+                  <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-emerald-600">
+                    <Icon icon="mdi:account-check-outline" width={13} />
+                    <span>Terpilih: <b>{selectedPic.name}</b></span>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
 
           <div>
             <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
@@ -391,59 +403,63 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
             {errors.status && <p className={errorText}>{errors.status}</p>}
           </div>
 
-          <div>
-            <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
-              Deskripsi
-            </label>
-            <textarea
-              name="deskripsi"
-              value={form.deskripsi}
-              onChange={handleChange}
-              placeholder="Deskripsi singkat tentang alat ini..."
-              rows={3}
-              className={`${inputBase} w-full resize-none`}
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
-            Foto Alat{" "}
-            <span className="text-gray-400 font-normal">(opsional)</span>
-          </label>
-          <label className="border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-pink-400 transition group">
-            {fotoPreview ? (
-              <div className="relative w-full">
-                <img
-                  src={fotoPreview}
-                  alt="Preview"
-                  onError={() => setFotoPreview(null)}
-                  className="w-full h-36 rounded-lg object-cover border border-gray-200"
+          {!isPicEditing && (
+            <>
+              <div>
+                <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
+                  Deskripsi
+                </label>
+                <textarea
+                  name="deskripsi"
+                  value={form.deskripsi}
+                  onChange={handleChange}
+                  placeholder="Deskripsi singkat tentang alat ini..."
+                  rows={3}
+                  className={`${inputBase} w-full resize-none`}
                 />
-                <button
-                  type="button"
-                  onClick={handleRemoveFoto}
-                  className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full p-0.5 transition shadow"
-                >
-                  <Icon icon="mdi:close" width={13} />
-                </button>
-                <p className="text-[10px] text-gray-400 mt-2">Klik untuk ganti foto</p>
               </div>
-            ) : (
-              <>
-                <Icon icon="mdi:cloud-upload-outline" className="text-3xl text-gray-300 group-hover:text-pink-400 mb-2 transition" />
-                <p className="text-[12px] text-gray-500">Klik untuk upload foto</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">PNG / JPG, maks 2MB</p>
-              </>
-            )}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/jpg"
-              onChange={handleFotoChange}
-              className="hidden"
-            />
-          </label>
-          {errors.foto && <p className={errorText}>{errors.foto}</p>}
+
+              <div>
+                <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
+                  Foto Alat{" "}
+                  <span className="text-gray-400 font-normal">(opsional)</span>
+                </label>
+                <label className="border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-pink-400 transition group">
+                  {fotoPreview ? (
+                    <div className="relative w-full">
+                      <img
+                        src={fotoPreview}
+                        alt="Preview"
+                        onError={() => setFotoPreview(null)}
+                        className="w-full h-36 rounded-lg object-cover border border-gray-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleRemoveFoto}
+                        className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full p-0.5 transition shadow"
+                      >
+                        <Icon icon="mdi:close" width={13} />
+                      </button>
+                      <p className="text-[10px] text-gray-400 mt-2">Klik untuk ganti foto</p>
+                    </div>
+                  ) : (
+                    <>
+                      <Icon icon="mdi:cloud-upload-outline" className="text-3xl text-gray-300 group-hover:text-pink-400 mb-2 transition" />
+                      <p className="text-[12px] text-gray-500">Klik untuk upload foto</p>
+                      <p className="text-[10px] text-gray-400 mt-0.5">PNG / JPG, maks 2MB</p>
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/jpg"
+                    onChange={handleFotoChange}
+                    className="hidden"
+                  />
+                </label>
+                {errors.foto && <p className={errorText}>{errors.foto}</p>}
+              </div>
+            </>
+          )}
         </div>
 
         <div className="px-5 py-4 flex gap-2 border-t border-gray-100 shrink-0">
@@ -629,13 +645,15 @@ const KelolaPeralatan = () => {
               Lihat dan kelola seluruh alat yang dapat dipinjam dalam sistem
             </p>
           </div>
-          <button
-            onClick={() => setShowModal(true)}
-            className={`self-start sm:self-auto flex items-center gap-2 ${isPic ? "bg-[#EA6A0A] hover:bg-[#D85F08]" : "bg-orange-400 hover:bg-orange-500"} text-white px-5 py-2.5 rounded-xl text-[13px] font-semibold transition shadow-md hover:shadow-lg`}
-          >
-            <Icon icon="mdi:plus" width={16} />
-            Tambah Alat
-          </button>
+          {!isPic && (
+            <button
+              onClick={() => setShowModal(true)}
+              className="self-start sm:self-auto flex items-center gap-2 bg-orange-400 hover:bg-orange-500 text-white px-5 py-2.5 rounded-xl text-[13px] font-semibold transition shadow-md hover:shadow-lg"
+            >
+              <Icon icon="mdi:plus" width={16} />
+              Tambah Alat
+            </button>
+          )}
         </div>
 
         {/* STATS */}
@@ -717,6 +735,7 @@ const KelolaPeralatan = () => {
                   alat={item}
                   onEdit={openEdit}
                   onDelete={(a) => setConfirmDelete(a)}
+                  canDelete={!isPic}
                 />
               ))}
             </div>
@@ -804,6 +823,7 @@ const KelolaPeralatan = () => {
           onSave={handleSave}
           editData={editData}
           saving={saving}
+          isPic={isPic}
         />
       )}
 

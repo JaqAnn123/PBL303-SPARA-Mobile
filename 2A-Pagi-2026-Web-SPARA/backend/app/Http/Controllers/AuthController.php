@@ -31,6 +31,24 @@ class AuthController extends Controller
             'phone_number' => 'required|string|max:15',
             'study_program_id' => 'required|integer|exists:study_programs,study_program_id',
             'password' => 'required|confirmed|min:8',
+        ], [
+            'id_number.required' => 'Nomor induk wajib diisi.',
+            'id_number.numeric' => 'Nomor induk harus berupa angka.',
+            'id_number.digits_between' => 'Nomor induk maksimal 20 digit.',
+            'id_number.unique' => 'Nomor induk sudah terdaftar.',
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.max' => 'Nama lengkap maksimal 100 karakter.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.max' => 'Email maksimal 100 karakter.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'phone_number.required' => 'Nomor telepon wajib diisi.',
+            'phone_number.max' => 'Nomor telepon maksimal 15 karakter.',
+            'study_program_id.required' => 'Program studi wajib dipilih.',
+            'study_program_id.exists' => 'Program studi yang dipilih tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak sama.',
         ]);
 
         DB::transaction(function () use ($validated) {
@@ -57,16 +75,35 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        $validated = $request->validate([
+            'id_number' => 'required',
+            'password' => 'required',
+        ], [
+            'id_number.required' => 'Nomor induk wajib diisi.',
+            'password.required' => 'Kata sandi wajib diisi.',
+        ]);
+
+        $userExists = User::where('id_number', $validated['id_number'])->exists();
+        if (!$userExists) {
+            return response()->json([
+                'message' => 'Nomor induk tidak ditemukan.',
+                'errors' => [
+                    'id_number' => ['Nomor induk tidak ditemukan.'],
+                ],
+            ], 401);
+        }
+
         $credentials = [
-            'id_number' => $request->id_number,
-            'password' => $request->password
+            'id_number' => $validated['id_number'],
+            'password' => $validated['password'],
         ];
 
         if (!$token = auth()->attempt($credentials)) {
             return response()->json([
-                'message' => 'Login gagal',
-               
-
+                'message' => 'Kata sandi salah.',
+                'errors' => [
+                    'password' => ['Kata sandi salah.'],
+                ],
             ], 401);
         }
 

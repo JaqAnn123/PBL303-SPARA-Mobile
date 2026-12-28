@@ -9,6 +9,7 @@ import '../services/session.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/profile_photo_dialogs.dart';
 import '../widgets/spara_logo.dart';
 import 'login.dart';
 
@@ -20,7 +21,7 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  static const _pageBackground = Color(0xFFF4F7F6);
+  static const _pageBackground = AppColors.pageBackground;
 
   AppUser? _user = Session.instance.user;
   String? _loadError;
@@ -85,30 +86,138 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Future<void> _changePhoto() async {
+  Future<void> _showPhotoOptions() async {
+    if (_isUploadingPhoto) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD5DDD9),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Foto Profil',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ListTile(
+                  key: const ValueKey('profile-photo-view'),
+                  leading: const Icon(
+                    Icons.zoom_in_rounded,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text(
+                    'Lihat Foto Profil',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _openPhotoViewer();
+                  },
+                ),
+                ListTile(
+                  key: const ValueKey('profile-photo-camera'),
+                  leading: const Icon(
+                    Icons.camera_alt_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text(
+                    'Ambil Foto dari Kamera',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _pickAndUploadPhoto(ImageSource.camera);
+                  },
+                ),
+                ListTile(
+                  key: const ValueKey('profile-photo-gallery'),
+                  leading: const Icon(
+                    Icons.photo_library_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text(
+                    'Pilih dari Galeri',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _pickAndUploadPhoto(ImageSource.gallery);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _openPhotoViewer() {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.92),
+      builder: (_) => ProfilePhotoViewerDialog(
+        name: _name,
+        initials: _initials,
+        photoUrl: _photoUrl,
+      ),
+    );
+  }
+
+  Future<void> _pickAndUploadPhoto(ImageSource source) async {
     if (_isUploadingPhoto) return;
 
     XFile? file;
     try {
       file = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1024,
-        maxHeight: 1024,
-        imageQuality: 85,
+        source: source,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 92,
       );
     } catch (_) {
       if (!mounted) return;
+      final sourceLabel = source == ImageSource.camera ? 'kamera' : 'galeri';
       _showMessage(
-        'Tidak dapat membuka galeri. Pastikan izin akses foto telah diberikan.',
+        'Tidak dapat membuka $sourceLabel. Pastikan izin akses telah diberikan.',
         isError: true,
       );
       return;
     }
     if (file == null || !mounted) return;
 
-    final bytes = await file.readAsBytes();
-    if (bytes.lengthInBytes > 2 * 1024 * 1024) {
-      if (!mounted) return;
+    final rawBytes = await file.readAsBytes();
+    if (!mounted) return;
+
+    final croppedBytes = await showDialog<Uint8List?>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => ProfilePhotoCropDialog(imageBytes: rawBytes),
+    );
+    if (croppedBytes == null || !mounted) return;
+
+    if (croppedBytes.lengthInBytes > 2 * 1024 * 1024) {
       _showMessage(
         'Ukuran foto terlalu besar (maksimal 2 MB). Pilih foto lain yang lebih kecil.',
         isError: true,
@@ -119,8 +228,8 @@ class _ProfilePageState extends State<ProfilePage> {
     setState(() => _isUploadingPhoto = true);
     try {
       final updated = await SparaApi.instance.uploadProfilePhoto(
-        bytes: bytes,
-        filename: file.name.isEmpty ? 'profile.jpg' : file.name,
+        bytes: croppedBytes,
+        filename: 'profile.png',
       );
       await Session.instance.updateUser(updated);
       if (!mounted) return;
@@ -576,7 +685,7 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 22),
               GestureDetector(
                 key: const Key('profile-avatar'),
-                onTap: _changePhoto,
+                onTap: _showPhotoOptions,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -614,7 +723,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                               )
                             : const Icon(
-                                Icons.photo_library_outlined,
+                                Icons.camera_alt_outlined,
                                 color: Colors.white,
                                 size: 14,
                               ),

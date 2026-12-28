@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:spara_mobile/models/facility_model.dart';
+import 'package:spara_mobile/pages/booking_form_page.dart';
 import 'package:spara_mobile/pages/dasbor.dart';
 import 'package:spara_mobile/pages/facility_detail_page.dart';
 import 'package:spara_mobile/pages/login.dart';
@@ -445,6 +446,92 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('facility-detail-borrow')));
     await tester.pumpAndSettle();
     expect(find.text('Detail Pengajuan'), findsOneWidget);
+    expect(find.byType(Switch), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('booking form allows earlier end time across different days', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: BookingFormPage(
+          facility: Facility(
+            id: 'RG-101',
+            dbId: 1,
+            name: 'Ruang Rapat',
+            category: 'RG-101',
+            imagePath: 'lib/assets/images/facility/room1.jpg',
+            capacity: '30 Orang',
+            building: 'Gedung Utama',
+            floor: 'Lantai 1',
+            type: 'Ruangan',
+            pic: 'Budi Santoso',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Switch), findsNothing);
+    expect(find.text('Tanggal Mulai & Selesai'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('booking-date')));
+    await tester.pumpAndSettle();
+    final now = DateTime.now();
+    final todayDay = '${now.day}';
+    final tomorrow = now.add(const Duration(days: 1));
+    final tomorrowDay = '${tomorrow.day}';
+    await tester.tap(find.text(todayDay).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tomorrowDay).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 Hari'), findsOneWidget);
+    expect(
+      find.textContaining('jam selesai boleh lebih awal dari jam mulai'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('booking-start-time')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('booking-end-time')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Switch to text input mode'));
+    await tester.pumpAndSettle();
+    final timeInputs = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(timeInputs.at(0), '07');
+    await tester.enterText(timeInputs.at(1), '00');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('booking-name')),
+      'Kegiatan Lintas Hari',
+    );
+    await tester.tap(find.byKey(const ValueKey('booking-pj')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Budi Santoso'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('booking-submit')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Konfirmasi Pengajuan'), findsOneWidget);
+    expect(find.text('08:00 - 07:00'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -694,6 +781,58 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'login shows field-specific errors for unknown user and wrong password',
+    (WidgetTester tester) async {
+      ApiClient.instance.httpClient = MockClient((request) async {
+        if (request.url.path.endsWith('/login')) {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          if (body['id_number'] == '9999999999') {
+            return http.Response(
+              jsonEncode({
+                'message': 'Nomor induk tidak ditemukan.',
+                'errors': {
+                  'id_number': ['Nomor induk tidak ditemukan.'],
+                },
+              }),
+              401,
+              headers: {'content-type': 'application/json'},
+            );
+          }
+          return http.Response(
+            jsonEncode({
+              'message': 'Kata sandi salah.',
+              'errors': {
+                'password': ['Kata sandi salah.'],
+              },
+            }),
+            401,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response('{}', 404);
+      });
+
+      await tester.pumpWidget(const MaterialApp(home: LoginPage()));
+
+      await tester.enterText(find.byType(TextFormField).at(0), '9999999999');
+      await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Masuk ke Akun'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nomor induk tidak ditemukan.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('login-error-banner')), findsNothing);
+
+      await tester.enterText(find.byType(TextFormField).at(0), '2021101001');
+      await tester.enterText(find.byType(TextFormField).at(1), 'wrongpass');
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Masuk ke Akun'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kata sandi salah.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('login-error-banner')), findsNothing);
+    },
+  );
 
   testWidgets('dashboard displays consistent icons on loan stats and activity cards', (
     WidgetTester tester,

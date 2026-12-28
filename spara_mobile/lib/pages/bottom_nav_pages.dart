@@ -10,7 +10,7 @@ import '../widgets/facility_image.dart';
 import '../widgets/page_header.dart';
 
 const _teal = Color(0xFF08766C);
-const _pageBackground = Color(0xFFF5F4EE);
+const _pageBackground = AppColors.pageBackground;
 
 class FacilitySearchPage extends StatefulWidget {
   const FacilitySearchPage({

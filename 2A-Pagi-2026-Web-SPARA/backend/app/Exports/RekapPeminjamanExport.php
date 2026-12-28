@@ -44,29 +44,50 @@ class RekapPeminjamanExport implements FromCollection, WithHeadings, WithMapping
         static $no = 0;
         $no++;
 
-        $itemName = $row['jenis'] === 'ruangan' ? $row['name_ruangan'] : $row['name_alat'];
-        $itemKode = $row['jenis'] === 'ruangan' ? $row['kode_ruangan'] : $row['kode_alat'];
+        $isRuangan = ($row['jenis'] ?? '') === 'ruangan';
+        $itemName = $isRuangan
+            ? ($row['room_name'] ?? $row['name_ruangan'] ?? null)
+            : ($row['equipment_name'] ?? $row['name_alat'] ?? null);
+        $itemKode = $isRuangan
+            ? ($row['room_code'] ?? $row['kode_ruangan'] ?? null)
+            : ($row['equipment_code'] ?? $row['kode_alat'] ?? null);
 
         $statusMap = [
-            'menunggu'  => 'Menunggu',
-            'disetujui' => 'Disetujui',
-            'ditolak'   => 'Ditolak',
-            'dibatalkan'=> 'Dibatalkan',
+            'pending'    => 'Menunggu',
+            'approved'   => 'Disetujui',
+            'rejected'   => 'Ditolak',
+            'cancelled'  => 'Dibatalkan',
+            'menunggu'   => 'Menunggu',
+            'disetujui'  => 'Disetujui',
+            'ditolak'    => 'Ditolak',
+            'dibatalkan' => 'Dibatalkan',
         ];
+
+        $typeMap = [
+            'academic'     => 'Akademik',
+            'non-academic' => 'Non-Akademik',
+            'akademik'     => 'Akademik',
+            'non-akademik' => 'Non-Akademik',
+        ];
+
+        $rawDate   = $row['activity_date'] ?? $row['hari_tanggal'] ?? null;
+        $rawName   = $row['activity_name'] ?? $row['name_kegiatan'] ?? '-';
+        $rawType   = $row['activity_type'] ?? $row['jenis_kegiatan'] ?? '-';
+        $rawStatus = $row['approval_status'] ?? $row['status_persetujuan'] ?? '';
 
         return [
             $no,
-            $row['hari_tanggal'] ? \Carbon\Carbon::parse($row['hari_tanggal'])->format('d-m-Y') : '-',
-            $row['name_kegiatan'],
-            ucfirst($row['jenis_kegiatan']),
+            $rawDate ? \Carbon\Carbon::parse($rawDate)->format('d-m-Y') : '-',
+            $rawName,
+            $typeMap[$rawType] ?? ucfirst($rawType),
             $itemName ?? '-',
             $itemKode ?? '-',
             $row['name_peminjam'] ?? '-',
             $row['unit_peminjam'] ?? '-',
-            $row['jam_mulai'],
-            $row['jam_selesai'],
-            $statusMap[$row['status_persetujuan']] ?? ucfirst($row['status_persetujuan']),
-            $row['keterangan'] ?? '-',
+            $row['start_time'] ?? $row['jam_mulai'] ?? '-',
+            $row['end_time'] ?? $row['jam_selesai'] ?? '-',
+            $statusMap[$rawStatus] ?? ucfirst($rawStatus),
+            $row['notes'] ?? $row['keterangan'] ?? '-',
         ];
     }
 
