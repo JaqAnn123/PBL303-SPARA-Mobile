@@ -3,6 +3,15 @@
   background-image: none !important;
 }
 
+[data-pic-theme="true"] [class~="fixed"][class~="inset-0"],
+[data-pic-theme="true"] [class~="absolute"][class~="inset-0"] {
+  --spara-modal-accent: #126a64;
+  --spara-modal-accent-strong: #064b45;
+  --spara-modal-surface: #fffefa;
+  --spara-modal-soft: #e8f5f1;
+  --spara-modal-border: #c9e2da;
+}
+
 /* Scoped overrides adapt legacy page palettes without changing other roles. */
 [data-pic-theme="true"] [class~="bg-white/70"],
 [data-pic-theme="true"] [class~="bg-white/80"],

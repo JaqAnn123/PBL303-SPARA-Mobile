@@ -233,6 +233,47 @@ class MediaUploadSecurityTest extends TestCase
         Storage::disk('public')->assertMissing($thirdPath);
     }
 
+    public function test_pic_can_update_but_cannot_create_or_delete_equipment(): void
+    {
+        Storage::fake('public');
+        $pic = $this->createUser(2004, 'pic');
+        $alat = Alat::create([
+            'equipment_code'        => 'ALT-PIC-001',
+            'equipment_name'        => 'Peralatan PIC',
+            'equipment_description' => 'Data awal',
+            'equipment_status'      => 'available',
+            'pic_id_number'         => $pic->id_number,
+        ]);
+
+        $this->actingAs($pic, 'api')->postJson('/api/alat', [
+            'equipment_code'   => 'ALT-PIC-002',
+            'equipment_name'   => 'Alat Baru',
+            'equipment_status' => 'available',
+        ])->assertForbidden();
+
+        $this->actingAs($pic, 'api')->post("/api/alat/{$alat->equipment_id}", [
+            '_method'               => 'PUT',
+            'equipment_code'        => 'ALT-CHANGED-BY-PIC',
+            'equipment_name'        => 'Nama Diubah PIC',
+            'equipment_description' => 'Diperbarui oleh PIC',
+            'equipment_status'      => 'maintenance',
+            'pic_id_number'         => 9999,
+            'foto'                  => $this->fakePng('pic-equipment.png'),
+        ])->assertOk()
+            ->assertJsonPath('data.equipment_name', 'Peralatan PIC')
+            ->assertJsonPath('data.equipment_code', 'ALT-PIC-001')
+            ->assertJsonPath('data.equipment_description', 'Diperbarui oleh PIC')
+            ->assertJsonPath('data.equipment_status', 'maintenance');
+
+        $alat->refresh();
+        $this->assertSame($pic->id_number, $alat->pic_id_number);
+        Storage::disk('public')->assertExists($alat->photo_path);
+
+        $this->actingAs($pic, 'api')
+            ->deleteJson("/api/alat/{$alat->equipment_id}")
+            ->assertForbidden();
+    }
+
     public function test_unauthorized_users_and_invalid_files_are_blocked(): void
     {
         Storage::fake('public');
@@ -266,13 +307,34 @@ class MediaUploadSecurityTest extends TestCase
         $this->actingAs($student, 'api')->deleteJson("/api/ruangan/{$room->room_id}")->assertForbidden();
         $this->actingAs($student, 'api')->postJson('/api/alat', [])->assertForbidden();
 
-        // PIC cannot create or delete rooms, and can only toggle status.
+        // PIC cannot create or delete rooms; only photo, description, and status are editable.
         $this->actingAs($pic, 'api')->postJson('/api/ruangan', [])->assertForbidden();
         $this->actingAs($pic, 'api')->deleteJson("/api/ruangan/{$room->room_id}")->assertForbidden();
-        $this->actingAs($pic, 'api')->postJson("/api/ruangan/{$room->room_id}", [
+        $this->actingAs($pic, 'api')->post("/api/ruangan/{$room->room_id}", [
             '_method'        => 'PUT',
+            'kode_ruangan'   => 'GU-CHANGED',
+            'name_ruangan'   => 'Nama Diubah PIC',
+            'kapasitas'      => 999,
+            'fasilitas'      => 'Diubah PIC',
+            'deskripsi_ruangan' => 'Deskripsi diperbarui PIC',
             'status_ruangan' => 'maintenance',
-        ])->assertOk()->assertJsonPath('data.status_ruangan', 'maintenance');
+            'nomor_lantai'   => 99,
+            'id_gedung'      => 99,
+            'id_number_pic'  => 9999,
+            'foto'           => $this->fakePng('pic-room.png'),
+        ], ['Accept' => 'application/json'])->assertOk()
+            ->assertJsonPath('data.kode_ruangan', 'GU-201')
+            ->assertJsonPath('data.name_ruangan', 'Ruang Kuliah')
+            ->assertJsonPath('data.kapasitas', 40)
+            ->assertJsonPath('data.deskripsi_ruangan', 'Deskripsi diperbarui PIC')
+            ->assertJsonPath('data.status_ruangan', 'maintenance');
+
+        $room->refresh();
+        $this->assertSame('Deskripsi diperbarui PIC', $room->room_description);
+        $this->assertSame($pic->id_number, $room->pic_id_number);
+        $this->assertSame(1, $room->building_id);
+        $this->assertSame(1, $room->floor_number);
+        Storage::disk('public')->assertExists($room->photo_path);
 
         // Reject dangerous / non-image uploads (e.g. SVG or PHP disguised).
         $svgUpload = UploadedFile::fake()->createWithContent(

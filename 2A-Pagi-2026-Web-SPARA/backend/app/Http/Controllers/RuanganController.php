@@ -159,18 +159,30 @@ class RuanganController extends Controller
         $this->normalizeRoomRequest($request);
 
         if ($user->isPic()) {
-            if (!in_array($request->room_status, ['available', 'maintenance'], true)) {
-                abort(403, 'PIC hanya dapat mengubah status ruangan ke Tersedia atau Maintenance.');
-            }
-
             $validated = $request->validate([
-                'room_status' => 'required|in:available,maintenance',
+                'room_description' => 'sometimes|nullable|string',
+                'room_status'      => 'sometimes|required|in:available,maintenance',
+                'foto'             => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+                'remove_foto'      => 'sometimes|boolean',
+            ], [
+                'foto.image' => 'File foto ruangan harus berupa gambar.',
+                'foto.mimes' => 'Format foto ruangan harus JPG, JPEG, atau PNG.',
+                'foto.max'   => 'Ukuran foto ruangan maksimal 2 MB.',
             ]);
 
-            $ruangan->update(['room_status' => $validated['room_status']]);
+            if ($request->hasFile('foto')) {
+                MediaUrl::deletePublic($ruangan->photo_path, 'ruangan/');
+                $validated['photo_path'] = $request->file('foto')->store('ruangan', 'public');
+            } elseif ($request->boolean('remove_foto')) {
+                MediaUrl::deletePublic($ruangan->photo_path, 'ruangan/');
+                $validated['photo_path'] = MediaUrl::ROOM_DEFAULT_PLACEHOLDER;
+            }
+            unset($validated['foto'], $validated['remove_foto']);
+
+            $ruangan->update($validated);
 
             return response()->json([
-                'message' => 'Room status updated',
+                'message' => 'Room updated successfully',
                 'data'    => new RuanganResource($ruangan->fresh(['building', 'picUser', 'facilities'])),
             ]);
         }

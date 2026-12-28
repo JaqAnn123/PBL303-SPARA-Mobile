@@ -29,6 +29,13 @@ class AlatController extends Controller
         }
     }
 
+    private function ensureAdmin(Request $request): void
+    {
+        if (!$request->user()?->isAdmin()) {
+            abort(403, 'Hanya Admin yang diizinkan menambahkan atau menghapus peralatan.');
+        }
+    }
+
     private function normalizeEquipmentRequest(Request $request): void
     {
         $rawStatus = $request->input('equipment_status');
@@ -42,7 +49,7 @@ class AlatController extends Controller
 
     public function store(Request $request)
     {
-        $this->ensureCanManageEquipment($request);
+        $this->ensureAdmin($request);
         $this->normalizeEquipmentRequest($request);
 
         $validated = $request->validate([
@@ -78,14 +85,23 @@ class AlatController extends Controller
 
         $alat = Alat::findOrFail($id);
 
-        $validated = $request->validate([
-            'equipment_code'        => 'required|unique:equipment,equipment_code,' . $id . ',equipment_id',
-            'equipment_name'        => 'required|string|max:255',
-            'equipment_description' => 'nullable|string',
-            'equipment_status'      => 'required|in:available,maintenance',
-            'pic_id_number'         => 'nullable|exists:users,id_number',
-            'foto'                  => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-        ], [
+        $rules = $request->user()->isPic()
+            ? [
+                'equipment_description' => 'sometimes|nullable|string',
+                'equipment_status'      => 'sometimes|required|in:available,maintenance',
+                'foto'                  => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+                'remove_foto'           => 'sometimes|boolean',
+            ]
+            : [
+                'equipment_code'        => 'required|unique:equipment,equipment_code,' . $id . ',equipment_id',
+                'equipment_name'        => 'required|string|max:255',
+                'equipment_description' => 'nullable|string',
+                'equipment_status'      => 'required|in:available,maintenance',
+                'pic_id_number'         => 'nullable|exists:users,id_number',
+                'foto'                  => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            ];
+
+        $validated = $request->validate($rules, [
             'foto.image' => 'File foto alat harus berupa gambar.',
             'foto.mimes' => 'Format foto alat harus JPG, JPEG, atau PNG.',
             'foto.max'   => 'Ukuran foto alat maksimal 2 MB.',
@@ -98,7 +114,7 @@ class AlatController extends Controller
             MediaUrl::deletePublic($alat->photo_path, 'alat/');
             $validated['photo_path'] = null;
         }
-        unset($validated['foto']);
+        unset($validated['foto'], $validated['remove_foto']);
 
         $alat->update($validated);
 
@@ -127,7 +143,7 @@ class AlatController extends Controller
 
     public function destroy($id)
     {
-        $this->ensureCanManageEquipment(request());
+        $this->ensureAdmin(request());
 
         $alat = Alat::findOrFail($id);
         MediaUrl::deletePublic($alat->photo_path, 'alat/');

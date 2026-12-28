@@ -108,14 +108,14 @@ const ModalDetail = ({ item, onClose }) => {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(45,10,24,0.5)] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(6,75,69,0.5)] backdrop-blur-sm"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col"
       >
         {/* Header */}
-        <div className="relative bg-gradient-to-br from-[#C0254A] to-[#7A0B28] px-6 pt-5 pb-5 flex-shrink-0">
+        <div className="relative bg-gradient-to-br from-[#126A64] to-[#064B45] px-6 pt-5 pb-5 flex-shrink-0">
           <button
             onClick={onClose}
             className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full flex items-center justify-center text-white bg-white/20 hover:bg-white/35 transition cursor-pointer border-none"
@@ -140,10 +140,10 @@ const ModalDetail = ({ item, onClose }) => {
         <div className="overflow-y-auto custom-scroll flex-1 px-6 py-5 space-y-5">
           {/* Info Peminjaman */}
           <section>
-            <h3 className="text-[11px] font-bold text-[#C0254A] uppercase tracking-wider mb-2">
+            <h3 className="text-[11px] font-bold text-[#126A64] uppercase tracking-wider mb-2">
               Detail Peminjaman
             </h3>
-            <div className="bg-[#FFF6F8] rounded-2xl p-4 space-y-2">
+            <div className="bg-[#E8F4F1] rounded-2xl p-4 space-y-2">
               {[
                 { icon: "ph:calendar-blank",     label: "Tanggal",  value: formatRentangTanggal(item) },
                 { icon: "ph:clock",              label: "Waktu",    value: `${formatJam(item.jam_mulai)} – ${formatJam(item.jam_selesai)}` },
@@ -153,7 +153,7 @@ const ModalDetail = ({ item, onClose }) => {
                 ...(item.keterangan ? [{ icon: "ph:chat-text", label: "Keterangan", value: item.keterangan }] : []),
               ].map(({ icon, label, value }) => (
                 <div key={label} className="flex gap-2 items-start">
-                  <Icon icon={icon} width={14} color="#C0254A" className="opacity-70 flex-shrink-0 mt-0.5" />
+                  <Icon icon={icon} width={14} color="#126A64" className="opacity-70 flex-shrink-0 mt-0.5" />
                   <span className="text-[11px] text-gray-400 min-w-[72px] flex-shrink-0 font-medium">{label}</span>
                   <span className="text-[11px] text-gray-700 font-medium">: {value}</span>
                 </div>
@@ -164,16 +164,16 @@ const ModalDetail = ({ item, onClose }) => {
           {/* Kontak PIC */}
           {item.pic && (
             <section>
-              <h3 className="text-[11px] font-bold text-[#C0254A] uppercase tracking-wider mb-2">
+              <h3 className="text-[11px] font-bold text-[#126A64] uppercase tracking-wider mb-2">
                 Kontak PIC
               </h3>
-              <div className="bg-[#FFF6F8] rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div className="bg-[#E8F4F1] rounded-2xl p-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[#FDEAF0] flex items-center justify-center flex-shrink-0">
-                    <Icon icon="ph:user-circle-fill" width={20} color="#C0254A" />
+                  <div className="w-9 h-9 rounded-xl bg-[#D7EEE8] flex items-center justify-center flex-shrink-0">
+                    <Icon icon="ph:user-circle-fill" width={20} color="#126A64" />
                   </div>
                   <div>
-                    <p className="text-[12px] font-bold text-[#481020]">{item.pic}</p>
+                    <p className="text-[12px] font-bold text-[#064B45]">{item.pic}</p>
                     <p className="text-[10px] text-gray-400">PIC {item.ruangan ? "Ruangan" : "Alat"}</p>
                     {item.phone_pic && (
                       <p className="text-[10px] text-gray-500 mt-0.5">{item.phone_pic}</p>
@@ -201,7 +201,7 @@ const ModalDetail = ({ item, onClose }) => {
           {/* Alur Persetujuan */}
           {item.persetujuans && item.persetujuans.length > 0 && (
             <section>
-              <h3 className="text-[11px] font-bold text-[#C0254A] uppercase tracking-wider mb-2">
+              <h3 className="text-[11px] font-bold text-[#126A64] uppercase tracking-wider mb-2">
                 Alur Persetujuan
               </h3>
               <div className="space-y-2">
@@ -220,7 +220,7 @@ const ModalDetail = ({ item, onClose }) => {
                       </div>
                       {/* Info */}
                       <div className="flex-1 min-w-0">
-                        <p className="text-[12px] font-bold text-[#481020] truncate">
+                        <p className="text-[12px] font-bold text-[#064B45] truncate">
                           {ps.penyetuju || "Admin"}
                         </p>
                         <div className="flex items-center gap-1.5 mt-0.5">
@@ -280,7 +280,7 @@ const ModalDetail = ({ item, onClose }) => {
 const ModalBatal = ({ item, onClose, onConfirm, loading }) => {
   if (!item) return null;
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(72,16,32,0.45)] backdrop-blur-sm">
+    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(6,75,69,0.45)] backdrop-blur-sm">
       <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
         <div className="relative bg-gradient-to-br from-gray-600 to-gray-700 px-7 pt-6 pb-5">
           <button onClick={onClose} className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full flex items-center justify-center text-white bg-white/20 hover:bg-white/35 transition border-none cursor-pointer">
@@ -437,7 +437,7 @@ const Riwayat = () => {
       <div className="lg:ml-[300px] flex-1 lg:p-10 p-4 overflow-y-auto">
 
         <div className="mb-8">
-          <h1 className="text-[#2D0A18] text-[32px] lg:mt-2 mt-12 font-extrabold">Riwayat Peminjaman</h1>
+          <h1 className="text-[#064B45] text-[32px] lg:mt-2 mt-12 font-extrabold">Riwayat Peminjaman</h1>
           <p className="text-gray-500 text-[14px] mt-1">Riwayat peminjaman ruangan dan peralatan yang telah diajukan</p>
         </div>
 
@@ -447,7 +447,7 @@ const Riwayat = () => {
             {tabs.map((tab) => (
               <button key={tab.key} onClick={() => setFilterType(tab.key)}
                 className={`flex items-center gap-2 px-5 py-2 rounded-full text-[13px] font-semibold transition ${
-                  filterType === tab.key ? "bg-[#C0254A] text-white shadow" : "bg-white text-[#C0254A] border border-pink-200 hover:bg-pink-50"
+                  filterType === tab.key ? "bg-[#126A64] text-white shadow" : "bg-white text-[#126A64] border border-[#C9DED8] hover:bg-[#E8F4F1]"
                 }`}
               >
                 <Icon icon={tab.icon} width={16} />{tab.label}
@@ -459,12 +459,12 @@ const Riwayat = () => {
           <div className="flex gap-6 mb-5 text-sm">
             <span className="text-green-600 font-semibold">✓ {stats.approved} Disetujui</span>
             <span className="text-yellow-600 font-semibold">⏳ {stats.waiting} Menunggu</span>
-            <span className="text-red-600 font-semibold">✕ {stats.rejected} Ditolak</span>
+            <span className={`${stats.rejected ? "text-red-600" : "text-[#064B45]"} font-semibold`}>✕ {stats.rejected} Ditolak</span>
           </div>
 
           {/* Search + Filter */}
           <div className="flex items-center gap-3 mb-5 flex-wrap">
-            <div className="flex-1 min-w-[200px] flex items-center bg-white rounded-full px-4 py-2 shadow-inner border border-pink-100">
+            <div className="flex-1 min-w-[200px] flex items-center bg-white rounded-full px-4 py-2 shadow-inner border border-[#C9DED8]">
               <Icon icon="mdi:magnify" className="text-gray-400 mr-2" width={16} />
               <input
                 placeholder="Cari kegiatan, ruangan, atau alat..."
@@ -481,7 +481,7 @@ const Riwayat = () => {
               {statusTabs.map((st) => (
                 <button key={st.key} onClick={() => setStatusFilter(st.key)}
                   className={`px-4 py-1.5 rounded-full text-[12px] font-semibold transition ${
-                    statusFilter === st.key ? "bg-[#3D0C1F] text-white" : "bg-white text-gray-500 border border-gray-200 hover:border-pink-200"
+                    statusFilter === st.key ? "bg-[#1B4F4A] text-white" : "bg-white text-gray-500 border border-gray-200 hover:border-[#20A99A]"
                   }`}
                 >{st.label}</button>
               ))}
@@ -490,7 +490,7 @@ const Riwayat = () => {
 
           {/* Content */}
           {loading ? (
-            <div className="text-center py-16 text-[#C92B58] text-sm">
+            <div className="text-center py-16 text-[#126A64] text-sm">
               <Icon icon="mdi:loading" className="animate-spin inline mr-2" width={20} />Memuat data...
             </div>
           ) : fetchError ? (
@@ -505,17 +505,17 @@ const Riwayat = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {pageData.map((item, idx) => (
-                <div key={idx} className="bg-white border border-[#F0D0DA] rounded-[18px] shadow-sm flex flex-col overflow-hidden">
+                <div key={idx} className="bg-white border border-[#C9DED8] rounded-[18px] shadow-sm flex flex-col overflow-hidden">
                   {/* Card Header */}
                   <div className="flex items-start gap-3 px-4 pt-4 pb-2.5">
-                    <div className="w-10 h-10 rounded-xl flex-shrink-0 bg-[#FDEAF0] border border-[#F5C6D8] flex items-center justify-center">
-                      <Icon icon={item.id_ruangan ? "ph:door-open-bold" : "ph:wrench-bold"} width={20} color="#C92B58" />
+                    <div className="w-10 h-10 rounded-xl flex-shrink-0 bg-[#E8F4F1] border border-[#C9DED8] flex items-center justify-center">
+                      <Icon icon={item.id_ruangan ? "ph:door-open-bold" : "ph:wrench-bold"} width={20} color="#126A64" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-bold text-[#481020] leading-tight">
+                      <p className="text-[13px] font-bold text-[#064B45] leading-tight">
                         {item.ruangan || item.alat || "-"}
                       </p>
-                      <p className="text-[11px] text-[#C92B58] opacity-60 mt-0.5 font-medium">{item.name_kegiatan}</p>
+                      <p className="text-[11px] text-[#126A64] opacity-75 mt-0.5 font-medium">{item.name_kegiatan}</p>
                     </div>
                     <Badge status={item.status_persetujuan} />
                   </div>
@@ -529,7 +529,7 @@ const Riwayat = () => {
                       { icon: "ph:user-circle-fill",label: "PIC",     value: item.pic || "-" },
                     ].map(({ icon, label, value }) => (
                       <div key={label} className="flex gap-2 items-start">
-                        <Icon icon={icon} width={13} color="#C92B58" className="opacity-70 flex-shrink-0 mt-0.5" />
+                        <Icon icon={icon} width={13} color="#126A64" className="opacity-70 flex-shrink-0 mt-0.5" />
                         <span className="text-[10px] text-gray-300 min-w-[52px] flex-shrink-0 font-medium">{label}</span>
                         <span className="text-[10px] text-gray-500 font-medium">: {value}</span>
                       </div>
@@ -541,7 +541,7 @@ const Riwayat = () => {
                     {/* Tombol Detail */}
                     <button
                       onClick={() => setModalDetail(item)}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#F0D0DA] bg-[#FDEAF0] text-[#C92B58] text-[12px] font-bold cursor-pointer hover:bg-[#f9d5e0] transition"
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#C9DED8] bg-[#E8F4F1] text-[#126A64] text-[12px] font-bold cursor-pointer hover:bg-[#D7EEE8] transition"
                     >
                       <Icon icon="ph:info-bold" width={14} />
                       Detail
@@ -566,25 +566,25 @@ const Riwayat = () => {
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 mt-8 flex-wrap">
               <button onClick={() => setPage(1)} disabled={page === 1}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40">
+                className="w-9 h-9 rounded-full bg-[#126A64] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40">
                 <Icon icon="mdi:chevron-double-left" />
               </button>
               <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40">
+                className="w-9 h-9 rounded-full bg-[#126A64] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40">
                 <Icon icon="mdi:chevron-left" />
               </button>
               {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                 <button key={p} onClick={() => setPage(p)}
-                  className={`w-9 h-9 rounded-full text-[13px] font-semibold transition ${page === p ? "bg-[#C0254A] text-white shadow-md" : "text-[#C0254A] hover:bg-pink-100"}`}>
+                  className={`w-9 h-9 rounded-full text-[13px] font-semibold transition ${page === p ? "bg-[#126A64] text-white shadow-md" : "text-[#126A64] hover:bg-[#E8F4F1]"}`}>
                   {p}
                 </button>
               ))}
               <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40">
+                className="w-9 h-9 rounded-full bg-[#126A64] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40">
                 <Icon icon="mdi:chevron-right" />
               </button>
               <button onClick={() => setPage(totalPages)} disabled={page === totalPages}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40">
+                className="w-9 h-9 rounded-full bg-[#126A64] text-white flex items-center justify-center hover:scale-105 transition disabled:opacity-40">
                 <Icon icon="mdi:chevron-double-right" />
               </button>
             </div>

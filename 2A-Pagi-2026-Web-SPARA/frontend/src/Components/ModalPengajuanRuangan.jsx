@@ -342,7 +342,7 @@ const ModalPengajuan = ({ ruangan, onClose, onSuccess }) => {
   return (
     <>
       {isSubmitting && (
-        <div className="fixed inset-0 bg-black/40 z-[60] flex items-center justify-center">
+        <div data-modal-theme="teal" className="fixed inset-0 bg-black/40 z-[60] flex items-center justify-center">
           <div className="bg-white rounded-2xl px-10 py-8 shadow-xl flex flex-col items-center gap-4 min-w-[320px]">
             {!isSuccess ? (
               <>
@@ -362,6 +362,7 @@ const ModalPengajuan = ({ ruangan, onClose, onSuccess }) => {
       )}
 
       <div
+        data-modal-theme="teal"
         className="fixed inset-0 bg-black/50 z-50 flex justify-center items-start md:items-center overflow-y-auto md:pl-[300px] px-3 py-4 md:py-0"
         onClick={onClose}
       >

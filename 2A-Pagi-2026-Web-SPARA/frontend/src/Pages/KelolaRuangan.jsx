@@ -467,26 +467,28 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
                 />
                 {errors.fasilitas && <p className={errorText}>{errors.fasilitas}</p>}
               </div>
+            </>
+          )}
 
-              {/* Deskripsi */}
-              <div>
-                <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
-                  Deskripsi <span className="text-gray-400 font-normal">(opsional)</span>
-                </label>
-                <textarea
-                  name="deskripsi_ruangan" value={form.deskripsi_ruangan} onChange={handleChange}
-                  placeholder="Deskripsi tambahan tentang ruangan..."
-                  rows={2}
-                  className={`${inputBase} resize-none`}
-                />
-              </div>
+          {/* Deskripsi */}
+          <div>
+            <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
+              Deskripsi <span className="text-gray-400 font-normal">(opsional)</span>
+            </label>
+            <textarea
+              name="deskripsi_ruangan" value={form.deskripsi_ruangan} onChange={handleChange}
+              placeholder="Deskripsi tambahan tentang ruangan..."
+              rows={2}
+              className={`${inputBase} resize-none`}
+            />
+          </div>
 
-              {/* Foto Upload */}
-              <div>
-                <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
-                  Foto Ruangan <span className="text-gray-400 font-normal">(opsional)</span>
-                </label>
-                <label className="border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-pink-400 transition group">
+          {/* Foto Upload */}
+          <div>
+            <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
+              Foto Ruangan <span className="text-gray-400 font-normal">(opsional)</span>
+            </label>
+            <label className="border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-pink-400 transition group">
                   {fotoPreview ? (
                     <div className="relative w-full">
                       <img
@@ -519,9 +521,7 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
                   />
                 </label>
                 {errors.foto && <p className={errorText}>{errors.foto}</p>}
-              </div>
-            </>
-          )}
+          </div>
 
           {/* Status */}
           <div>
@@ -625,15 +625,20 @@ const KelolaRuangan = () => {
   // ── Save (Create / Update) ───────────────────
   const handleSave = (formData, fotoFile, fotoRemoved = false) => {
     const payload = new FormData();
-    payload.append("kode_ruangan",      formData.kode_ruangan.trim());
-    payload.append("name_ruangan",      formData.name_ruangan.trim());
-    payload.append("kapasitas",         Number(formData.kapasitas));
-    payload.append("fasilitas",         formData.fasilitas.trim());
-    payload.append("deskripsi_ruangan", formData.deskripsi_ruangan?.trim() ?? "");
-    payload.append("status_ruangan",    formData.status_ruangan);
-    payload.append("nomor_lantai",      Number(formData.nomor_lantai));
-    payload.append("id_gedung",         Number(formData.id_gedung));
-    payload.append("id_number_pic",   Number(formData.id_number_pic));
+    if (isPic && editData) {
+      payload.append("deskripsi_ruangan", formData.deskripsi_ruangan?.trim() ?? "");
+      payload.append("status_ruangan", formData.status_ruangan);
+    } else {
+      payload.append("kode_ruangan",      formData.kode_ruangan.trim());
+      payload.append("name_ruangan",      formData.name_ruangan.trim());
+      payload.append("kapasitas",         Number(formData.kapasitas));
+      payload.append("fasilitas",         formData.fasilitas.trim());
+      payload.append("deskripsi_ruangan", formData.deskripsi_ruangan?.trim() ?? "");
+      payload.append("status_ruangan",    formData.status_ruangan);
+      payload.append("nomor_lantai",      Number(formData.nomor_lantai));
+      payload.append("id_gedung",         Number(formData.id_gedung));
+      payload.append("id_number_pic",   Number(formData.id_number_pic));
+    }
     if (fotoFile) {
       payload.append("foto", fotoFile);
     } else if (editData && fotoRemoved) {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Sidebar from "../Components/Sidebar";
 import { Icon } from "@iconify/react";
+import FilterDropdown from "../Components/FilterDropdown";
 import ModalPengajuan from "../Components/ModalPengajuanPeralatan";
 import axiosClient from "../axios";
 import peralatanImg from "../assets/peralatan.jpg";
@@ -13,15 +14,15 @@ const statusStyles = {
 };
 
 
-const EquipmentCard = ({ name, deskripsi, status, path_foto, onDetail, onAjukan, isPic = false }) => {
+const EquipmentCard = ({ name, deskripsi, status, path_foto, onDetail, onAjukan }) => {
   const normalizedStatus = status?.toLowerCase();
   const s = statusStyles[normalizedStatus] || { bg: "bg-gray-500", text: "STATUS TIDAK DIKETAHUI" };
   const canApply = normalizedStatus === "tersedia" || normalizedStatus === "available";
 
   return (
-    <div className="bg-white rounded-2xl overflow-hidden border border-pink-100 shadow-md hover:scale-[1.02] hover:shadow-xl transition duration-300">
+    <div className="bg-white rounded-2xl overflow-hidden border border-[#C9DED8] shadow-md hover:scale-[1.02] hover:shadow-xl transition duration-300">
 
-      <div className="relative h-[120px] bg-[#DC4C75] overflow-hidden">
+      <div className="relative h-[120px] bg-[#126A64] overflow-hidden">
         <img
           src={path_foto || peralatanImg}
           alt={name || "equipment"}
@@ -38,13 +39,13 @@ const EquipmentCard = ({ name, deskripsi, status, path_foto, onDetail, onAjukan,
       </div>
 
       {/* CONTENT */}
-      <div className={`${isPic ? "bg-[#0b4944]" : "bg-[#3D0C1F]"} p-3 flex flex-col gap-2`}>
+      <div className="bg-[#1B4F4A] p-3 flex flex-col gap-2">
 
         <h3 className="text-white font-bold text-[12px] leading-tight line-clamp-2">
           {name}
         </h3>
 
-        <div className="flex items-center gap-1 text-pink-200 text-[10px]">
+        <div className="flex items-center gap-1 text-[#D8EEE8] text-[10px]">
           <Icon icon="mdi:text" width={11} />
           <span className="line-clamp-2">
             {deskripsi || "Tidak ada deskripsi"}
@@ -56,7 +57,7 @@ const EquipmentCard = ({ name, deskripsi, status, path_foto, onDetail, onAjukan,
 
           <button
             onClick={onDetail}
-            className={`flex-1 flex items-center justify-center gap-1 border ${isPic ? "border-[#e8fff9] text-[#e8fff9] hover:bg-[#1b4f4a]" : "border-pink-300 text-pink-200 hover:bg-pink-800/30"} text-[10px] px-2 py-1 rounded-full transition`}
+            className="flex-1 flex items-center justify-center gap-1 border border-[#C9DED8] text-[#E8FFF9] hover:bg-[#126A64] text-[10px] px-2 py-1 rounded-full transition"
           >
             <Icon icon="mdi:information-outline" width={11} />
             Detail
@@ -65,14 +66,14 @@ const EquipmentCard = ({ name, deskripsi, status, path_foto, onDetail, onAjukan,
           {canApply ? (
             <button
               onClick={onAjukan}
-              className={`flex-1 flex items-center justify-center gap-1 border ${isPic ? "border-[#e8fff9] text-[#e8fff9] hover:bg-[#1b4f4a]" : "border-pink-300 text-pink-200 hover:bg-pink-800/30"} text-[10px] px-2 py-1 rounded-full transition`}>
+              className="flex-1 flex items-center justify-center gap-1 border border-[#C9DED8] text-[#E8FFF9] hover:bg-[#126A64] text-[10px] px-2 py-1 rounded-full transition">
               <Icon icon="mdi:plus" width={11} />
               Ajukan
             </button>
           ) : (
             <button
               disabled
-              className="flex-1 flex items-center justify-center gap-1 border border-pink-300/30 text-pink-200/30 text-[10px] px-2 py-1 rounded-full cursor-not-allowed"
+              className="flex-1 flex items-center justify-center gap-1 border border-[#C9DED8]/30 text-[#D8EEE8]/40 text-[10px] px-2 py-1 rounded-full cursor-not-allowed"
             >
               <Icon icon="mdi:cancel" width={11} />
               {s.text}
@@ -105,9 +106,9 @@ const PeminjamanPeralatan = () => {
 
   /* FILTER */
   const filtered = equipments.filter((item) => {
-    const matchSearch = item.name.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = (item.name ?? "").toLowerCase().includes(search.toLowerCase());
     const matchStatus =
-      !filterStatus || item.status.toLowerCase() === filterStatus;
+      !filterStatus || (item.status ?? "").toLowerCase() === filterStatus;
 
     return matchSearch && matchStatus;
   });
@@ -126,14 +127,17 @@ const PeminjamanPeralatan = () => {
         if (!Array.isArray(data.data)) {
           throw new Error("Format data peralatan dari server tidak valid.");
         }
-        const mapped = data.data.map((item) => ({
-          id: item.id,
-          name: item.name_alat,
-          kode: item.kode_alat,
-          deskripsi: item.deskripsi_alat,
-          status: item.status_alat,
-          path_foto: item.path_foto ?? null,
-        }));
+        const mapped = data.data.map((item) => {
+          const status = (item?.equipment_status ?? item?.status_alat ?? "").toLowerCase();
+          return {
+            id: item?.equipment_id ?? item?.id,
+            name: item?.equipment_name ?? item?.name_alat ?? "",
+            kode: item?.equipment_code ?? item?.kode_alat ?? "",
+            deskripsi: item?.equipment_description ?? item?.deskripsi_alat ?? "",
+            status: status === "available" ? "tersedia" : status,
+            path_foto: item?.photo_path ?? item?.path_foto ?? null,
+          };
+        });
         setEquipments(mapped);
       })
       .catch((err) => {
@@ -144,8 +148,11 @@ const PeminjamanPeralatan = () => {
   }, []);
 
   const statusOptions = [
-    ...new Set(equipments.map((item) => item.status))
-  ];
+    ...new Set(equipments.map((item) => item.status).filter(Boolean)),
+  ].map((status) => ({
+    value: status.toLowerCase(),
+    label: status.charAt(0).toUpperCase() + status.slice(1),
+  }));
 
   return (
     <div data-pic-theme={isPic ? "true" : undefined} className="bg-[#FBF7EE] min-h-screen">
@@ -162,12 +169,12 @@ const PeminjamanPeralatan = () => {
             onClick={(e) => e.stopPropagation()}
           >
             {/* HEADER */}
-            <div className="bg-[#3D0C1F] p-4 flex justify-between">
+            <div className="bg-[#1B4F4A] p-4 flex justify-between">
               <div>
                 <h2 className="text-white font-bold text-[15px]">
                   {selectedEquipment.name}
                 </h2>
-                <p className="text-[11px] text-pink-200">
+                <p className="text-[11px] text-[#D8EEE8]">
                   Kode: {selectedEquipment.kode}
                 </p>
               </div>
@@ -181,7 +188,7 @@ const PeminjamanPeralatan = () => {
             </div>
 
             {/* BODY */}
-            <div className="relative h-[120px] bg-[#DC4C75] overflow-hidden">
+            <div className="relative h-[120px] bg-[#126A64] overflow-hidden">
               <img
                 src={selectedEquipment.path_foto || peralatanImg}
                 alt={selectedEquipment.name || "equipment"}
@@ -199,7 +206,7 @@ const PeminjamanPeralatan = () => {
                 {selectedEquipment.status}
               </span>
 
-              <p className="text-[11px] text-gray-500 bg-pink-50 p-2.5 rounded-lg">
+              <p className="text-[11px] text-gray-600 bg-[#E8F4F1] p-2.5 rounded-lg">
                 {selectedEquipment.deskripsi}
               </p>
             </div>
@@ -208,7 +215,7 @@ const PeminjamanPeralatan = () => {
             <div className="px-4 pb-4 flex gap-2">
               <button
                 onClick={() => setSelectedEquipment(null)}
-                className="flex-1 border border-pink-300 text-[#C0254A] rounded-full py-2 text-[12px]"
+                className="flex-1 border border-[#C9DED8] text-[#126A64] rounded-full py-2 text-[12px]"
               >
                 Tutup
               </button>
@@ -219,7 +226,7 @@ const PeminjamanPeralatan = () => {
                   setSelectedEquipment(null);
                   setShowModal(true);
                 }}
-                className="flex-1 flex items-center justify-center gap-1 border border-pink-300 text-pink-200 text-[10px] px-2 py-1 rounded-full hover:bg-pink-800/30 transition"
+                className="flex-1 flex items-center justify-center gap-1 border border-[#C9DED8] text-[#126A64] text-[10px] px-2 py-1 rounded-full hover:bg-[#E8F4F1] transition"
               >
                 <Icon icon="mdi:plus" width={11} />
                 Ajukan Peminjaman
@@ -232,7 +239,7 @@ const PeminjamanPeralatan = () => {
       {/* ================= CONTENT ================= */}
       <div className="lg:ml-[300px] flex-1 lg:p-10 p-4">
 
-        <h1 className="text-[32px] font-extrabold lg:mt-2 mt-12 text-[#2D0A18]">
+        <h1 className="text-[32px] font-extrabold lg:mt-2 mt-12 text-[#064B45]">
           Daftar Peralatan
         </h1>
 
@@ -244,36 +251,31 @@ const PeminjamanPeralatan = () => {
         <div className="bg-white/70 backdrop-blur-md rounded-3xl p-6 shadow-lg">
 
           <div className="flex items-center mb-5">
-            <div className="flex-1 flex items-center bg-white rounded-full px-4 py-2 border border-pink-200">
+            <div className="flex-1 flex items-center bg-white rounded-full px-4 py-2 border border-[#C9DED8]">
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="telusuri peralatan..."
                 className="flex-1 outline-none text-sm"
               />
-              <button className="bg-gradient-to-r from-[#C0254A] to-[#E11D48] text-white rounded-full w-9 h-9 flex items-center justify-center">
+              <button className="bg-gradient-to-r from-[#126A64] to-[#064B45] text-white rounded-full w-9 h-9 flex items-center justify-center">
                 <Icon icon="mdi:magnify" />
               </button>
             </div>
           </div>
 
           <div className="flex gap-3 mb-6">
-            <select
-              value={filterStatus || ""}
-              onChange={(e) => {
-                setFilterStatus(e.target.value || null);
+            <FilterDropdown
+              label="Status"
+              icon="mdi:filter-variant"
+              options={statusOptions}
+              value={filterStatus}
+              onChange={(value) => {
+                setFilterStatus(value);
                 setCurrentPage(1);
               }}
-              className="border border-pink-300 text-[#C0254A] bg-white rounded-full px-4 py-2 text-sm outline-none"
-            >
-              <option value="">Status</option>
-              {statusOptions.map((status) => (
-                <option key={status} value={status}>
-                  {status.charAt(0).toUpperCase() + status.slice(1)}
-                </option>
-              ))}
-            </select>
-
+              isPic={isPic}
+            />
           </div>
 
           {/* GRID */}
@@ -287,9 +289,8 @@ const PeminjamanPeralatan = () => {
             ) : (
               paginated.map((item) => (
                 <EquipmentCard
-                  key={item.kode}
+                  key={item.id ?? item.kode}
                   {...item}
-                  isPic={isPic}
                   onDetail={() => setSelectedEquipment(item)}
                   onAjukan={() => {
                     setSelectedItem(item);
@@ -308,7 +309,7 @@ const PeminjamanPeralatan = () => {
               <button
                 onClick={() => setCurrentPage(1)}
                 disabled={currentPage === 1}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-40 hover:scale-105 transition"
+                className="w-9 h-9 rounded-full bg-[#126A64] text-white flex items-center justify-center disabled:opacity-40 hover:scale-105 transition"
               >
                 <Icon icon="mdi:chevron-double-left" />
               </button>
@@ -317,14 +318,14 @@ const PeminjamanPeralatan = () => {
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-40 hover:scale-105 transition"
+                className="w-9 h-9 rounded-full bg-[#126A64] text-white flex items-center justify-center disabled:opacity-40 hover:scale-105 transition"
               >
                 <Icon icon="mdi:chevron-left" />
               </button>
 
               {/* LEFT ELLIPSIS */}
               {currentPage > 3 && (
-                <span className="text-[#C0254A] font-semibold">...</span>
+                <span className="text-[#126A64] font-semibold">...</span>
               )}
 
               {/* PAGE NUMBERS (dynamic like teman kamu) */}
@@ -341,8 +342,8 @@ const PeminjamanPeralatan = () => {
                     key={p}
                     onClick={() => setCurrentPage(p)}
                     className={`w-9 h-9 rounded-full text-[13px] font-semibold transition ${currentPage === p
-                        ? "bg-[#C0254A] text-white shadow-md"
-                        : "text-[#C0254A] hover:bg-pink-100"
+                        ? "bg-[#126A64] text-white shadow-md"
+                        : "text-[#126A64] hover:bg-[#E8F4F1]"
                       }`}
                   >
                     {p}
@@ -351,14 +352,14 @@ const PeminjamanPeralatan = () => {
 
               {/* RIGHT ELLIPSIS */}
               {currentPage < totalPages - 2 && (
-                <span className="text-[#C0254A] font-semibold">...</span>
+                <span className="text-[#126A64] font-semibold">...</span>
               )}
 
               {/* NEXT */}
               <button
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-40 hover:scale-105 transition"
+                className="w-9 h-9 rounded-full bg-[#126A64] text-white flex items-center justify-center disabled:opacity-40 hover:scale-105 transition"
               >
                 <Icon icon="mdi:chevron-right" />
               </button>
@@ -367,13 +368,13 @@ const PeminjamanPeralatan = () => {
               <button
                 onClick={() => setCurrentPage(totalPages)}
                 disabled={currentPage === totalPages}
-                className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-40 hover:scale-105 transition"
+                className="w-9 h-9 rounded-full bg-[#126A64] text-white flex items-center justify-center disabled:opacity-40 hover:scale-105 transition"
               >
                 <Icon icon="mdi:chevron-double-right" />
               </button>
 
               {/* GO TO */}
-              <span className="text-[#3D0C1F] text-[13px] font-semibold ml-2">
+              <span className="text-[#064B45] text-[13px] font-semibold ml-2">
                 Go To
               </span>
 
@@ -381,7 +382,7 @@ const PeminjamanPeralatan = () => {
                 type="number"
                 min={1}
                 max={totalPages}
-                className="w-16 rounded-full bg-[#3D0C1F] text-white text-center text-[13px] px-2 py-1 outline-none shadow-inner"
+                className="w-16 rounded-full bg-[#1B4F4A] text-white text-center text-[13px] px-2 py-1 outline-none shadow-inner"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     const val = parseInt(e.target.value, 10);
@@ -392,7 +393,7 @@ const PeminjamanPeralatan = () => {
                 }}
               />
 
-              <span className="text-[#3D0C1F] text-[13px] font-semibold">
+              <span className="text-[#064B45] text-[13px] font-semibold">
                 Page
               </span>
             </div>

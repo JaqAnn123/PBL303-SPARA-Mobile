@@ -100,7 +100,7 @@ export default function KalenderUser() {
 
         {/* Header — tanpa tombol download */}
         <div className="mb-6">
-          <h1 className="text-[#2D0A18] text-[26px] lg:text-[32px] font-extrabold leading-tight lg:mt-0 mt-12">
+          <h1 className="text-[#064B45] text-[26px] lg:text-[32px] font-extrabold leading-tight lg:mt-0 mt-12">
             Kalender Peminjaman
           </h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -114,7 +114,7 @@ export default function KalenderUser() {
             <p className="text-xs text-gray-500 mb-2">Jenis peminjaman</p>
             <select
               value={jenis} onChange={e => setJenis(e.target.value)}
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#D85A30]/40"
+              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#20A99A]/40"
             >
               <option value="semua">Semua</option>
               <option value="ruangan">Ruangan</option>
@@ -132,7 +132,7 @@ export default function KalenderUser() {
             ) : (
               <select
                 value={status} onChange={e => setStatus(e.target.value)}
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#D85A30]/40"
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#20A99A]/40"
               >
                 <option value="">Semua</option>
                 <option value="menunggu">Menunggu</option>
@@ -153,7 +153,7 @@ export default function KalenderUser() {
             <button onClick={prevMonth} className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
               <Icon icon="mdi:chevron-left" width={18} /> Sebelumnya
             </button>
-            <button onClick={goToday} className="rounded-lg border border-[#D85A30]/30 bg-[#FFF2E9] px-3 py-2 text-sm font-medium text-[#D85A30] hover:bg-[#FFE4D2] transition">
+            <button onClick={goToday} className="rounded-lg border border-[#20A99A]/40 bg-[#E8F4F1] px-3 py-2 text-sm font-medium text-[#126A64] hover:bg-[#D7EEE8] transition">
               Hari ini
             </button>
             <button onClick={nextMonth} className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
@@ -185,12 +185,12 @@ export default function KalenderUser() {
                 return (
                   <button key={idx} type="button" onClick={() => setSelected(dateKey)}
                     className={`relative flex flex-col justify-between aspect-square sm:aspect-auto sm:h-[88px] rounded-xl border p-1.5 sm:p-2 text-left transition-all
-                      focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D85A30]
-                      ${isSel ? 'border-[#D85A30] bg-[#FFF2E9] ring-1 ring-[#D85A30]/30 shadow-sm' : 'border-gray-200 bg-white hover:border-[#D85A30]/50 hover:bg-orange-50/60'}`}
+                      focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20A99A]
+                      ${isSel ? 'border-[#126A64] bg-[#E8F4F1] ring-1 ring-[#20A99A]/30 shadow-sm' : 'border-gray-200 bg-white hover:border-[#20A99A]/50 hover:bg-[#F0F8F5]'}`}
                   >
                     <div className="flex items-center justify-between">
                       <span className={`inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-[11px] sm:text-xs font-semibold leading-none
-                        ${today ? 'bg-[#D85A30] text-white' : 'text-gray-700'}`}>
+                        ${today ? 'bg-[#126A64] text-white' : 'text-gray-700'}`}>
                         {dayNum}
                       </span>
                       {dayEvts.length > 0 && (
@@ -238,7 +238,7 @@ export default function KalenderUser() {
                 </h3>
               </div>
               {selectedEvents.length > 0 && (
-                <span className="shrink-0 rounded-full bg-[#FDE8D8] px-2.5 py-1 text-[11px] font-semibold text-[#B45309]">
+                <span className="shrink-0 rounded-full bg-[#E8F4F1] px-2.5 py-1 text-[11px] font-semibold text-[#126A64]">
                   {selectedEvents.length} jadwal
                 </span>
               )}
@@ -261,11 +261,11 @@ export default function KalenderUser() {
             {!loading && !error && selectedEvents.length > 0 && (
               <div className="space-y-3 overflow-y-auto max-h-[460px] pr-1">
                 {selectedEvents.map(e => (
-                  <div key={e.id_peminjaman} className="rounded-2xl border border-gray-200 bg-[#FEF5EE] p-4">
+                  <div key={e.id_peminjaman} className="rounded-2xl border border-[#C9DED8] bg-[#F0F8F5] p-4">
                     <div className="flex items-start justify-between gap-2 mb-3">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#FDEAF0] flex items-center justify-center flex-shrink-0">
-                          <Icon icon={e.jenis === 'ruangan' ? 'ph:door-open-bold' : 'ph:wrench-bold'} width={16} color="#C92B58" />
+                        <div className="w-8 h-8 rounded-lg bg-[#D7EEE8] flex items-center justify-center flex-shrink-0">
+                          <Icon icon={e.jenis === 'ruangan' ? 'ph:door-open-bold' : 'ph:wrench-bold'} width={16} color="#126A64" />
                         </div>
                         <p className="text-sm font-semibold text-gray-900 truncate">{e.item}</p>
                       </div>
@@ -274,7 +274,7 @@ export default function KalenderUser() {
                       </span>
                     </div>
                     {/* Hanya tampilkan jam mulai–selesai */}
-                    <div className="flex items-center gap-2 text-sm font-semibold text-[#C0254A]">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#126A64]">
                       <Icon icon="mdi:clock-outline" width={15} />
                       <span>{e.jam_mulai} – {e.jam_selesai}</span>
                     </div>

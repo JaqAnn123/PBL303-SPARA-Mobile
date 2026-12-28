@@ -70,7 +70,7 @@ const ConfirmDialog = ({ message, onConfirm, onCancel }) => (
   </div>
 );
 
-const AlatCard = ({ alat, onEdit, onDelete }) => {
+const AlatCard = ({ alat, onEdit, onDelete, canDelete }) => {
   const statusCfg = STATUS_STYLES[alat.status] ?? STATUS_STYLES.tersedia;
 
   return (
@@ -127,13 +127,15 @@ const AlatCard = ({ alat, onEdit, onDelete }) => {
             <Icon icon="mdi:pencil-outline" width={12} />
             Ubah
           </button>
-          <button
-            onClick={() => onDelete(alat)}
-            className="bg-[#862440] text-white p-2 rounded-lg hover:bg-[#6e1d35] hover:scale-105 transition-all"
-            title="Hapus alat"
-          >
-            <Icon icon="mdi:delete-outline" width={14} />
-          </button>
+          {canDelete && (
+            <button
+              onClick={() => onDelete(alat)}
+              className="bg-[#862440] text-white p-2 rounded-lg hover:bg-[#6e1d35] hover:scale-105 transition-all"
+              title="Hapus alat"
+            >
+              <Icon icon="mdi:delete-outline" width={14} />
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -148,7 +150,7 @@ const EMPTY_FORM = {
   id_number_pic: "",
 };
 
-const ModalAlat = ({ onClose, onSave, editData, saving }) => {
+const ModalAlat = ({ onClose, onSave, editData, saving, isPic }) => {
   const [form, setForm] = useState(
     editData
       ? {
@@ -234,8 +236,8 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
 
   const validate = () => {
     const e = {};
-    if (!form.kode.trim()) e.kode = "Kode alat wajib diisi.";
-    if (!form.name.trim()) e.name = "name alat wajib diisi.";
+    if (!isPic && !form.kode.trim()) e.kode = "Kode alat wajib diisi.";
+    if (!isPic && !form.name.trim()) e.name = "Nama alat wajib diisi.";
     if (!form.status)      e.status = "Status wajib dipilih.";
     return e;
   };
@@ -277,6 +279,8 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
         </div>
 
         <div className="p-5 flex flex-col gap-4 overflow-y-auto">
+          {!isPic && (
+            <>
           <div>
             <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
               Kode Alat <span className="text-red-500">*</span>
@@ -365,6 +369,8 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
               </div>
             )}
           </div>
+            </>
+          )}
 
           <div>
             <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
@@ -404,46 +410,46 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
               className={`${inputBase} w-full resize-none`}
             />
           </div>
-        </div>
 
-        <div>
-          <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
-            Foto Alat{" "}
-            <span className="text-gray-400 font-normal">(opsional)</span>
-          </label>
-          <label className="border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-pink-400 transition group">
-            {fotoPreview ? (
-              <div className="relative w-full">
-                <img
-                  src={fotoPreview}
-                  alt="Preview"
-                  onError={() => setFotoPreview(null)}
-                  className="w-full h-36 rounded-lg object-cover border border-gray-200"
-                />
-                <button
-                  type="button"
-                  onClick={handleRemoveFoto}
-                  className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full p-0.5 transition shadow"
-                >
-                  <Icon icon="mdi:close" width={13} />
-                </button>
-                <p className="text-[10px] text-gray-400 mt-2">Klik untuk ganti foto</p>
-              </div>
-            ) : (
-              <>
-                <Icon icon="mdi:cloud-upload-outline" className="text-3xl text-gray-300 group-hover:text-pink-400 mb-2 transition" />
-                <p className="text-[12px] text-gray-500">Klik untuk upload foto</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">PNG / JPG, maks 2MB</p>
-              </>
-            )}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/jpg"
-              onChange={handleFotoChange}
-              className="hidden"
-            />
-          </label>
-          {errors.foto && <p className={errorText}>{errors.foto}</p>}
+          <div>
+            <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
+              Foto Alat{" "}
+              <span className="text-gray-400 font-normal">(opsional)</span>
+            </label>
+            <label className="border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-pink-400 transition group">
+              {fotoPreview ? (
+                <div className="relative w-full">
+                  <img
+                    src={fotoPreview}
+                    alt="Preview"
+                    onError={() => setFotoPreview(null)}
+                    className="w-full h-36 rounded-lg object-cover border border-gray-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRemoveFoto}
+                    className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full p-0.5 transition shadow"
+                  >
+                    <Icon icon="mdi:close" width={13} />
+                  </button>
+                  <p className="text-[10px] text-gray-400 mt-2">Klik untuk ganti foto</p>
+                </div>
+              ) : (
+                <>
+                  <Icon icon="mdi:cloud-upload-outline" className="text-3xl text-gray-300 group-hover:text-pink-400 mb-2 transition" />
+                  <p className="text-[12px] text-gray-500">Klik untuk upload foto</p>
+                  <p className="text-[10px] text-gray-400 mt-0.5">PNG / JPG, maks 2MB</p>
+                </>
+              )}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/jpg"
+                onChange={handleFotoChange}
+                className="hidden"
+              />
+            </label>
+            {errors.foto && <p className={errorText}>{errors.foto}</p>}
+          </div>
         </div>
 
         <div className="px-5 py-4 flex gap-2 border-t border-gray-100 shrink-0">
@@ -494,16 +500,21 @@ const KelolaPeralatan = () => {
     axiosClient
       .get("/get-alat")
       .then(({ data }) => {
-        const mapped = data.data.map((item) => ({
-          id:              item.id,
-          kode:            item.kode_alat,
-          name:            item.name_alat,
-          deskripsi:       item.deskripsi_alat,
-          status:          item.status_alat,
-          pic:             item.pic ?? "-",
-          id_number_pic: item.id_number_pic != null ? String(item.id_number_pic) : "",
-          foto:            item.path_foto ?? null,
-        }));
+        const mapped = data.data.map((item) => {
+          const status = (item.equipment_status ?? item.status_alat ?? "").toLowerCase();
+          return {
+            id: item.equipment_id ?? item.id,
+            kode: item.equipment_code ?? item.kode_alat ?? "",
+            name: item.equipment_name ?? item.name_alat ?? "",
+            deskripsi: item.equipment_description ?? item.deskripsi_alat ?? "",
+            status: status === "available" ? "tersedia" : status,
+            pic: item.pic ?? "-",
+            id_number_pic: (item.pic_id_number ?? item.id_number_pic) != null
+              ? String(item.pic_id_number ?? item.id_number_pic)
+              : "",
+            foto: item.photo_path ?? item.path_foto ?? null,
+          };
+        });
         setAlat(mapped);
       })
       .catch((err) => {
@@ -519,11 +530,16 @@ const KelolaPeralatan = () => {
 
   const handleSave = (formData, fotoFile, fotoRemoved = false) => {
     const payload = new FormData();
-    payload.append("equipment_code", formData.kode.trim());
-    payload.append("equipment_name", formData.name.trim());
-    payload.append("equipment_description", formData.deskripsi.trim());
-    payload.append("equipment_status", formData.status === "tersedia" ? "available" : formData.status);
-    payload.append("pic_id_number", formData.id_number_pic || "");
+    if (isPic && editData) {
+      payload.append("equipment_description", formData.deskripsi.trim());
+      payload.append("equipment_status", formData.status === "tersedia" ? "available" : formData.status);
+    } else {
+      payload.append("equipment_code", formData.kode.trim());
+      payload.append("equipment_name", formData.name.trim());
+      payload.append("equipment_description", formData.deskripsi.trim());
+      payload.append("equipment_status", formData.status === "tersedia" ? "available" : formData.status);
+      payload.append("pic_id_number", formData.id_number_pic || "");
+    }
     if (fotoFile) {
       payload.append("foto", fotoFile);
     } else if (editData && fotoRemoved) {
@@ -591,8 +607,8 @@ const KelolaPeralatan = () => {
 
   const filtered = alat.filter(
     (a) =>
-      a.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      a.kode.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (a.name ?? "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (a.kode ?? "").toLowerCase().includes(searchQuery.toLowerCase()) ||
       (a.pic ?? "").toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -629,13 +645,15 @@ const KelolaPeralatan = () => {
               Lihat dan kelola seluruh alat yang dapat dipinjam dalam sistem
             </p>
           </div>
-          <button
-            onClick={() => setShowModal(true)}
-            className={`self-start sm:self-auto flex items-center gap-2 ${isPic ? "bg-[#EA6A0A] hover:bg-[#D85F08]" : "bg-orange-400 hover:bg-orange-500"} text-white px-5 py-2.5 rounded-xl text-[13px] font-semibold transition shadow-md hover:shadow-lg`}
-          >
-            <Icon icon="mdi:plus" width={16} />
-            Tambah Alat
-          </button>
+          {!isPic && (
+            <button
+              onClick={() => setShowModal(true)}
+              className="self-start sm:self-auto flex items-center gap-2 bg-orange-400 hover:bg-orange-500 text-white px-5 py-2.5 rounded-xl text-[13px] font-semibold transition shadow-md hover:shadow-lg"
+            >
+              <Icon icon="mdi:plus" width={16} />
+              Tambah Alat
+            </button>
+          )}
         </div>
 
         {/* STATS */}
@@ -717,6 +735,7 @@ const KelolaPeralatan = () => {
                   alat={item}
                   onEdit={openEdit}
                   onDelete={(a) => setConfirmDelete(a)}
+                  canDelete={!isPic}
                 />
               ))}
             </div>
@@ -804,6 +823,7 @@ const KelolaPeralatan = () => {
           onSave={handleSave}
           editData={editData}
           saving={saving}
+          isPic={isPic}
         />
       )}
 
