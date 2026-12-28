@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\{Alat, Peminjaman};
 use App\Http\Resources\{AlatResource, JadwaRuanganResource};
 use App\Support\MediaUrl;
@@ -36,20 +37,44 @@ class AlatController extends Controller
         }
     }
 
+
     private function normalizeEquipmentRequest(Request $request): void
     {
-        $rawStatus = $request->input('equipment_status');
-        if (is_string($rawStatus) && strtolower(trim($rawStatus)) === 'tersedia') {
-            $request->merge(['equipment_status' => 'available']);
+        $map = [
+            'kode_alat'      => 'equipment_code',
+            'name_alat'      => 'equipment_name',
+            'deskripsi_alat' => 'equipment_description',
+            'status_alat'    => 'equipment_status',
+            'id_number_pic'  => 'pic_id_number',
+        ];
+
+        $merged = [];
+        foreach ($map as $legacy => $canonical) {
+            if (!$request->has($canonical) && $request->has($legacy)) {
+                $merged[$canonical] = $request->input($legacy);
+            }
         }
-        if ($request->has('pic_id_number') && trim((string) $request->input('pic_id_number')) === '') {
-            $request->merge(['pic_id_number' => null]);
+
+        $rawStatus = $merged['equipment_status'] ?? $request->input('equipment_status');
+        if (is_string($rawStatus)) {
+            $normalized = strtolower(trim($rawStatus));
+            $merged['equipment_status'] = $normalized === 'tersedia' ? 'available' : $normalized;
+        }
+
+        $rawPic = $merged['pic_id_number'] ?? $request->input('pic_id_number');
+        if (($request->has('pic_id_number') || array_key_exists('pic_id_number', $merged)) && trim((string) $rawPic) === '') {
+            $merged['pic_id_number'] = null;
+        }
+
+        if ($merged !== []) {
+            $request->merge($merged);
         }
     }
 
     public function store(Request $request)
     {
         $this->ensureAdmin($request);
+
         $this->normalizeEquipmentRequest($request);
 
         $validated = $request->validate([
@@ -57,12 +82,16 @@ class AlatController extends Controller
             'equipment_name'        => 'required|string|max:255',
             'equipment_description' => 'nullable|string',
             'equipment_status'      => 'required|in:available,maintenance',
-            'pic_id_number'         => 'nullable|exists:users,id_number',
+            'pic_id_number'         => [
+                'nullable',
+                Rule::exists('users', 'id_number')->whereIn('role', ['lecturer', 'pic']),
+            ],
             'foto'                  => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ], [
-            'foto.image' => 'File foto alat harus berupa gambar.',
-            'foto.mimes' => 'Format foto alat harus JPG, JPEG, atau PNG.',
-            'foto.max'   => 'Ukuran foto alat maksimal 2 MB.',
+            'pic_id_number.exists' => 'PIC yang dipilih harus merupakan dosen atau PIC terdaftar.',
+            'foto.image'           => 'File foto alat harus berupa gambar.',
+            'foto.mimes'           => 'Format foto alat harus JPG, JPEG, atau PNG.',
+            'foto.max'             => 'Ukuran foto alat maksimal 2 MB.',
         ]);
 
         if ($request->hasFile('foto')) {
@@ -80,10 +109,30 @@ class AlatController extends Controller
 
     public function update(Request $request, $id)
     {
-        $this->ensureCanManageEquipment($request);
-        $this->normalizeEquipmentRequest($request);
+        $user = $request->user();
+        if (!$user || (!$user->isAdmin() && !$user->isPic())) {
+            abort(403, 'Anda tidak memiliki izin mengubah data peralatan.');
+        }
 
         $alat = Alat::findOrFail($id);
+        $this->normalizeEquipmentRequest($request);
+
+        if ($user->isPic()) {
+            if (!in_array($request->equipment_status, ['available', 'maintenance'], true)) {
+                abort(403, 'PIC hanya dapat mengubah status peralatan ke Tersedia atau Maintenance.');
+            }
+
+            $validated = $request->validate([
+                'equipment_status' => 'required|in:available,maintenance',
+            ]);
+
+            $alat->update(['equipment_status' => $validated['equipment_status']]);
+
+            return response()->json([
+                'message' => 'Equipment status updated',
+                'data'    => new AlatResource($alat->fresh('picUser')),
+            ]);
+        }
 
         $rules = $request->user()->isPic()
             ? [
@@ -97,14 +146,18 @@ class AlatController extends Controller
                 'equipment_name'        => 'required|string|max:255',
                 'equipment_description' => 'nullable|string',
                 'equipment_status'      => 'required|in:available,maintenance',
-                'pic_id_number'         => 'nullable|exists:users,id_number',
+                'pic_id_number'         => [
+                    'nullable',
+                    Rule::exists('users', 'id_number')->whereIn('role', ['lecturer', 'pic']),
+                ],
                 'foto'                  => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             ];
 
         $validated = $request->validate($rules, [
-            'foto.image' => 'File foto alat harus berupa gambar.',
-            'foto.mimes' => 'Format foto alat harus JPG, JPEG, atau PNG.',
-            'foto.max'   => 'Ukuran foto alat maksimal 2 MB.',
+            'pic_id_number.exists' => 'PIC yang dipilih harus merupakan dosen atau PIC terdaftar.',
+            'foto.image'           => 'File foto alat harus berupa gambar.',
+            'foto.mimes'           => 'Format foto alat harus JPG, JPEG, atau PNG.',
+            'foto.max'             => 'Ukuran foto alat maksimal 2 MB.',
         ]);
 
         if ($request->hasFile('foto')) {

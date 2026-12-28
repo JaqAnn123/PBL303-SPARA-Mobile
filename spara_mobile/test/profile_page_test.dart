@@ -130,4 +130,34 @@ void main() {
     expect(find.text('Ganti'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('profile avatar opens camera/gallery options and zoomable viewer', (
+    WidgetTester tester,
+  ) async {
+    await _openProfile(tester);
+
+    await tester.tap(find.byKey(const Key('profile-avatar')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('profile-photo-view')), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-photo-camera')), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-photo-gallery')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('profile-photo-view')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('profile-photo-interactive-viewer')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('profile-photo-close')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('profile-photo-interactive-viewer')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

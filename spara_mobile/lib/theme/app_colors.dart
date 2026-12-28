@@ -25,6 +25,7 @@ class AppColors {
   );
 
   static const Color backgroundWhite = Color(0xFFFBF7EE);
+  static const Color pageBackground  = Color(0xFFF5F4EE);
   static const Color cardBackground  = Colors.white;
 
   static const Color textDark  = Color(0xFF202B2D);

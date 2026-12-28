@@ -20,18 +20,29 @@ class AlatSeeder extends Seeder
         ];
 
         foreach ($equipment as $item) {
-            DB::table('equipment')->updateOrInsert(
-                ['equipment_code' => $item['equipment_code']],
-                [
-                    'equipment_name'        => $item['equipment_name'],
-                    'equipment_description' => $item['equipment_description'],
-                    'equipment_status'      => $item['equipment_status'],
-                    'pic_id_number'         => $item['pic_id_number'],
-                    'photo_path'            => null,
-                    'created_at'            => now(),
-                    'updated_at'            => now(),
-                ]
-            );
+            $payload = [
+                'equipment_name'        => $item['equipment_name'],
+                'equipment_description' => $item['equipment_description'],
+                'equipment_status'      => $item['equipment_status'],
+                'pic_id_number'         => $item['pic_id_number'],
+                'updated_at'            => now(),
+            ];
+
+            $exists = DB::table('equipment')
+                ->where('equipment_code', $item['equipment_code'])
+                ->exists();
+
+            if ($exists) {
+                DB::table('equipment')
+                    ->where('equipment_code', $item['equipment_code'])
+                    ->update($payload);
+            } else {
+                DB::table('equipment')->insert(array_merge($payload, [
+                    'equipment_code' => $item['equipment_code'],
+                    'photo_path'     => null,
+                    'created_at'     => now(),
+                ]));
+            }
         }
     }
 }

@@ -36,6 +36,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   String? _jurusan;
   String? _prodi;
+  Map<String, String> _fieldErrors = {};
 
   List<String> get _jurusanList => _prodiByJurusan.keys.toList();
   List<String> get _prodiList => _jurusan == null
@@ -181,7 +182,10 @@ class _RegisterPageState extends State<RegisterPage> {
       return;
     }
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _fieldErrors = {};
+    });
     try {
       await SparaApi.instance.register(
         idNumber: _nimController.text.trim(),
@@ -200,7 +204,26 @@ class _RegisterPageState extends State<RegisterPage> {
       _goToLogin();
     } on ApiException catch (e) {
       if (!mounted) return;
-      AppFeedback.showError(context, 'Pendaftaran gagal: ${e.message}');
+      final serverErrors = <String, String>{};
+      e.errors?.forEach((key, messages) {
+        if (messages.isNotEmpty) {
+          serverErrors[key] = messages.first;
+        }
+      });
+      const pageOneKeys = {'name', 'email', 'phone_number', 'study_program_id'};
+      final hasPageOneError = serverErrors.keys.any(pageOneKeys.contains);
+      setState(() {
+        _fieldErrors = serverErrors;
+        if (hasPageOneError) {
+          _currentPage = 0;
+        }
+      });
+      AppFeedback.showError(
+        context,
+        serverErrors.isNotEmpty
+            ? serverErrors.values.first
+            : 'Pendaftaran gagal: ${e.message}',
+      );
     } catch (_) {
       if (!mounted) return;
       AppFeedback.showError(
@@ -349,9 +372,11 @@ class _RegisterPageState extends State<RegisterPage> {
         textCapitalization: TextCapitalization.words,
         textInputAction: TextInputAction.next,
         validator: _requiredFieldValidator,
+        onChanged: (_) => _clearFieldError('name'),
         decoration: AuthUi.inputDecoration(
           hint: 'Masukkan nama anda',
           prefixIcon: Icons.person_outline_rounded,
+          errorText: _fieldErrors['name'],
         ),
       ),
       const SizedBox(height: 14),
@@ -361,6 +386,7 @@ class _RegisterPageState extends State<RegisterPage> {
         controller: _emailController,
         keyboardType: TextInputType.emailAddress,
         textInputAction: TextInputAction.next,
+        onChanged: (_) => _clearFieldError('email'),
         validator: (value) {
           final requiredMsg = _requiredFieldValidator(value);
           if (requiredMsg != null) return requiredMsg;
@@ -373,6 +399,7 @@ class _RegisterPageState extends State<RegisterPage> {
         decoration: AuthUi.inputDecoration(
           hint: 'Masukkan email anda',
           prefixIcon: Icons.mail_outline_rounded,
+          errorText: _fieldErrors['email'],
         ),
       ),
       const SizedBox(height: 14),
@@ -382,6 +409,7 @@ class _RegisterPageState extends State<RegisterPage> {
         controller: _phoneController,
         keyboardType: TextInputType.phone,
         textInputAction: TextInputAction.next,
+        onChanged: (_) => _clearFieldError('phone_number'),
         validator: (value) {
           final requiredMsg = _requiredFieldValidator(value);
           if (requiredMsg != null) return requiredMsg;
@@ -393,6 +421,7 @@ class _RegisterPageState extends State<RegisterPage> {
         decoration: AuthUi.inputDecoration(
           hint: 'Masukkan nomor telepon anda',
           prefixIcon: Icons.phone_outlined,
+          errorText: _fieldErrors['phone_number'],
         ),
       ),
       const SizedBox(height: 14),
@@ -441,7 +470,13 @@ class _RegisterPageState extends State<RegisterPage> {
             : 'Pilih program studi anda',
         prefixIcon: Icons.menu_book_outlined,
         items: _prodiList,
-        onChanged: _jurusan == null ? null : (v) => setState(() => _prodi = v),
+        errorText: _fieldErrors['study_program_id'],
+        onChanged: _jurusan == null
+            ? null
+            : (v) => setState(() {
+                _prodi = v;
+                _fieldErrors.remove('study_program_id');
+              }),
       ),
     ];
   }
@@ -454,10 +489,12 @@ class _RegisterPageState extends State<RegisterPage> {
         controller: _nimController,
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.next,
+        onChanged: (_) => _clearFieldError('id_number'),
         validator: _requiredFieldValidator,
         decoration: AuthUi.inputDecoration(
           hint: 'Masukkan nomor induk anda',
           prefixIcon: Icons.badge_outlined,
+          errorText: _fieldErrors['id_number'],
         ),
       ),
       const SizedBox(height: 14),
@@ -467,6 +504,7 @@ class _RegisterPageState extends State<RegisterPage> {
         controller: _passwordController,
         obscureText: _obscurePassword,
         textInputAction: TextInputAction.next,
+        onChanged: (_) => _clearFieldError('password'),
         validator: (value) {
           final requiredMsg = _requiredFieldValidator(value);
           if (requiredMsg != null) return requiredMsg;
@@ -478,6 +516,7 @@ class _RegisterPageState extends State<RegisterPage> {
         decoration: AuthUi.inputDecoration(
           hint: 'Minimal 8 karakter',
           prefixIcon: Icons.lock_outline_rounded,
+          errorText: _fieldErrors['password'],
           suffix: _visibilityButton(
             obscure: _obscurePassword,
             onPressed: () =>
@@ -492,6 +531,7 @@ class _RegisterPageState extends State<RegisterPage> {
         controller: _confirmController,
         obscureText: _obscureConfirm,
         textInputAction: TextInputAction.done,
+        onChanged: (_) => _clearFieldError('password_confirmation'),
         validator: (value) {
           final requiredMsg = _requiredFieldValidator(value);
           if (requiredMsg != null) return requiredMsg;
@@ -503,6 +543,7 @@ class _RegisterPageState extends State<RegisterPage> {
         decoration: AuthUi.inputDecoration(
           hint: 'Ulangi kata sandi anda',
           prefixIcon: Icons.lock_reset_rounded,
+          errorText: _fieldErrors['password_confirmation'],
           suffix: _visibilityButton(
             obscure: _obscureConfirm,
             onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
@@ -641,6 +682,12 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
+  void _clearFieldError(String key) {
+    if (_fieldErrors.containsKey(key)) {
+      setState(() => _fieldErrors.remove(key));
+    }
+  }
+
   Widget _dropdown({
     Key? key,
     required String? value,
@@ -648,6 +695,7 @@ class _RegisterPageState extends State<RegisterPage> {
     required IconData prefixIcon,
     required List<String> items,
     required ValueChanged<String?>? onChanged,
+    String? errorText,
   }) {
     return DropdownButtonFormField<String>(
       key: key,
@@ -657,7 +705,11 @@ class _RegisterPageState extends State<RegisterPage> {
         Icons.keyboard_arrow_down_rounded,
         color: AppColors.primary,
       ),
-      decoration: AuthUi.inputDecoration(hint: hint, prefixIcon: prefixIcon),
+      decoration: AuthUi.inputDecoration(
+        hint: hint,
+        prefixIcon: prefixIcon,
+        errorText: errorText,
+      ),
       validator: (selectedValue) {
         if (selectedValue == null || selectedValue.isEmpty) {
           return _requiredFieldMessage;

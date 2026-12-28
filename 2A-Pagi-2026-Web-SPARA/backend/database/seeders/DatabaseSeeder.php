@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
             GedungSeeder::class,
             PicSeeder::class,
             LecturerSeeder::class,
-            mahasiswaSeeder::class,
+            MahasiswaSeeder::class,
             PegawaiSbumSeeder::class,
             AlatSeeder::class,
             RuanganSeeder::class,

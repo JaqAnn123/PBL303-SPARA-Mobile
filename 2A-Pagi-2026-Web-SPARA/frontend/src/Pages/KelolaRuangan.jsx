@@ -306,11 +306,13 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
     }
 
     if (!form.kode_ruangan.trim())  e.kode_ruangan   = "Kode ruangan wajib diisi.";
-    if (!form.name_ruangan.trim())  e.name_ruangan   = "name ruangan wajib diisi.";
+    if (!form.name_ruangan.trim())  e.name_ruangan   = "Nama ruangan wajib diisi.";
     if (!form.id_gedung)            e.id_gedung      = "Gedung wajib dipilih.";
     if (!form.nomor_lantai)         e.nomor_lantai   = "Lantai wajib dipilih.";
     if (!form.kapasitas)            e.kapasitas      = "Kapasitas wajib diisi.";
-    if (!form.fasilitas.trim())     e.fasilitas      = "Fasilitas wajib diisi.";
+    if (!form.fasilitas.split(",").some((item) => item.trim())) {
+      e.fasilitas = "Minimal harus ada 1 fasilitas ruangan.";
+    }
     if (!form.id_number_pic)      e.id_number_pic = "PIC wajib dipilih.";
     if (!form.status_ruangan)       e.status_ruangan = "Status wajib dipilih.";
     return e;
@@ -362,10 +364,10 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
                 {errors.kode_ruangan && <p className={errorText}>{errors.kode_ruangan}</p>}
               </div>
 
-              {/* name Ruangan */}
+              {/* Nama Ruangan */}
               <div>
                 <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
-                  name Ruangan <span className="text-red-500">*</span>
+                  Nama Ruangan <span className="text-red-500">*</span>
                 </label>
                 <input
                   name="name_ruangan" value={form.name_ruangan} onChange={handleChange}

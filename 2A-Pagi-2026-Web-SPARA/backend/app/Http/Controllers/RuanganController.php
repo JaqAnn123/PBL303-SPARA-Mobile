@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\{Rule, ValidationException};
 use App\Models\{Peminjaman, Ruangan, Gedungs, Lantai, User};
 use App\Http\Resources\{RuanganResource, JadwaRuanganResource};
 use App\Support\MediaUrl;
@@ -98,6 +99,22 @@ class RuanganController extends Controller
         }
     }
 
+    private function parseFacilities(string $raw): array
+    {
+        $items = array_values(array_filter(
+            array_map('trim', explode(',', $raw)),
+            fn (string $item) => $item !== ''
+        ));
+
+        if ($items === []) {
+            throw ValidationException::withMessages([
+                'facilities' => ['Minimal harus ada 1 fasilitas ruangan yang valid.'],
+            ]);
+        }
+
+        return $items;
+    }
+
     public function store(Request $request)
     {
         if (!$request->user()?->isAdmin()) {
@@ -115,30 +132,34 @@ class RuanganController extends Controller
             'room_status'      => 'required|in:available,maintenance,unavailable',
             'floor_number'     => 'required|exists:floors,floor_number',
             'building_id'      => 'required|exists:buildings,building_id',
-            'pic_id_number'    => 'required|exists:users,id_number',
+            'pic_id_number'    => [
+                'required',
+                Rule::exists('users', 'id_number')->whereIn('role', ['lecturer', 'pic']),
+            ],
             'foto'             => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ], [
-            'foto.image' => 'File foto ruangan harus berupa gambar.',
-            'foto.mimes' => 'Format foto ruangan harus JPG, JPEG, atau PNG.',
-            'foto.max'   => 'Ukuran foto ruangan maksimal 2 MB.',
+            'pic_id_number.exists' => 'PIC yang dipilih harus merupakan dosen atau PIC terdaftar.',
+            'foto.image'           => 'File foto ruangan harus berupa gambar.',
+            'foto.mimes'           => 'Format foto ruangan harus JPG, JPEG, atau PNG.',
+            'foto.max'             => 'Ukuran foto ruangan maksimal 2 MB.',
         ]);
+
+        $facilityItems = $this->parseFacilities($validated['facilities']);
+        unset($validated['facilities'], $validated['foto']);
 
         if ($request->hasFile('foto')) {
             $validated['photo_path'] = $request->file('foto')->store('ruangan', 'public');
         } else {
             $validated['photo_path'] = MediaUrl::ROOM_DEFAULT_PLACEHOLDER;
         }
-        unset($validated['foto']);
 
-        $facilitiesRaw = $validated['facilities'];
-        unset($validated['facilities']);
-
-        $ruangan = Ruangan::create($validated);
-
-        $items = array_filter(array_map('trim', explode(',', $facilitiesRaw)));
-        foreach ($items as $item) {
-            $ruangan->facilities()->create(['facility_name' => $item]);
-        }
+        $ruangan = DB::transaction(function () use ($validated, $facilityItems) {
+            $room = Ruangan::create($validated);
+            foreach ($facilityItems as $item) {
+                $room->facilities()->create(['facility_name' => $item]);
+            }
+            return $room;
+        });
 
         $ruangan->load(['building', 'picUser', 'facilities']);
 
@@ -196,13 +217,20 @@ class RuanganController extends Controller
             'room_status'      => 'required|in:available,maintenance,unavailable',
             'floor_number'     => 'required|exists:floors,floor_number',
             'building_id'      => 'required|exists:buildings,building_id',
-            'pic_id_number'    => 'required|exists:users,id_number',
+            'pic_id_number'    => [
+                'required',
+                Rule::exists('users', 'id_number')->whereIn('role', ['lecturer', 'pic']),
+            ],
             'foto'             => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ], [
-            'foto.image' => 'File foto ruangan harus berupa gambar.',
-            'foto.mimes' => 'Format foto ruangan harus JPG, JPEG, atau PNG.',
-            'foto.max'   => 'Ukuran foto ruangan maksimal 2 MB.',
+            'pic_id_number.exists' => 'PIC yang dipilih harus merupakan dosen atau PIC terdaftar.',
+            'foto.image'           => 'File foto ruangan harus berupa gambar.',
+            'foto.mimes'           => 'Format foto ruangan harus JPG, JPEG, atau PNG.',
+            'foto.max'             => 'Ukuran foto ruangan maksimal 2 MB.',
         ]);
+
+        $facilityItems = $this->parseFacilities($validated['facilities']);
+        unset($validated['facilities'], $validated['foto']);
 
         if ($request->hasFile('foto')) {
             MediaUrl::deletePublic($ruangan->photo_path, 'ruangan/');
@@ -211,18 +239,14 @@ class RuanganController extends Controller
             MediaUrl::deletePublic($ruangan->photo_path, 'ruangan/');
             $validated['photo_path'] = MediaUrl::ROOM_DEFAULT_PLACEHOLDER;
         }
-        unset($validated['foto']);
 
-        $facilitiesRaw = $validated['facilities'];
-        unset($validated['facilities']);
-
-        $ruangan->update($validated);
-
-        $ruangan->facilities()->delete();
-        $items = array_filter(array_map('trim', explode(',', $facilitiesRaw)));
-        foreach ($items as $item) {
-            $ruangan->facilities()->create(['facility_name' => $item]);
-        }
+        DB::transaction(function () use ($ruangan, $validated, $facilityItems) {
+            $ruangan->update($validated);
+            $ruangan->facilities()->delete();
+            foreach ($facilityItems as $item) {
+                $ruangan->facilities()->create(['facility_name' => $item]);
+            }
+        });
 
         return response()->json([
             'message' => 'Room updated successfully',

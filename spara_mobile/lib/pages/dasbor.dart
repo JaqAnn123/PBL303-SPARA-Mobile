@@ -33,7 +33,7 @@ class DasborPage extends StatefulWidget {
 
 class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
   static const int _itemsPerPage = 3;
-  static const _pageBackground = Color(0xFFFBF2EA);
+  static const _pageBackground = AppColors.pageBackground;
   static const _cardBackground = Color(0xFFFFFAF6);
   static const _cardBorder = Color(0xFFF0E2D6);
   static const _months = [
