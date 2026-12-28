@@ -39,6 +39,11 @@ class SparaApi {
         rethrow;
       }
       final lower = e.message.trim().toLowerCase();
+      if (e.statusCode == 401 &&
+          (lower.startsWith('pengguna tidak ditemukan') ||
+              lower.startsWith('kata sandi salah'))) {
+        rethrow;
+      }
       if (e.statusCode == 401 ||
           lower == 'login gagal' ||
           lower == 'unauthorized' ||
@@ -77,8 +82,8 @@ class SparaApi {
     final rawUser = response['user'];
     if (token.isEmpty || rawUser is! Map) {
       final serverMessage = '${response['message'] ?? ''}'.trim();
-      final detail = serverMessage.isEmpty ||
-              serverMessage.toLowerCase() == 'login gagal'
+      final detail =
+          serverMessage.isEmpty || serverMessage.toLowerCase() == 'login gagal'
           ? 'Nomor Induk atau kata sandi tidak sesuai, atau data pengguna belum lengkap.'
           : serverMessage;
       throw ApiException(detail);
@@ -206,15 +211,20 @@ class SparaApi {
   }
 
   Future<
-    List<({String startTime, String endTime, String activityName, String status})>
-  > getJadwalFasilitas({
+    List<
+      ({String startTime, String endTime, String activityName, String status})
+    >
+  >
+  getJadwalFasilitas({
     required bool isRoom,
     required int id,
     required DateTime date,
   }) async {
     String two(int value) => value.toString().padLeft(2, '0');
     final dateStr = '${date.year}-${two(date.month)}-${two(date.day)}';
-    final path = isRoom ? '/jadwal-ruangan/$id/$dateStr' : '/jadwal-alat/$id/$dateStr';
+    final path = isRoom
+        ? '/jadwal-ruangan/$id/$dateStr'
+        : '/jadwal-alat/$id/$dateStr';
     final response = await _client.get(path);
     return _asList(response)
         .whereType<Map>()
@@ -229,7 +239,8 @@ class SparaApi {
             startTime: shortTime(item['start_time'] ?? item['jam_mulai']),
             endTime: shortTime(item['end_time'] ?? item['jam_selesai']),
             activityName:
-                '${item['activity_name'] ?? item['name_kegiatan'] ?? 'Terjadwal'}'.trim(),
+                '${item['activity_name'] ?? item['name_kegiatan'] ?? 'Terjadwal'}'
+                    .trim(),
             status:
                 '${item['approval_status'] ?? item['status_konfirmasi'] ?? 'pending'}'
                     .trim()

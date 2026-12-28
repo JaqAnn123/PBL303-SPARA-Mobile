@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{DB, Validator};
+use Illuminate\Support\Facades\Validator;
 use App\Models\{Peminjaman, Persetujuan};
 use App\Http\Resources\PeminjamanResource;
 use App\Services\LoanMailService;
@@ -78,10 +78,7 @@ class AdminPeminjamanController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Validasi gagal',
-                'errors'  => $validator->errors(),
-            ], 422);
+            return response()->json(['message' => 'Validation failed', 'errors' => $validator->errors()], 422);
         }
 
         if (!$request->filled('equipment_id') && !$request->filled('room_id')) {
@@ -107,9 +104,8 @@ class AdminPeminjamanController extends Controller
             $allDates[] = $cur->toDateString();
             $cur->addDay();
         }
-
         if (count($allDates) > 30) {
-            return response()->json(['message' => 'Peminjaman maksimal 30 hari sekaligus.'], 422);
+            return response()->json(['message' => 'Maximum loan period is 30 days.'], 422);
         }
 
         if ($request->filled('room_id')) {
@@ -127,6 +123,7 @@ class AdminPeminjamanController extends Controller
                         $q->where('start_time', '<', $request->end_time)
                           ->where('end_time', '>', $request->start_time);
                     })
+                    ->where(fn ($q) => $q->where('start_time', '<', $request->end_time)->where('end_time', '>', $request->start_time))
                     ->exists();
 
                 if ($konflik) {
@@ -152,6 +149,7 @@ class AdminPeminjamanController extends Controller
                         $q->where('start_time', '<', $request->end_time)
                           ->where('end_time', '>', $request->start_time);
                     })
+                    ->where(fn ($q) => $q->where('start_time', '<', $request->end_time)->where('end_time', '>', $request->start_time))
                     ->exists();
 
                 if ($konflik) {
@@ -193,12 +191,12 @@ class AdminPeminjamanController extends Controller
             return $loan;
         });
 
-        $peminjaman->load(['ruangan', 'alat', 'peminjam', 'persetujuans']);
-        app(LoanMailService::class)->sendApproved($peminjaman);
+        $loan->load(['ruangan', 'alat', 'peminjam', 'persetujuans']);
+        app(LoanMailService::class)->sendApproved($loan);
 
         return response()->json([
-            'message'    => 'Peminjaman berhasil dibuat dan langsung disetujui.',
-            'peminjaman' => new PeminjamanResource($peminjaman),
+            'message'    => 'Loan created and approved directly by admin.',
+            'peminjaman' => new PeminjamanResource($loan),
         ], 201);
     }
 
@@ -218,8 +216,8 @@ class AdminPeminjamanController extends Controller
             ->get();
 
         return response()->json([
-            'message' => 'Data peminjaman admin berhasil diambil.',
-            'data'    => PeminjamanResource::collection($riwayat),
+            'message' => 'Admin loan data retrieved.',
+            'data'    => PeminjamanResource::collection($loans),
         ]);
     }
 }

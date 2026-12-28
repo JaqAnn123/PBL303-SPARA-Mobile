@@ -123,15 +123,23 @@ const DashboardPeminjam = ({ isPic = false }) => {
       <div className="grid lg:grid-cols-[3fr_2fr] grid-cols-1 gap-6 mt-8">
         <div className={`${isPic ? "bg-white" : "bg-white"} p-4 rounded-2xl shadow-sm border border-[#E6E0D4]`}>
           <div className="relative z-10">
-            <h3 className={`${isPic ? "text-[#064b45]" : "text-[#1B4F4A]"} pt-12 text-[24px] font-bold`}>
-              Peminjaman yang Diajukan
-            </h3>
-            <button onClick={() => navigate("/riwayat")} className="absolute top-2 right-2 border-2 border-[#126A64] text-[#126A64] px-4 py-1 rounded-xl font-semibold hover:bg-[#126A64] hover:text-white transition duration-300">
-              Lihat Semua
-            </button>
-            <h2 className={`${isPic ? "text-[#64837e]" : "text-[#757575]"} text-[14px] font-normal`}>
-              Beberapa peminjaman yang baru-baru ini diajukan
-            </h2>
+            <div className="flex items-start justify-between gap-4 pt-2 px-2">
+              <div>
+                <h3 className={`${isPic ? "text-[#064b45]" : "text-[#1B4F4A]"} text-[24px] font-bold`}>
+                  Peminjaman yang Diajukan
+                </h3>
+                <h2 className={`${isPic ? "text-[#64837e]" : "text-[#757575]"} text-[14px] font-normal`}>
+                  Beberapa peminjaman yang baru-baru ini diajukan
+                </h2>
+              </div>
+              
+              <button
+                onClick={() => navigate("/riwayat")}
+                className="shrink-0 whitespace-nowrap border-2 border-[#126A64] text-[#126A64] px-4 py-1 rounded-xl font-semibold hover:bg-[#126A64] hover:text-white transition duration-300"
+              >
+                Lihat Semua
+              </button>
+            </div>
 
             <div className={`custom-scroll ${isPic ? "bg-white" : "bg-white"} relative p-4 rounded-2xl mt-4 max-h-[324px] overflow-y-auto pr-3 space-y-3`}>
               {loading ? (

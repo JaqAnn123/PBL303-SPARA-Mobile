@@ -4,11 +4,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{AdminController, AuthController, PeminjamanController, RuanganController, AlatController, KepalaController, NotificationController, ApprovalTokenController, AdminPeminjamanController};
 use App\Models\{Alat, Ruangan, User};
+use Illuminate\Support\Facades\DB;
 // Route::get('/user', function (Request $request) {
 //     return $request->user();
 // })->middleware('auth:sanctum');
 //init untuk auth
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/refresh', [AuthController::class, 'refresh']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::get('/riwayat-debug', [PeminjamanController::class, 'riwayatDebug']);
 
@@ -35,7 +37,7 @@ Route::get('/get-program-studi', function () {
             'sp.study_program_name',
             'd.department_name',
         ])
-        ->map(fn ($program) => [
+        ->map(fn($program) => [
             'study_program_id'   => $program->study_program_id,
             'study_program_name' => $program->study_program_name,
             'department_name'    => $program->department_name ?? 'Lainnya',
@@ -44,12 +46,11 @@ Route::get('/get-program-studi', function () {
     return response()->json(['data' => $programs]);
 });
 
-Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
 Route::middleware('auth:api')->group(function () {
+    Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
     Route::get('/test', [AuthController::class, 'test']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::post('/update-profile-photo', [AuthController::class, 'updateProfilePhoto']);
     Route::post('/update-profile-phone', [AuthController::class, 'updateProfilePhone']);
     Route::post('/update-profile-email', [AuthController::class, 'updateProfileEmail']);
@@ -118,3 +119,6 @@ Route::middleware('auth:api')->group(function () {
         Route::get('/rekap-peminjaman/export-excel', [KepalaController::class, 'exportExcel']);
     });
 });
+
+
+

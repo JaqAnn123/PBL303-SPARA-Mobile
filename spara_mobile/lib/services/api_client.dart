@@ -74,13 +74,17 @@ class ApiClient {
     _token = null;
     _resolvedBaseUrl = null;
     onUnauthorized = null;
+    onTokenRefreshed = null;
+    _refreshFuture = null;
     _http = http.Client();
   }
 
   String? _token;
+  Future<bool>? _refreshFuture;
 
   /// Dipanggil saat permintaan terautentikasi menerima HTTP 401 (token kedaluwarsa/tidak valid).
   VoidCallback? onUnauthorized;
+  Future<void> Function(String token)? onTokenRefreshed;
 
   String? get token => _token;
 
@@ -172,6 +176,32 @@ class ApiClient {
     String path,
     Future<http.Response> Function(Uri uri) request,
   ) async {
+    final requestToken = _token;
+    var response = await _requestWithFallback(path, request);
+    final normalizedPath = path.startsWith('/') ? path.substring(1) : path;
+    final canRefresh = normalizedPath != 'login' && normalizedPath != 'register';
+
+    if (response.statusCode == 401 &&
+        canRefresh &&
+        requestToken != null &&
+        requestToken.isNotEmpty) {
+      if (await _refreshToken(requestToken)) {
+        response = await _requestWithFallback(path, request);
+      }
+    }
+
+    return _decodeResponse(
+      response,
+      notifyUnauthorized: canRefresh &&
+          requestToken != null &&
+          requestToken.isNotEmpty,
+    );
+  }
+
+  Future<http.Response> _requestWithFallback(
+    String path,
+    Future<http.Response> Function(Uri uri) request,
+  ) async {
     final candidates = _candidateBaseUrls;
     http.Response? response;
     Object? lastError;
@@ -198,8 +228,8 @@ class ApiClient {
           (!kIsWeb &&
               defaultTargetPlatform == TargetPlatform.android &&
               _envBaseUrl.isEmpty)
-          ? ' Jika memakai HP via kabel USB, pastikan "adb reverse tcp:8000 tcp:8000" '
-              'sudah dijalankan dan server Laravel aktif di port 8000.'
+          ?           ' Jika memakai HP via kabel USB, pastikan "adb reverse tcp:8000 tcp:8000" '
+          'sudah dijalankan dan server Laravel aktif di port 8000.'
           : '';
       if (lastError is TimeoutException) {
         throw ApiException(
@@ -212,6 +242,70 @@ class ApiClient {
       );
     }
 
+    return response;
+  }
+
+  Future<bool> _refreshToken(String failedToken) async {
+    if (_token != failedToken) {
+      return _token != null && _token!.isNotEmpty;
+    }
+
+    final currentRefresh = _refreshFuture;
+    if (currentRefresh != null) {
+      final refreshed = await currentRefresh;
+      return refreshed || (_token != null && _token != failedToken);
+    }
+
+    final refresh = _performTokenRefresh(failedToken);
+    _refreshFuture = refresh;
+    try {
+      return await refresh;
+    } finally {
+      if (identical(_refreshFuture, refresh)) {
+        _refreshFuture = null;
+      }
+    }
+  }
+
+  Future<bool> _performTokenRefresh(String failedToken) async {
+    final response = await _requestWithFallback(
+      '/refresh',
+      (uri) => _http
+          .post(
+            uri,
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $failedToken',
+            },
+            body: jsonEncode(const <String, dynamic>{}),
+          )
+          .timeout(const Duration(seconds: 20)),
+    );
+
+    if (response.statusCode == 401) return false;
+
+    final decoded = _decodeResponse(response);
+    if (decoded is! Map ||
+        decoded['access_token'] is! String ||
+        (decoded['access_token'] as String).isEmpty) {
+      throw ApiException('Respons refresh token dari server tidak dikenali.');
+    }
+
+    final refreshedToken = decoded['access_token'] as String;
+    if (_token != failedToken) {
+      return _token != null && _token!.isNotEmpty;
+    }
+
+    _token = refreshedToken;
+    await onTokenRefreshed?.call(refreshedToken);
+    return true;
+  }
+
+  dynamic _decodeResponse(
+    http.Response response, {
+    bool notifyUnauthorized = true,
+  }) {
     dynamic decoded;
     final raw = response.body;
     if (raw.isNotEmpty) {
@@ -248,7 +342,10 @@ class ApiClient {
       }
     }
 
-    if (response.statusCode == 401 && _token != null && _token!.isNotEmpty) {
+    if (response.statusCode == 401 &&
+        notifyUnauthorized &&
+        _token != null &&
+        _token!.isNotEmpty) {
       onUnauthorized?.call();
     }
 

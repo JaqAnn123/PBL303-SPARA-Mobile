@@ -28,6 +28,7 @@ class Session {
 
   Future<void> load() async {
     if (_loaded) return;
+    ApiClient.instance.onTokenRefreshed = _persistRefreshedToken;
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString(_tokenKey);
     final rawUser = prefs.getString(_userKey);
@@ -49,6 +50,7 @@ class Session {
   }
 
   Future<void> save({required String token, required AppUser user}) async {
+    ApiClient.instance.onTokenRefreshed = _persistRefreshedToken;
     ApiClient.instance.setToken(token);
     _user = user;
     userListenable.value = user;
@@ -56,6 +58,13 @@ class Session {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenKey, token);
     await prefs.setString(_userKey, jsonEncode(user.toJson()));
+  }
+
+  Future<void> _persistRefreshedToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (ApiClient.instance.token == token) {
+      await prefs.setString(_tokenKey, token);
+    }
   }
 
   /// Kosongkan sesi in-memory tanpa menyentuh storage (khusus test).

@@ -7,44 +7,44 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ListPersetujuanResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
-        $loan = $this->loan;
-        $room = $loan?->ruangan;
-        $equipment = $loan?->alat;
-        $borrower = $loan?->peminjam;
-        $status = [
-            'pending' => 'menunggu',
-            'approved' => 'disetujui',
-            'rejected' => 'ditolak',
-        ][$this->approval_status] ?? $this->approval_status;
-
         return [
-            'id_persetujuan' => $this->id,
-            'name_kegiatan' => $loan?->activity_name,
-            'jenis_kegiatan' => $loan?->activity_type,
-            'hari_tanggal' => $loan?->activity_date?->toDateString(),
-            'jam_mulai' => $loan?->start_time,
-            'jam_selesai' => $loan?->end_time,
-            'id_alat' => $loan?->equipment_id,
-            'id_ruangan' => $loan?->room_id,
-            'kode_alat' => $equipment?->equipment_code,
-            'kode_ruangan' => $room?->room_code,
-            'name_ruangan' => $room?->room_name,
-            'pic' => $room?->picUser?->name ?? $equipment?->picUser?->name,
-            'status_persetujuan' => $status,
-            'peminjam' => $borrower?->name,
-            'email_peminjam' => $borrower?->email,
-            'nomor_telephone_peminjam' => $borrower?->phone_number,
-            'role_peminjam' => $borrower?->role,
-            'keterangan' => $loan?->notes,
-            'penyetuju' => $this->user?->name,
-            'role_penyetuju' => $this->user?->role,
+            'id_persetujuan'   => $this->id,
+            'loan_id'          => $this->loan_id,
+
+            // Loan details
+            'activity_name'    => $this->loan?->activity_name    ?? null,
+            'activity_type'    => $this->loan?->activity_type    ?? null,
+            'activity_date'    => $this->loan?->activity_date?->toDateString() ?? null,
+            'start_time'       => $this->loan?->start_time       ?? null,
+            'end_time'         => $this->loan?->end_time         ?? null,
+
+            // Room / Equipment
+            'equipment_id'     => $this->loan?->equipment_id     ?? null,
+            'room_id'          => $this->loan?->room_id          ?? null,
+            'equipment_code'   => $this->loan?->alat?->equipment_code ?? null,
+            'equipment_name'   => $this->loan?->alat?->equipment_name ?? null,
+            'room_code'        => $this->loan?->ruangan?->room_code   ?? null,
+            'room_name'        => $this->loan?->ruangan?->room_name   ?? null,
+            'pic'              => $this->loan?->ruangan?->picUser?->name
+                               ?? $this->loan?->alat?->picUser?->name
+                               ?? null,
+
+            // Approval
+            'approval_status'  => $this->approval_status,
+            'rejection_reason' => $this->rejection_reason,
+
+            // Borrower
+            'peminjam'         => $this->loan?->peminjam?->name         ?? null,
+            'email_peminjam'   => $this->loan?->peminjam?->email        ?? null,
+            'phone_peminjam'   => $this->loan?->peminjam?->phone_number ?? null,
+            'role_peminjam'    => $this->loan?->peminjam?->role         ?? null,
+            'notes'            => $this->loan?->notes                   ?? null,
+
+            // Approver
+            'approver'         => $this->user?->name  ?? null,
+            'approver_role'    => $this->user?->role  ?? null,
         ];
     }
 }

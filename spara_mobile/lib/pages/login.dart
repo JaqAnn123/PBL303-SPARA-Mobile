@@ -203,7 +203,7 @@ class _LoginPageState extends State<LoginPage> {
                             () => _obscurePassword = !_obscurePassword,
                           ),
                         ),
-                      ),
+                      ).copyWith(errorText: _passwordErrorMessage),
                     ),
                     Align(
                       alignment: Alignment.centerRight,

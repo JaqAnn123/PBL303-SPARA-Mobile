@@ -39,6 +39,63 @@ void main() {
     expect(find.text('Mau pinjam apa hari ini?'), findsNothing);
   });
 
+  testWidgets('unknown-user login error appears below the ID field', (
+    WidgetTester tester,
+  ) async {
+    const message =
+        'Pengguna tidak ditemukan. Periksa kembali Nomor Induk Anda.';
+    ApiClient.instance.httpClient = MockClient((_) async {
+      return http.Response(
+        jsonEncode({'message': message}),
+        401,
+        headers: const {'content-type': 'application/json'},
+      );
+    });
+
+    await tester.pumpWidget(const MaterialApp(home: LoginPage()));
+    await tester.enterText(find.byType(TextFormField).at(0), '19900001');
+    await tester.enterText(find.byType(TextFormField).at(1), 'password');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Masuk ke Akun'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(TextFormField).first,
+        matching: find.text(message),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('login-error-banner')), findsNothing);
+  });
+
+  testWidgets('wrong-password login error appears below the password field', (
+    WidgetTester tester,
+  ) async {
+    const message = 'Kata sandi salah. Silakan coba lagi.';
+    ApiClient.instance.httpClient = MockClient((_) async {
+      return http.Response(
+        jsonEncode({'message': message}),
+        401,
+        headers: const {'content-type': 'application/json'},
+      );
+    });
+
+    await tester.pumpWidget(const MaterialApp(home: LoginPage()));
+    await tester.enterText(find.byType(TextFormField).at(0), '19900001');
+    await tester.enterText(find.byType(TextFormField).at(1), 'wrong');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Masuk ke Akun'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(TextFormField).last,
+        matching: find.text(message),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('login-error-banner')), findsNothing);
+  });
+
   testWidgets('registration requires all first-page fields before continuing', (
     WidgetTester tester,
   ) async {
