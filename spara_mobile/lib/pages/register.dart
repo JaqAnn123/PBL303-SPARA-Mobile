@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import '../services/api_client.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
@@ -382,6 +384,10 @@ class _RegisterPageState extends State<RegisterPage> {
         controller: _phoneController,
         keyboardType: TextInputType.phone,
         textInputAction: TextInputAction.next,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(15),
+        ],
         validator: (value) {
           final requiredMsg = _requiredFieldValidator(value);
           if (requiredMsg != null) return requiredMsg;
@@ -454,6 +460,7 @@ class _RegisterPageState extends State<RegisterPage> {
         controller: _nimController,
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.next,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         validator: _requiredFieldValidator,
         decoration: AuthUi.inputDecoration(
           hint: 'Masukkan nomor induk anda',
