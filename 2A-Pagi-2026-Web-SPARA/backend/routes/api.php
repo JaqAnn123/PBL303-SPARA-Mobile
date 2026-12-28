@@ -47,6 +47,10 @@ Route::get('/get-program-studi', function () {
 });
 
 Route::middleware('auth:api')->group(function () {
+<<<<<<< Updated upstream
+=======
+    
+>>>>>>> Stashed changes
     Route::get('/get-ruangan', [RuanganController::class, 'getRuangan']);
     Route::get('/test', [AuthController::class, 'test']);
     Route::get('/me', [AuthController::class, 'me']);
@@ -122,6 +126,3 @@ Route::middleware('auth:api')->group(function () {
 
 
 
-// routes/api.php  (LAB ONLY)
-
-//

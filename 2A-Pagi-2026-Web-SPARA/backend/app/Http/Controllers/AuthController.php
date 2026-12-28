@@ -2,18 +2,21 @@
 
 namespace App\Http\Controllers;
 
+<<<<<<< Updated upstream
 use App\Models\User;
 use App\Models\Mahasiswa;
+=======
+use App\Models\{User, Mahasiswa};
+>>>>>>> Stashed changes
 use App\Support\MediaUrl;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\{Auth, DB, Hash};
 use Illuminate\Validation\Rule;
 use Tymon\JWTAuth\Exceptions\JWTException;
 
 class AuthController extends Controller
 {
+<<<<<<< Updated upstream
     private function recordLoginAudit(Request $request, string $result, ?User $user = null): void
     {
         $attemptedId = $request->input('id_number');
@@ -36,6 +39,8 @@ class AuthController extends Controller
         ]);
     }
 
+=======
+>>>>>>> Stashed changes
     private function formatProfilePhoto($user, ?Request $request = null)
     {
         if ($user) {
@@ -49,72 +54,88 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $validated = $request->validate([
+<<<<<<< Updated upstream
             'id_number' => 'required|numeric|digits_between:1,20|unique:users,id_number',
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:100|unique:users,email',
             'phone_number' => 'required|string|max:15',
+=======
+            'id_number'        => 'required|numeric|digits_between:1,20|unique:users,id_number',
+            'name'             => 'required|string|max:100',
+            'email'            => 'required|email|max:100|unique:users,email',
+            'phone_number'     => 'required|string|max:15',
+>>>>>>> Stashed changes
             'study_program_id' => 'required|integer|exists:study_programs,study_program_id',
-            'password' => 'required|confirmed|min:8',
+            'password'         => 'required|confirmed|min:8',
         ]);
 
         DB::transaction(function () use ($validated) {
+<<<<<<< Updated upstream
             $user = User::create([
                 'id_number' => $validated['id_number'],
                 'name' => $validated['name'],
                 'email' => $validated['email'],
+=======
+            User::create([
+                'id_number'    => $validated['id_number'],
+                'name'         => $validated['name'],
+                'email'        => $validated['email'],
+>>>>>>> Stashed changes
                 'phone_number' => $validated['phone_number'],
-                'password' => Hash::make($validated['password']),
-                'role' => 'student',
+                'password'     => Hash::make($validated['password']),
+                'role'         => 'student',
             ]);
             
             Mahasiswa::create([
+<<<<<<< Updated upstream
                 'id_number' => $user->id_number,
+=======
+                'id_number'        => $validated['id_number'],
+>>>>>>> Stashed changes
                 'study_program_id' => $validated['study_program_id'],
-                'status' => 'active',
+                'status'           => 'active',
             ]);
         });
 
-        return response()->json([
-            'message' => 'Register berhasil',
-        ], 201);
+        return response()->json(['message' => 'Register successful'], 201);
     }
 
     public function login(Request $request)
     {
         $credentials = [
             'id_number' => $request->id_number,
-            'password' => $request->password
+            'password'  => $request->password,
         ];
 
         if (!$token = auth()->attempt($credentials)) {
-            $this->recordLoginAudit($request, 'FAILURE');
-
-            return response()->json([
-                'message' => 'Login gagal',
-               
-
-            ], 401);
+            return response()->json(['message' => 'Login failed'], 401);
         }
 
+<<<<<<< Updated upstream
         // ambil data user yang login
         $user = auth()->user();
         
         $this->recordLoginAudit($request, 'SUCCESS', $user);
         $user = $this->formatProfilePhoto($user, $request);
 
+=======
+        $user = $this->formatProfilePhoto(auth()->user(), $request);
+>>>>>>> Stashed changes
         return $this->respondWithToken($token, $user);
     }
+
     protected function respondWithToken($token, $user)
     {
         return response()->json([
-            'message' => 'Login berhasil',
-            'user' => $user,
+            'message'      => 'Login successful',
+            'user'         => $user,
             'access_token' => $token,
-            'token_type' => 'bearer',
-            'expires_in' => auth()->factory()->getTTL() * 60
+            'token_type'   => 'bearer',
+            'expires_in'   => auth()->factory()->getTTL() * 60,
         ]);
     }
 
+<<<<<<< Updated upstream
     public function refresh(Request $request)
     {
         try {
@@ -139,105 +160,63 @@ class AuthController extends Controller
         );
     }
 
+=======
+>>>>>>> Stashed changes
     public function me(Request $request)
     {
-        $user = auth()->user();
-        $user = $this->formatProfilePhoto($user, $request);
-
-
-        return response()->json([
-            'user' => $user
-        ],200);
+        $user = $this->formatProfilePhoto(auth()->user(), $request);
+        return response()->json(['user' => $user], 200);
     }
+
     public function logout()
     {
         auth()->logout();
-        return response()->json([
-            'message' => 'Logout berhasil'
-        ],200);
+        return response()->json(['message' => 'Logout successful'], 200);
     }
-    public function test(){
 
-        return response()->json([
-            'test' => 'berhasil test'
-        ],200);
+    public function refresh()
+    {
+        return $this->respondWithToken(auth()->refresh(), auth()->user());
     }
+
+    public function test()
+    {
+        return response()->json(['test' => 'success'], 200);
+    }
+
     public function updateProfilePhoto(Request $request)
     {
         $request->validate([
             'profile_picture' => 'required|image|mimes:jpg,jpeg,png|max:2048',
-        ], [
-            'profile_picture.required' => 'Pilih file foto profil terlebih dahulu.',
-            'profile_picture.image'    => 'File foto profil harus berupa gambar.',
-            'profile_picture.mimes'    => 'Format foto profil harus JPG, JPEG, atau PNG.',
-            'profile_picture.max'      => 'Ukuran foto profil maksimal 2 MB.',
         ]);
 
-        $user = auth()->user();
-
-        // Ambil path asli dari DB
+        $user    = auth()->user();
         $oldPath = $user->getRawOriginal('profile_picture') ?: $user->profile_picture;
         MediaUrl::deletePublic($oldPath, 'profile_picture/');
 
-        // simpan foto baru ke folder storage/profile_picture
-        $path = $request->file('profile_picture')->store('profile_picture', 'public');
-
-        // update path ke database
+        $path                  = $request->file('profile_picture')->store('profile_picture', 'public');
         $user->profile_picture = $path;
         $user->save();
 
         return response()->json([
-            'message' => 'Foto profil berhasil diperbarui',
-            'user' => $this->formatProfilePhoto($user->fresh(), $request),
+            'message' => 'Profile photo updated',
+            'user'    => $this->formatProfilePhoto($user->fresh(), $request),
         ]);
     }
+
     public function updateProfilePhone(Request $request)
     {
-        // 1. Validasi input
         $request->validate([
             'phone_number' => 'required|numeric|digits_between:10,15',
-        ], [
-            'phone_number.required' => 'Nomor telepon tidak boleh kosong.',
-            'phone_number.numeric' => 'Nomor telepon harus berupa angka.',
-            'phone_number.digits_between' => 'Nomor telepon harus di antara 10 sampai 15 digit.',
         ]);
 
-        // Ambil data user 
-        $user = auth()->user();
-
-        // 3. Update nomor telepon di database
+        $user               = auth()->user();
         $user->phone_number = $request->phone_number;
         $user->save();
 
         return response()->json([
-            'message' => 'Nomor telepon berhasil diperbarui',
-            'user' => $this->formatProfilePhoto($user),
-        ], 200);
-    }
-
-    public function updateProfileEmail(Request $request)
-    {
-        $user = auth()->user();
-
-        $request->validate([
-            'email' => [
-                'required',
-                'email',
-                'max:100',
-                Rule::unique('users', 'email')->ignore($user->id_number, 'id_number'),
-            ],
-        ], [
-            'email.required' => 'Email tidak boleh kosong.',
-            'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email sudah digunakan oleh akun lain.',
-        ]);
-
-        $user->email = $request->email;
-        $user->save();
-
-        return response()->json([
-            'message' => 'Email berhasil diperbarui.',
-            'user' => $this->formatProfilePhoto($user),
+            'message' => 'Phone number updated',
+            'user'    => $this->formatProfilePhoto($user),
         ], 200);
     }
 
@@ -245,22 +224,17 @@ class AuthController extends Controller
     {
         $request->validate([
             'current_password' => 'required',
-            'password' => 'required|confirmed|min:8',
+            'password'         => 'required|confirmed|min:8',
         ]);
 
         $user = auth()->user();
-
         if (!Hash::check($request->current_password, $user->password)) {
-            return response()->json([
-                'message' => 'Password lama tidak sesuai.'
-            ], 422);
+            return response()->json(['message' => 'Current password is incorrect.'], 422);
         }
 
         $user->password = Hash::make($request->password);
         $user->save();
 
-        return response()->json([
-            'message' => 'Password berhasil diperbarui.'
-        ], 200);
+        return response()->json(['message' => 'Password updated successfully.'], 200);
     }
 }

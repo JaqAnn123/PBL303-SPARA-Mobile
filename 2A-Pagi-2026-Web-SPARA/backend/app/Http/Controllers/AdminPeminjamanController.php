@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{DB, Validator};
+use Illuminate\Support\Facades\Validator;
 use App\Models\{Peminjaman, Persetujuan};
 use App\Http\Resources\PeminjamanResource;
 use App\Services\LoanMailService;
@@ -12,166 +12,132 @@ use App\Services\LoanMailService;
 class AdminPeminjamanController extends Controller
 {
     /**
-     * POST /api/admin/peminjaman
-     *
-     * Admin membuat peminjaman yang langsung berstatus "disetujui"
-     * tanpa melalui alur persetujuan bertahap.
-     * Hanya bisa diakses oleh role admin.
+     * POST /api/booking-admin
+     * Admin creates a loan that is immediately approved.
      */
     public function store(Request $request)
     {
-        // Pastikan hanya admin
         if ($request->user()->role !== 'admin') {
-            return response()->json(['message' => 'Hanya admin yang dapat menggunakan fitur ini.'], 403);
+            return response()->json(['message' => 'Only admin can use this feature.'], 403);
         }
 
         $validator = Validator::make($request->all(), [
-            'name_kegiatan'   => 'required|string|max:255',
-            'jenis_kegiatan'  => 'required|in:akademik,non-akademik',
-            'hari_tanggal'    => 'required|date',
-            'tanggal_mulai'   => 'nullable|date',
-            'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
-            'jam_mulai'       => 'required|date_format:H:i',
-            'jam_selesai'     => 'required|date_format:H:i|after:jam_mulai',
-            'keterangan'      => 'nullable|string',
-            'id_alat'         => 'nullable|exists:alats,id_alat',
-            'id_ruangan'      => 'nullable|exists:ruangans,id_ruangan',
+            'activity_name'  => 'required|string|max:255',
+            'activity_type'  => 'required|in:academic,non-academic',
+            'activity_date'  => 'required|date',
+            'start_date'     => 'nullable|date',
+            'end_date'       => 'nullable|date|after_or_equal:start_date',
+            'start_time'     => 'required|date_format:H:i',
+            'end_time'       => 'required|date_format:H:i|after:start_time',
+            'notes'          => 'nullable|string',
+            'equipment_id'   => 'nullable|exists:equipment,equipment_id',
+            'room_id'        => 'nullable|exists:rooms,room_id',
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Validasi gagal',
-                'errors'  => $validator->errors(),
-            ], 422);
+            return response()->json(['message' => 'Validation failed', 'errors' => $validator->errors()], 422);
         }
 
-        // Wajib salah satu
-        if (!$request->id_alat && !$request->id_ruangan) {
-            return response()->json(['message' => 'Pilih ruangan atau alat yang akan dipinjam.'], 422);
+        if (!$request->equipment_id && !$request->room_id) {
+            return response()->json(['message' => 'Select a room or equipment to borrow.'], 422);
         }
 
-        $tanggalMulai   = $request->tanggal_mulai   ?? $request->hari_tanggal;
-        $tanggalSelesai = $request->tanggal_selesai ?? $request->hari_tanggal;
+        $startDate = $request->start_date ?? $request->activity_date;
+        $endDate   = $request->end_date   ?? $request->activity_date;
 
-        // Hitung semua tanggal dalam rentang
         $allDates = [];
-        $cur = Carbon::parse($tanggalMulai);
-        $end = Carbon::parse($tanggalSelesai);
+        $cur = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
         while ($cur->lte($end)) {
             $allDates[] = $cur->toDateString();
             $cur->addDay();
         }
-
         if (count($allDates) > 30) {
-            return response()->json(['message' => 'Peminjaman maksimal 30 hari sekaligus.'], 422);
+            return response()->json(['message' => 'Maximum loan period is 30 days.'], 422);
         }
 
-        // ── Cek konflik ruangan ───────────────────────────────────────────
-        if ($request->id_ruangan) {
-            foreach ($allDates as $tgl) {
-                $konflik = Peminjaman::where('id_ruangan', $request->id_ruangan)
-                    ->whereNotIn('status_persetujuan', ['ditolak', 'dibatalkan'])
-                    ->where(function ($q) use ($tgl) {
-                        $q->whereDate('hari_tanggal', $tgl)
-                          ->orWhere(function ($q2) use ($tgl) {
-                              $q2->whereDate('tanggal_mulai', '<=', $tgl)
-                                 ->whereDate('tanggal_selesai', '>=', $tgl);
-                          });
+        // Check room conflicts
+        if ($request->room_id) {
+            foreach ($allDates as $date) {
+                $conflict = Peminjaman::where('room_id', $request->room_id)
+                    ->whereNotIn('approval_status', ['rejected', 'cancelled'])
+                    ->where(function ($q) use ($date) {
+                        $q->whereDate('activity_date', $date)
+                          ->orWhere(fn ($q2) => $q2->whereDate('start_date', '<=', $date)->whereDate('end_date', '>=', $date));
                     })
-                    ->where(function ($q) use ($request) {
-                        $q->where('jam_mulai', '<', $request->jam_selesai)
-                          ->where('jam_selesai', '>', $request->jam_mulai);
-                    })
+                    ->where(fn ($q) => $q->where('start_time', '<', $request->end_time)->where('end_time', '>', $request->start_time))
                     ->exists();
-
-                if ($konflik) {
-                    return response()->json([
-                        'message' => "Ruangan sudah dibooking pada tanggal {$tgl} jam {$request->jam_mulai}–{$request->jam_selesai}.",
-                    ], 409);
+                if ($conflict) {
+                    return response()->json(['message' => "Room already booked on {$date} {$request->start_time}–{$request->end_time}."], 409);
                 }
             }
         }
 
-        // ── Cek konflik alat ──────────────────────────────────────────────
-        if ($request->id_alat) {
-            foreach ($allDates as $tgl) {
-                $konflik = Peminjaman::where('id_alat', $request->id_alat)
-                    ->whereNotIn('status_persetujuan', ['ditolak', 'dibatalkan'])
-                    ->where(function ($q) use ($tgl) {
-                        $q->whereDate('hari_tanggal', $tgl)
-                          ->orWhere(function ($q2) use ($tgl) {
-                              $q2->whereDate('tanggal_mulai', '<=', $tgl)
-                                 ->whereDate('tanggal_selesai', '>=', $tgl);
-                          });
+        // Check equipment conflicts
+        if ($request->equipment_id) {
+            foreach ($allDates as $date) {
+                $conflict = Peminjaman::where('equipment_id', $request->equipment_id)
+                    ->whereNotIn('approval_status', ['rejected', 'cancelled'])
+                    ->where(function ($q) use ($date) {
+                        $q->whereDate('activity_date', $date)
+                          ->orWhere(fn ($q2) => $q2->whereDate('start_date', '<=', $date)->whereDate('end_date', '>=', $date));
                     })
-                    ->where(function ($q) use ($request) {
-                        $q->where('jam_mulai', '<', $request->jam_selesai)
-                          ->where('jam_selesai', '>', $request->jam_mulai);
-                    })
+                    ->where(fn ($q) => $q->where('start_time', '<', $request->end_time)->where('end_time', '>', $request->start_time))
                     ->exists();
-
-                if ($konflik) {
-                    return response()->json([
-                        'message' => "Alat sudah dipinjam pada tanggal {$tgl} jam {$request->jam_mulai}–{$request->jam_selesai}.",
-                    ], 409);
+                if ($conflict) {
+                    return response()->json(['message' => "Equipment already borrowed on {$date} {$request->start_time}–{$request->end_time}."], 409);
                 }
             }
         }
 
-        // ── Buat peminjaman langsung disetujui ───────────────────────────
-        $peminjaman = Peminjaman::create([
-            'name_kegiatan'      => $request->name_kegiatan,
-            'jenis_kegiatan'     => $request->jenis_kegiatan,
-            'hari_tanggal'       => $tanggalMulai,
-            'tanggal_mulai'      => $tanggalMulai,
-            'tanggal_selesai'    => $tanggalSelesai,
-            'jam_mulai'          => $request->jam_mulai,
-            'jam_selesai'        => $request->jam_selesai,
-            'keterangan'         => $request->keterangan,
-            'status_persetujuan' => 'disetujui',  // langsung disetujui
-            'id_peminjam'        => $request->user()->id_number,
-            'id_alat'            => $request->id_alat,
-            'id_ruangan'         => $request->id_ruangan,
-            'dibuat_pada'        => Carbon::now(),
-            'diubah_pada'        => null,
+        $loan = Peminjaman::create([
+            'activity_name'   => $request->activity_name,
+            'activity_type'   => $request->activity_type,
+            'activity_date'   => $startDate,
+            'start_date'      => $startDate,
+            'end_date'        => $endDate,
+            'start_time'      => $request->start_time,
+            'end_time'        => $request->end_time,
+            'notes'           => $request->notes,
+            'approval_status' => 'approved',
+            'borrower_id'     => $request->user()->id_number,
+            'equipment_id'    => $request->equipment_id,
+            'room_id'         => $request->room_id,
+            'created_on'      => Carbon::now(),
         ]);
 
-        // Buat satu record persetujuan yang sudah disetujui oleh admin ini
         Persetujuan::create([
-            'id_peminjaman'      => $peminjaman->id_peminjaman,
-            'id_number_penyetuju' => $request->user()->id_number,
-            'status_persetujuan' => 'disetujui',
-            'created_at'         => Carbon::now(),
-            'updated_at'         => Carbon::now(),
+            'loan_id'            => $loan->loan_id,
+            'approver_id_number' => $request->user()->id_number,
+            'approval_status'    => 'approved',
         ]);
 
-        $peminjaman->load(['ruangan', 'alat', 'peminjam', 'persetujuans']);
-        app(LoanMailService::class)->sendApproved($peminjaman);
+        $loan->load(['ruangan', 'alat', 'peminjam', 'persetujuans']);
+        app(LoanMailService::class)->sendApproved($loan);
 
         return response()->json([
-            'message'    => 'Peminjaman berhasil dibuat dan langsung disetujui.',
-            'peminjaman' => new PeminjamanResource($peminjaman),
+            'message'    => 'Loan created and approved directly by admin.',
+            'peminjaman' => new PeminjamanResource($loan),
         ], 201);
     }
 
     /**
-     * GET /api/admin/peminjaman
-     * Semua peminjaman milik admin yang sedang login.
+     * GET /api/booking-admin
      */
     public function index(Request $request)
     {
         if ($request->user()->role !== 'admin') {
-            return response()->json(['message' => 'Akses ditolak.'], 403);
+            return response()->json(['message' => 'Access denied.'], 403);
         }
 
-        $riwayat = Peminjaman::with(['persetujuans', 'ruangan', 'alat', 'peminjam'])
-            ->where('id_peminjam', $request->user()->id_number)
-            ->orderBy('dibuat_pada', 'desc')
+        $loans = Peminjaman::with(['persetujuans', 'ruangan', 'alat', 'peminjam'])
+            ->where('borrower_id', $request->user()->id_number)
+            ->orderBy('created_on', 'desc')
             ->get();
 
         return response()->json([
-            'message' => 'Data peminjaman admin berhasil diambil.',
-            'data'    => PeminjamanResource::collection($riwayat),
+            'message' => 'Admin loan data retrieved.',
+            'data'    => PeminjamanResource::collection($loans),
         ]);
     }
 }
