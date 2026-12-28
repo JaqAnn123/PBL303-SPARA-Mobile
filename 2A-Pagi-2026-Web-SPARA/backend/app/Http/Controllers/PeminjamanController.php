@@ -15,11 +15,51 @@ use App\Services\LoanMailService;
 
 class PeminjamanController extends Controller
 {
+    private function normalizeLoanRequest(Request $request): void
+    {
+        $map = [
+            'nama_kegiatan'   => 'activity_name',
+            'name_kegiatan'   => 'activity_name',
+            'jenis_kegiatan'  => 'activity_type',
+            'hari_tanggal'    => 'activity_date',
+            'tanggal_mulai'   => 'start_date',
+            'tanggal_selesai' => 'end_date',
+            'jam_mulai'       => 'start_time',
+            'jam_selesai'     => 'end_time',
+            'keterangan'      => 'notes',
+            'id_alat'         => 'equipment_id',
+            'id_ruangan'      => 'room_id',
+        ];
+
+        $merged = [];
+        foreach ($map as $legacy => $canonical) {
+            if (!$request->has($canonical) && $request->has($legacy)) {
+                $merged[$canonical] = $request->input($legacy);
+            }
+        }
+
+        $rawType = $merged['activity_type'] ?? $request->input('activity_type');
+        if (is_string($rawType)) {
+            $normalizedType = match (strtolower(trim($rawType))) {
+                'akademik'     => 'academic',
+                'non-akademik' => 'non-academic',
+                default        => strtolower(trim($rawType)),
+            };
+            $merged['activity_type'] = $normalizedType;
+        }
+
+        if ($merged !== []) {
+            $request->merge($merged);
+        }
+    }
+
     // ────────────────────────────────────────────────────────────────────────
     // CREATE
     // ────────────────────────────────────────────────────────────────────────
     public function create(Request $request)
     {
+        $this->normalizeLoanRequest($request);
+
         $validator = Validator::make($request->all(), [
             'activity_name'              => 'required|string|max:255',
             'activity_type'              => 'required|in:academic,non-academic',
@@ -27,7 +67,7 @@ class PeminjamanController extends Controller
             'start_date'                 => 'nullable|date|after_or_equal:today',
             'end_date'                   => 'nullable|date|after_or_equal:start_date',
             'start_time'                 => 'required|date_format:H:i',
-            'end_time'                   => 'required|date_format:H:i|after:start_time',
+            'end_time'                   => 'required|date_format:H:i',
             'notes'                      => 'nullable|string',
             'equipment_id'               => 'nullable|required_without:room_id|exists:equipment,equipment_id',
             'room_id'                    => 'nullable|required_without:equipment_id|exists:rooms,room_id',
@@ -46,6 +86,15 @@ class PeminjamanController extends Controller
 
         if ($endDate < $startDate) {
             return response()->json(['message' => 'end_date cannot be before start_date.'], 422);
+        }
+
+        if ($startDate === $endDate && $request->end_time <= $request->start_time) {
+            return response()->json([
+                'message' => 'Jam selesai harus setelah jam mulai untuk peminjaman di hari yang sama.',
+                'errors' => [
+                    'end_time' => ['Jam selesai harus setelah jam mulai untuk peminjaman di hari yang sama.'],
+                ],
+            ], 422);
         }
 
         // Build date range

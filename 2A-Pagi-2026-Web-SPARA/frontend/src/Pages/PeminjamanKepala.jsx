@@ -964,16 +964,57 @@ const MonitoringPeminjaman = () => {
 
   const fetchData = useCallback(() => {
     setLoading(true);
+    const statusToApi = {
+      menunggu: "pending",
+      disetujui: "approved",
+      ditolak: "rejected",
+      dibatalkan: "cancelled",
+    };
+    const statusFromApi = {
+      pending: "menunggu",
+      approved: "disetujui",
+      rejected: "ditolak",
+      cancelled: "dibatalkan",
+    };
+    const jenisFromApi = {
+      academic: "akademik",
+      "non-academic": "non-akademik",
+    };
+
     const params = {
       ...buildDateParams(),
       ...(activeTab !== "semua" ? { jenis: activeTab } : {}),
-      ...(filterStatus ? { status: filterStatus } : {}),
+      ...(filterStatus ? { status: statusToApi[filterStatus] ?? filterStatus } : {}),
     };
 
     axiosClient
       .get("/kepala/monitoring-peminjaman", { params })
       .then(({ data: res }) => {
-        setData(res.data || []);
+        const mapped = (res.data || []).map((item) => ({
+          ...item,
+          id_peminjaman: item.loan_id ?? item.id_peminjaman,
+          name_kegiatan: item.activity_name ?? item.name_kegiatan ?? "-",
+          jenis_kegiatan:
+            jenisFromApi[item.activity_type] ?? item.activity_type ?? item.jenis_kegiatan ?? "-",
+          hari_tanggal: item.activity_date ?? item.hari_tanggal ?? null,
+          jam_mulai: item.start_time ?? item.jam_mulai ?? null,
+          jam_selesai: item.end_time ?? item.jam_selesai ?? null,
+          keterangan: item.notes ?? item.keterangan ?? "",
+          status_persetujuan:
+            statusFromApi[item.approval_status] ??
+            item.status_persetujuan ??
+            item.approval_status ??
+            "menunggu",
+          alasan_kepala: item.head_reason ?? item.alasan_kepala ?? null,
+          id_ruangan: item.room_id ?? item.id_ruangan ?? null,
+          name_ruangan: item.room_name ?? item.name_ruangan ?? null,
+          kode_ruangan: item.room_code ?? item.kode_ruangan ?? null,
+          id_alat: item.equipment_id ?? item.id_alat ?? null,
+          name_alat: item.equipment_name ?? item.name_alat ?? null,
+          kode_alat: item.equipment_code ?? item.kode_alat ?? null,
+          id_number_peminjam: item.borrower_id ?? item.id_number_peminjam ?? null,
+        }));
+        setData(mapped);
         setStats(res.stats || null);
       })
       .catch((err) => {

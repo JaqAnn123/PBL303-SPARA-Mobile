@@ -35,6 +35,9 @@ class SparaApi {
         'password': password,
       });
     } on ApiException catch (e) {
+      if (e.errors != null && e.errors!.isNotEmpty) {
+        rethrow;
+      }
       final lower = e.message.trim().toLowerCase();
       if (e.statusCode == 401 &&
           (lower.startsWith('pengguna tidak ditemukan') ||

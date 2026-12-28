@@ -61,7 +61,7 @@ class _LoanHistoryPageState extends State<LoanHistoryPage> {
     'Dibatalkan',
   ];
   static const _teal = Color(0xFF08766C);
-  static const _pageBackground = Color(0xFFF5F4EE);
+  static const _pageBackground = AppColors.pageBackground;
   static const _months = [
     'Jan',
     'Feb',

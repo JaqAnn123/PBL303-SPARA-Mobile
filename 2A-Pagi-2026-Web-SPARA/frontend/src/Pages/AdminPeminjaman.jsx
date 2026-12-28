@@ -292,8 +292,41 @@ export default function AdminPeminjaman() {
 
   const fetchData = () => {
     setLoading(true);
+    const statusMap = {
+      pending: "menunggu",
+      approved: "disetujui",
+      rejected: "ditolak",
+      cancelled: "dibatalkan",
+    };
+    const jenisMap = {
+      academic: "akademik",
+      "non-academic": "non-akademik",
+    };
     axiosClient.get("/booking-admin")
-      .then(res => setData(res.data.data || []))
+      .then((res) => {
+        const mapped = (res.data.data || []).map((item) => ({
+          id_peminjaman: item.loan_id ?? item.id_peminjaman,
+          id_ruangan: item.room_id ?? item.id_ruangan,
+          id_alat: item.equipment_id ?? item.id_alat,
+          ruangan: item.room ?? item.ruangan ?? null,
+          alat: item.equipment ?? item.alat ?? null,
+          name_kegiatan: item.activity_name ?? item.name_kegiatan ?? "-",
+          jenis_kegiatan:
+            jenisMap[item.activity_type] ?? item.activity_type ?? item.jenis_kegiatan ?? "-",
+          hari_tanggal: item.activity_date ?? item.hari_tanggal ?? null,
+          tanggal_mulai: item.start_date ?? item.tanggal_mulai ?? null,
+          tanggal_selesai: item.end_date ?? item.tanggal_selesai ?? null,
+          jam_mulai: item.start_time ?? item.jam_mulai ?? null,
+          jam_selesai: item.end_time ?? item.jam_selesai ?? null,
+          status_persetujuan:
+            statusMap[item.approval_status] ??
+            item.status_persetujuan ??
+            item.approval_status ??
+            "menunggu",
+          keterangan: item.notes ?? item.keterangan ?? "",
+        }));
+        setData(mapped);
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
   };
