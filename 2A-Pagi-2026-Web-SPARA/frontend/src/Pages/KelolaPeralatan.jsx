@@ -19,7 +19,7 @@ const Toast = ({ message, type, onClose }) => {
   const colors = {
     success: "bg-emerald-600",
     error:   "bg-red-600",
-    info:    "bg-blue-600",
+    info:    "bg-teal-600",
   };
 
   return (
@@ -74,7 +74,7 @@ const AlatCard = ({ alat, onEdit, onDelete }) => {
   const statusCfg = STATUS_STYLES[alat.status] ?? STATUS_STYLES.tersedia;
 
   return (
-    <div className="bg-[#F5EDED] rounded-2xl shadow-md border border-pink-100 flex flex-col overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
+    <div className="bg-[#EEF7F5] rounded-2xl shadow-md border border-emerald-100 flex flex-col overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
       <div className="relative h-[180px] overflow-hidden">
         <img
           src={alat.foto || peralatanImg}
@@ -99,37 +99,37 @@ const AlatCard = ({ alat, onEdit, onDelete }) => {
         </div>
       </div>
 
-      <div className="p-3 flex flex-col flex-1 text-[12px] text-[#3D0C1F]">
-        <span className="inline-block self-start border border-gray-400 rounded-full px-3 py-0.5 text-[10px] font-semibold mb-2 truncate max-w-full">
+      <div className="p-3 flex flex-col flex-1 text-[12px] text-[#0B3B36]">
+        <span className="inline-block self-start border border-emerald-300 rounded-full px-3 py-0.5 text-[10px] font-semibold mb-2 truncate max-w-full">
           {alat.kode}
         </span>
 
         <div className="space-y-1.5 flex-1">
           <div className="flex gap-2 items-start">
-            <Icon icon="mdi:account" className="text-pink-500 shrink-0 mt-[1px]" width={14} />
+            <Icon icon="mdi:account" className="text-emerald-600 shrink-0 mt-[1px]" width={14} />
             <p className="leading-snug line-clamp-1">
               <b>PIC</b>: {alat.pic || "-"}
             </p>
           </div>
           <div className="flex gap-2 items-start">
-            <Icon icon="mdi:information-outline" className="text-pink-500 shrink-0 mt-[1px]" width={14} />
+            <Icon icon="mdi:information-outline" className="text-emerald-600 shrink-0 mt-[1px]" width={14} />
             <p className="leading-snug line-clamp-2">
               <b>Deskripsi</b>: {alat.deskripsi || "-"}
             </p>
           </div>
         </div>
 
-        <div className="flex gap-2 mt-3 pt-3 border-t border-pink-100">
+        <div className="flex gap-2 mt-3 pt-3 border-t border-emerald-100-100">
           <button
             onClick={() => onEdit(alat)}
-            className="flex-1 flex items-center justify-center gap-1 bg-[#862440] text-white px-3 py-2 rounded-lg text-[11px] hover:bg-[#6e1d35] hover:scale-105 transition-all"
+            className="flex-1 flex items-center justify-center gap-1 bg-[#146C60] text-white px-3 py-2 rounded-lg text-[11px] hover:bg-[#0E5248] hover:scale-105 transition-all"
           >
             <Icon icon="mdi:pencil-outline" width={12} />
             Ubah
           </button>
           <button
             onClick={() => onDelete(alat)}
-            className="bg-[#862440] text-white p-2 rounded-lg hover:bg-[#6e1d35] hover:scale-105 transition-all"
+            className="bg-[#146C60] text-white p-2 rounded-lg hover:bg-[#0E5248] hover:scale-105 transition-all"
             title="Hapus alat"
           >
             <Icon icon="mdi:delete-outline" width={14} />
@@ -247,7 +247,7 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
   };
 
   const inputBase =
-    "border border-gray-200 rounded-lg p-2 text-[12px] focus:outline-none focus:ring-2 focus:ring-pink-300 transition bg-white";
+    "border border-emerald-100 rounded-lg p-2 text-[12px] focus:outline-none focus:ring-2 focus:ring-emerald-300 transition bg-white";
   const errorText = "text-red-500 text-[10px] mt-0.5";
 
   const selectedPic = picList.find(
@@ -257,7 +257,7 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
       <div className="bg-white rounded-2xl w-full max-w-[480px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-        <div className="bg-[#3D0C1F] px-5 py-4 text-white flex justify-between items-center shrink-0">
+        <div className="bg-[#0B3B36] px-5 py-4 text-white flex justify-between items-center shrink-0">
           <div className="flex items-center gap-2">
             <Icon
               icon={editData ? "mdi:pencil-circle-outline" : "mdi:plus-circle-outline"}
@@ -312,7 +312,7 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
             </label>
 
             {picLoading ? (
-              <div className="border border-gray-200 rounded-lg p-2 flex items-center gap-2 bg-gray-50">
+              <div className="border border-emerald-100 rounded-lg p-2 flex items-center gap-2 bg-gray-50">
                 <Icon icon="mdi:loading" className="animate-spin text-gray-400" width={14} />
                 <span className="text-[12px] text-gray-400">Memuat daftar PIC...</span>
               </div>
@@ -411,14 +411,14 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
             Foto Alat{" "}
             <span className="text-gray-400 font-normal">(opsional)</span>
           </label>
-          <label className="border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-pink-400 transition group">
+          <label className="border-2 border-dashed border-emerald-200 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-emerald-400 transition group">
             {fotoPreview ? (
               <div className="relative w-full">
                 <img
                   src={fotoPreview}
                   alt="Preview"
                   onError={() => setFotoPreview(null)}
-                  className="w-full h-36 rounded-lg object-cover border border-gray-200"
+                  className="w-full h-36 rounded-lg object-cover border border-emerald-100"
                 />
                 <button
                   type="button"
@@ -431,7 +431,7 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
               </div>
             ) : (
               <>
-                <Icon icon="mdi:cloud-upload-outline" className="text-3xl text-gray-300 group-hover:text-pink-400 mb-2 transition" />
+                <Icon icon="mdi:cloud-upload-outline" className="text-3xl text-gray-300 group-hover:text-emerald-400 mb-2 transition" />
                 <p className="text-[12px] text-gray-500">Klik untuk upload foto</p>
                 <p className="text-[10px] text-gray-400 mt-0.5">PNG / JPG, maks 2MB</p>
               </>
@@ -450,14 +450,14 @@ const ModalAlat = ({ onClose, onSave, editData, saving }) => {
           <button
             onClick={onClose}
             disabled={saving}
-            className="flex-1 border border-pink-300 text-[#C0254A] rounded-full py-2.5 text-[12px] font-semibold hover:bg-pink-50 transition disabled:opacity-50"
+            className="flex-1 border border-emerald-300 text-[#0F766E] rounded-full py-2.5 text-[12px] font-semibold hover:bg-emerald-50 transition disabled:opacity-50"
           >
             Batal
           </button>
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="flex-1 bg-[#C0254A] text-white rounded-full py-2.5 text-[12px] font-semibold hover:bg-[#a01e3e] transition disabled:opacity-60 flex items-center justify-center gap-2"
+            className="flex-1 bg-[#0F766E] text-white rounded-full py-2.5 text-[12px] font-semibold hover:bg-[#0B5C56] transition disabled:opacity-60 flex items-center justify-center gap-2"
           >
             {saving && (
               <Icon icon="mdi:loading" className="animate-spin" width={14} />
@@ -614,7 +614,7 @@ const KelolaPeralatan = () => {
   );
 
   return (
-    <div data-pic-theme={isPic ? "true" : undefined} className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
+    <div data-pic-theme={isPic ? "true" : undefined} className="flex min-h-screen bg-[#FAFBF9]">
       <Sidebar />
 
       <div className="ml-[300px] flex flex-col flex-1 p-6 lg:p-10 min-w-0">
@@ -622,7 +622,7 @@ const KelolaPeralatan = () => {
         {/* HEADER */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
           <div>
-            <h1 className="text-[#2D0A18] text-[26px] lg:text-[32px] font-extrabold leading-tight">
+            <h1 className="text-[#0B3B36] text-[26px] lg:text-[32px] font-extrabold leading-tight">
               Kelola Peralatan
             </h1>
             <p className="text-gray-500 text-[13px] mt-1">
@@ -630,12 +630,12 @@ const KelolaPeralatan = () => {
             </p>
           </div>
           <button
-            onClick={() => setShowModal(true)}
-            className={`self-start sm:self-auto flex items-center gap-2 ${isPic ? "bg-[#EA6A0A] hover:bg-[#D85F08]" : "bg-orange-400 hover:bg-orange-500"} text-white px-5 py-2.5 rounded-xl text-[13px] font-semibold transition shadow-md hover:shadow-lg`}
-          >
-            <Icon icon="mdi:plus" width={16} />
-            Tambah Alat
-          </button>
+  onClick={() => setShowModal(true)}
+  className="self-start sm:self-auto flex items-center gap-2 bg-gradient-to-r from-[#0B5E58] to-[#139A8E] hover:from-[#084A45] hover:to-[#0E7E74] text-white px-5 py-2.5 rounded-full text-[13px] font-semibold transition shadow-md hover:shadow-lg"
+>
+  <Icon icon="mdi:plus-circle-outline" width={18} />
+  Tambah Alat
+</button>
         </div>
 
         {/* STATS */}
@@ -645,16 +645,16 @@ const KelolaPeralatan = () => {
               label: "Peralatan Tersedia",
               value: tersedia,
               sub: "Dapat dipinjam",
-              from: isPic ? "#126a64" : "#8B1E3F",
-              to: isPic ? "#064b45" : "#C0254A",
+              from: isPic ? "#126a64": "#0F766E",
+              to: isPic ? "#064b45" : "#064E48",
               icon: "mdi:check-circle-outline",
             },
             {
               label: "Tidak Tersedia",
               value: maintenance,
               sub: "Rusak / Maintenance",
-              from: isPic ? "#20a99a" : "#FF4D8D",
-              to: isPic ? "#126a64" : "#F8BFA6",
+              from: isPic ? "#126a64" : "#0F766E",
+              to: isPic ? "#126a64" : "#064E48",
               icon: "mdi:tools",
             },
           ].map((s) => (
@@ -676,7 +676,7 @@ const KelolaPeralatan = () => {
         </div>
 
         {/* SEARCH */}
-        <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-2.5 shadow-sm border border-pink-100 mb-6 max-w-md">
+        <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-2.5 shadow-sm border border-emerald-100 mb-6 max-w-md">
           <Icon icon="mdi:magnify" className="text-gray-400" width={18} />
           <input
             type="text"
@@ -695,8 +695,8 @@ const KelolaPeralatan = () => {
         {/* GRID */}
         {loading ? (
           <div className="flex flex-col justify-center items-center h-48 gap-3">
-            <Icon icon="mdi:loading" className="animate-spin text-[#C0254A]" width={36} />
-            <p className="text-[#C0254A] font-semibold text-[14px]">
+            <Icon icon="mdi:loading" className="animate-spin text-[#0F766E]" width={36} />
+            <p className="text-[#0F766E] font-semibold text-[14px]">
               Memuat data peralatan...
             </p>
           </div>
@@ -729,7 +729,7 @@ const KelolaPeralatan = () => {
                   <button
                     onClick={() => setCurrentPage(1)}
                     disabled={currentPage === 1}
-                    className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#a01e3e] transition"
+                    className="w-9 h-9 rounded-full bg-[#0F766E] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#0B5C56] transition"
                   >
                     <Icon icon="mdi:chevron-double-left" />
                   </button>
@@ -737,7 +737,7 @@ const KelolaPeralatan = () => {
                   <button
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
-                    className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#a01e3e] transition"
+                    className="w-9 h-9 rounded-full bg-[#0F766E] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#0B5C56] transition"
                   >
                     <Icon icon="mdi:chevron-left" />
                   </button>
@@ -757,8 +757,8 @@ const KelolaPeralatan = () => {
                           onClick={() => setCurrentPage(p)}
                           className={`w-9 h-9 rounded-full text-[13px] font-semibold transition ${
                             currentPage === p
-                              ? "bg-[#C0254A] text-white shadow"
-                              : "text-[#C0254A] hover:bg-pink-100"
+                              ? "bg-[#0F766E] text-white shadow"
+                              : "text-[#0F766E] hover:bg-pink-100"
                           }`}
                         >
                           {p}
@@ -771,7 +771,7 @@ const KelolaPeralatan = () => {
                   <button
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage === totalPages}
-                    className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#a01e3e] transition"
+                    className="w-9 h-9 rounded-full bg-[#0F766E] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#0B5C56] transition"
                   >
                     <Icon icon="mdi:chevron-right" />
                   </button>
@@ -779,7 +779,7 @@ const KelolaPeralatan = () => {
                   <button
                     onClick={() => setCurrentPage(totalPages)}
                     disabled={currentPage === totalPages}
-                    className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#a01e3e] transition"
+                    className="w-9 h-9 rounded-full bg-[#0F766E] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#0B5C56] transition"
                   >
                     <Icon icon="mdi:chevron-double-right" />
                   </button>
