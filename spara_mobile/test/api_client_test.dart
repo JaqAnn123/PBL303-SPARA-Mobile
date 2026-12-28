@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spara_mobile/services/api_client.dart';
+import 'package:spara_mobile/services/spara_api.dart';
 
 import 'support/mock_api.dart';
 
@@ -63,6 +64,37 @@ void main() {
       expect(ApiClient.instance.token, 'renewed-token');
       final preferences = await SharedPreferences.getInstance();
       expect(preferences.getString('spara_access_token'), 'renewed-token');
+    },
+  );
+
+  test(
+    'login preserves server messages for unknown users and wrong passwords',
+    () async {
+      const messages = [
+        'Pengguna tidak ditemukan. Periksa kembali Nomor Induk Anda.',
+        'Kata sandi salah. Silakan coba lagi.',
+      ];
+
+      for (final message in messages) {
+        ApiClient.instance.httpClient = MockClient((_) async {
+          return http.Response(
+            jsonEncode({'message': message}),
+            401,
+            headers: const {'content-type': 'application/json'},
+          );
+        });
+
+        await expectLater(
+          SparaApi.instance.login(idNumber: '19900001', password: 'wrong'),
+          throwsA(
+            isA<ApiException>().having(
+              (error) => error.message,
+              'message',
+              message,
+            ),
+          ),
+        );
+      }
     },
   );
 }

@@ -36,9 +36,9 @@ class ApiLoginAuditTest extends TestCase
         ]);
     }
 
-    public function test_failed_api_login_is_recorded_in_audit_logs(): void
+    public function test_wrong_password_returns_a_specific_message_and_is_audited(): void
     {
-        User::create([
+        $user = User::create([
             'id_number' => 19900002,
             'name' => 'Test User',
             'email' => 'test2@example.com',
@@ -48,12 +48,33 @@ class ApiLoginAuditTest extends TestCase
         ]);
 
         $this->postJson('/api/login', [
-            'id_number' => 19900002,
+            'id_number' => $user->id_number,
             'password' => 'wrong-password',
-        ])->assertUnauthorized();
+        ])->assertUnauthorized()
+            ->assertJsonPath('message', 'Kata sandi salah. Silakan coba lagi.');
 
         $this->assertDatabaseHas('audit_logs', [
             'actor' => '19900002',
+            'event_type' => 'AUTHENTICATION',
+            'action' => 'LOGIN',
+            'result' => 'FAILURE',
+            'ip_address' => '127.0.0.1',
+        ]);
+    }
+
+    public function test_unknown_user_returns_a_specific_message_and_is_audited(): void
+    {
+        $this->postJson('/api/login', [
+            'id_number' => 19900003,
+            'password' => 'secret-password',
+        ])->assertUnauthorized()
+            ->assertJsonPath(
+                'message',
+                'Pengguna tidak ditemukan. Periksa kembali Nomor Induk Anda.'
+            );
+
+        $this->assertDatabaseHas('audit_logs', [
+            'actor' => '19900003',
             'event_type' => 'AUTHENTICATION',
             'action' => 'LOGIN',
             'result' => 'FAILURE',

@@ -10,6 +10,8 @@ export default function Login() {
   const { setToken, showToast } = useStateContext();
   const [nomorInduk, setNomorInduk] = useState("");
   const [password, setPassword] = useState("");
+  const [idNumberError, setIdNumberError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
@@ -40,6 +42,8 @@ export default function Login() {
 
   const login = async (event) => {
     event.preventDefault();
+    setIdNumberError("");
+    setPasswordError("");
     setIsLoading(true);
 
     try {
@@ -53,7 +57,14 @@ export default function Login() {
     } catch (error) {
       const message =
         error.response?.data?.message || "Login gagal. Silakan coba lagi.";
-      showToast(message, "red");
+      const lowerMessage = message.toLowerCase();
+      if (lowerMessage.startsWith("pengguna tidak ditemukan")) {
+        setIdNumberError(message);
+      } else if (lowerMessage.startsWith("kata sandi salah")) {
+        setPasswordError(message);
+      } else {
+        showToast(message, "red");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -99,12 +110,14 @@ export default function Login() {
           <div className="login-form-heading">
             <span className="login-form-kicker">SELAMAT DATANG KEMBALI</span>
             <h2>Masuk ke akun</h2>
-            <p>Gunakan nomor induk dan kata sandi Anda untuk melanjutkan.</p>
+            <p>Masuk menggunakan akun Learning / LDAP Polibatam Anda untuk mengakses seluruh layanan peminjaman ruangan dan peralatan.</p>
           </div>
 
           <form className="login-form" onSubmit={login}>
             <label htmlFor="login-id">Nomor Induk</label>
-            <div className="login-input-wrap">
+            <div
+              className={`login-input-wrap${idNumberError ? " login-input-wrap--error" : ""}`}
+            >
               <Icon icon="ph:identification-card" width={20} aria-hidden="true" />
               <input
                 id="login-id"
@@ -114,14 +127,26 @@ export default function Login() {
                 autoComplete="username"
                 placeholder="Masukkan nomor induk"
                 value={nomorInduk}
-                onChange={(event) => setNomorInduk(event.target.value)}
+                onChange={(event) => {
+                  setNomorInduk(event.target.value);
+                  if (idNumberError) setIdNumberError("");
+                }}
                 disabled={isLoading}
+                aria-invalid={Boolean(idNumberError)}
+                aria-describedby={idNumberError ? "login-id-error" : undefined}
                 required
               />
             </div>
+            {idNumberError && (
+              <p className="login-field-error" id="login-id-error" role="alert">
+                {idNumberError}
+              </p>
+            )}
 
             <label htmlFor="login-password">Kata Sandi</label>
-            <div className="login-input-wrap">
+            <div
+              className={`login-input-wrap${passwordError ? " login-input-wrap--error" : ""}`}
+            >
               <Icon icon="ph:lock-key" width={20} aria-hidden="true" />
               <input
                 id="login-password"
@@ -130,8 +155,15 @@ export default function Login() {
                 autoComplete="current-password"
                 placeholder="Masukkan kata sandi"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  if (passwordError) setPasswordError("");
+                }}
                 disabled={isLoading}
+                aria-invalid={Boolean(passwordError)}
+                aria-describedby={
+                  passwordError ? "login-password-error" : undefined
+                }
                 required
               />
               <button
@@ -147,6 +179,15 @@ export default function Login() {
                 />
               </button>
             </div>
+            {passwordError && (
+              <p
+                className="login-field-error"
+                id="login-password-error"
+                role="alert"
+              >
+                {passwordError}
+              </p>
+            )}
 
             <button className="login-submit" type="submit" disabled={isLoading}>
               {isLoading ? (

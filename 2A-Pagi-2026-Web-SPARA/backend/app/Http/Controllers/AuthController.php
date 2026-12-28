@@ -76,13 +76,31 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        $validated = $request->validate([
+            'id_number' => 'required|numeric|digits_between:1,20',
+            'password' => 'required|string',
+        ]);
+
         $credentials = [
-            'id_number' => $request->id_number,
-            'password'  => $request->password,
+            'id_number' => $validated['id_number'],
+            'password'  => $validated['password'],
         ];
 
+        $user = User::where('id_number', $credentials['id_number'])->first();
+        if (!$user) {
+            $this->recordLoginAudit($request, 'FAILURE');
+
+            return response()->json([
+                'message' => 'Pengguna tidak ditemukan. Periksa kembali Nomor Induk Anda.',
+            ], 401);
+        }
+
         if (!$token = auth()->attempt($credentials)) {
-            return response()->json(['message' => 'Login failed'], 401);
+            $this->recordLoginAudit($request, 'FAILURE', $user);
+
+            return response()->json([
+                'message' => 'Kata sandi salah. Silakan coba lagi.',
+            ], 401);
         }
 
         // ambil data user yang login
@@ -139,11 +157,6 @@ class AuthController extends Controller
     {
         auth()->logout();
         return response()->json(['message' => 'Logout successful'], 200);
-    }
-
-    public function refresh()
-    {
-        return $this->respondWithToken(auth()->refresh(), auth()->user());
     }
 
     public function test()

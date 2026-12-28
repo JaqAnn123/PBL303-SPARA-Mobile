@@ -290,11 +290,28 @@
     background 180ms ease;
 }
 
+.login-input-wrap--error {
+  margin-bottom: 6px;
+  border-color: #b3261e;
+}
+
+.login-field-error {
+  margin: 0 0 15px;
+  color: #b3261e;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
 .login-input-wrap:focus-within {
   transform: translateY(-1px);
   border-color: #20a99a;
   background: white;
   box-shadow: 0 0 0 4px rgb(32 169 154 / 12%);
+}
+
+.login-input-wrap--error:focus-within {
+  border-color: #b3261e;
+  box-shadow: 0 0 0 4px rgb(179 38 30 / 12%);
 }
 
 .login-input-wrap input {

@@ -23,6 +23,8 @@ class _LoginPageState extends State<LoginPage> {
   bool _obscurePassword = true;
   bool _isLoading = false;
   String? _errorMessage;
+  String? _idNumberErrorMessage;
+  String? _passwordErrorMessage;
 
   @override
   void dispose() {
@@ -39,6 +41,8 @@ class _LoginPageState extends State<LoginPage> {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _idNumberErrorMessage = null;
+      _passwordErrorMessage = null;
     });
 
     try {
@@ -54,7 +58,16 @@ class _LoginPageState extends State<LoginPage> {
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => _errorMessage = e.message);
+      final lowerMessage = e.message.toLowerCase();
+      setState(() {
+        if (lowerMessage.startsWith('pengguna tidak ditemukan')) {
+          _idNumberErrorMessage = e.message;
+        } else if (lowerMessage.startsWith('kata sandi salah')) {
+          _passwordErrorMessage = e.message;
+        } else {
+          _errorMessage = e.message;
+        }
+      });
     } catch (_) {
       if (!mounted) return;
       setState(
@@ -145,14 +158,18 @@ class _LoginPageState extends State<LoginPage> {
                       textInputAction: TextInputAction.next,
                       validator: _requiredFieldValidator,
                       onChanged: (_) {
-                        if (_errorMessage != null) {
-                          setState(() => _errorMessage = null);
+                        if (_idNumberErrorMessage != null ||
+                            _errorMessage != null) {
+                          setState(() {
+                            _idNumberErrorMessage = null;
+                            _errorMessage = null;
+                          });
                         }
                       },
                       decoration: AuthUi.inputDecoration(
                         hint: 'Masukkan NIM/NIP/NIDN anda',
                         prefixIcon: Icons.badge_outlined,
-                      ),
+                      ).copyWith(errorText: _idNumberErrorMessage),
                     ),
                     const SizedBox(height: 16),
                     AuthUi.fieldLabel('Kata Sandi'),
@@ -164,8 +181,12 @@ class _LoginPageState extends State<LoginPage> {
                       onFieldSubmitted: (_) => _submit(),
                       validator: _requiredFieldValidator,
                       onChanged: (_) {
-                        if (_errorMessage != null) {
-                          setState(() => _errorMessage = null);
+                        if (_passwordErrorMessage != null ||
+                            _errorMessage != null) {
+                          setState(() {
+                            _passwordErrorMessage = null;
+                            _errorMessage = null;
+                          });
                         }
                       },
                       decoration: AuthUi.inputDecoration(
@@ -183,7 +204,7 @@ class _LoginPageState extends State<LoginPage> {
                             () => _obscurePassword = !_obscurePassword,
                           ),
                         ),
-                      ),
+                      ).copyWith(errorText: _passwordErrorMessage),
                     ),
                     Align(
                       alignment: Alignment.centerRight,
