@@ -1,10 +1,19 @@
 .spara-management-theme {
   min-height: 100vh;
-  background-color: #FBF7EE;
+  background-color: #f3f8f6;
+}
+
+.spara-management-theme [class~="fixed"][class~="inset-0"],
+.spara-management-theme [class~="absolute"][class~="inset-0"] {
+  --spara-modal-accent: #126a64;
+  --spara-modal-accent-strong: #064b45;
+  --spara-modal-surface: #fffefa;
+  --spara-modal-soft: #e8f4f1;
+  --spara-modal-border: #c9ded8;
 }
 
 .spara-management-theme [class*="from-[#FFF6F1]"] {
-  background-image: linear-gradient(135deg, #FBF7EE 0%, #F0F6F3 100%) !important;
+  background-image: linear-gradient(135deg, #f3f8f6 0%, #f3f8f6 100%) !important;
 }
 
 .spara-management-theme [class*="from-[#C0254A]"],

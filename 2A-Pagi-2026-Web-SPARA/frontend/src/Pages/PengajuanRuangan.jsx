@@ -2,58 +2,12 @@ import React, { useState, useMemo, useEffect } from "react";
 import Sidebar from "../Components/Sidebar";
 import { Icon } from "@iconify/react";
 import ModalPengajuan from "../Components/ModalPengajuanRuangan";
+import FilterDropdown from "../Components/FilterDropdown";
 import gedung_utama from '../assets/gu601.jpeg';
 import axiosClient from "../axios";
 import { useStateContext } from "../Contexts/context.jsx";
 
 const ITEMS_PER_PAGE = 10;
-
-const Dropdown = ({ label, icon, options, value, onChange, disabled, isPic = false }) => {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="relative">
-      <button
-        disabled={disabled}
-        onClick={() => setOpen((v) => !v)}
-        className={`flex items-center gap-2 border rounded-full px-4 py-1.5 text-[13px] font-semibold transition shadow-sm ${
-          disabled
-            ? isPic ? "border-[#c9e2da] text-[#a4c5bb] bg-white cursor-not-allowed" : "border-[#D8E8E6] text-[#9BB5B2] bg-white cursor-not-allowed"
-            : value
-            ? isPic ? "border-[#126A64] text-white bg-[#126A64]" : "border-[#126A64] text-white bg-[#126A64]"
-            : isPic ? "border-[#c9e2da] text-[#126A64] bg-white hover:bg-[#e8f5f1]" : "border-[#20A99A]/50 text-[#126A64] bg-white hover:bg-[#E6F4F2]"
-        }`}
-      >
-        <Icon icon={icon} width={14} />
-        {value || label}
-        <Icon icon={open ? "mdi:chevron-up" : "mdi:chevron-down"} width={14} />
-      </button>
-
-      {open && (
-        <div className={`absolute top-full mt-1 left-0 z-30 bg-white border ${isPic ? "border-[#c9e2da]" : "border-[#E6E0D4]"} rounded-2xl shadow-xl min-w-[180px] py-1 overflow-hidden`}>
-          {value && (
-            <button
-              onClick={() => { onChange(null); setOpen(false); }}
-              className="w-full text-left px-4 py-2 text-[12px] text-red-400 hover:bg-red-50 flex items-center gap-2"
-            >
-              <Icon icon="mdi:close-circle" width={13} /> Hapus filter
-            </button>
-          )}
-          {options.map((opt) => (
-            <button
-              key={opt}
-              onClick={() => { onChange(opt); setOpen(false); }}
-              className={`w-full text-left px-4 py-2 text-[12px] ${isPic ? "hover:bg-[#e8f5f1]" : "hover:bg-[#E6F4F2]"} ${
-                value === opt ? `${isPic ? "text-[#126A64]" : "text-[#126A64]"} font-bold` : "text-gray-700"
-              }`}
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
 
 const FilterKapasitas = ({ value, onChange, isPic = false }) => {
   const [open, setOpen] = useState(false);
@@ -465,7 +419,7 @@ const PeminjamanRuangan = () => {
           </div>
 
           <div className="flex gap-2 mb-5 flex-wrap items-center">
-            <Dropdown
+            <FilterDropdown
               label="Gedung"
               icon="mdi:office-building"
               options={gedungList}
@@ -473,7 +427,7 @@ const PeminjamanRuangan = () => {
               onChange={handleFilterGedung}
               isPic={isPic}
             />
-            <Dropdown
+            <FilterDropdown
               label="Lantai"
               icon="mdi:stairs"
               options={lantaiOptions}
