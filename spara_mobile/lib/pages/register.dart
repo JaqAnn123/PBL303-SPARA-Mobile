@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import '../services/api_client.dart';
 import '../services/spara_api.dart';
 import '../theme/app_colors.dart';
@@ -409,6 +411,10 @@ class _RegisterPageState extends State<RegisterPage> {
         controller: _phoneController,
         keyboardType: TextInputType.phone,
         textInputAction: TextInputAction.next,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(15),
+        ],
         onChanged: (_) => _clearFieldError('phone_number'),
         validator: (value) {
           final requiredMsg = _requiredFieldValidator(value);
@@ -489,6 +495,7 @@ class _RegisterPageState extends State<RegisterPage> {
         controller: _nimController,
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.next,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         onChanged: (_) => _clearFieldError('id_number'),
         validator: _requiredFieldValidator,
         decoration: AuthUi.inputDecoration(

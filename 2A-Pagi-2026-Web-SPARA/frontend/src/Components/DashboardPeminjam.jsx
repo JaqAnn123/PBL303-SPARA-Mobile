@@ -191,7 +191,7 @@ const DashboardPeminjam = ({ isPic = false }) => {
           </div>
         </div>
 
-        <AktivitasTerbaru isPic={isPic} />
+        <AktivitasTerbaru />
       </div>
     </>
   );

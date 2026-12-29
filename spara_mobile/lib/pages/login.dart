@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import '../services/api_client.dart';
 import '../services/session.dart';
 import '../services/spara_api.dart';
@@ -170,6 +172,9 @@ class _LoginPageState extends State<LoginPage> {
                       controller: _idNumberController,
                       keyboardType: TextInputType.number,
                       textInputAction: TextInputAction.next,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
                       validator: _requiredFieldValidator,
                       onChanged: (_) {
                         if (_errorMessage != null || _idNumberError != null) {

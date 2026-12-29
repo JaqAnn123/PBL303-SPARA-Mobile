@@ -60,7 +60,7 @@ const formatDate = (date) => {
   return d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 };
 
-const AktivitasTerbaru = ({ isPic = false }) => {
+const AktivitasTerbaru = () => {
   const [notifs, setNotifs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -131,19 +131,19 @@ const AktivitasTerbaru = ({ isPic = false }) => {
   const unreadCount = notifs.filter((n) => !n.read_at).length;
 
   return (
-    <div className={`${isPic ? "bg-white" : "bg-[#EEEEEE]"} p-4 rounded-2xl shadow-xl flex flex-col`}>
+    <div className="bg-white border border-[#C9DED8] p-4 rounded-2xl shadow-xl flex flex-col">
       {/* Header */}
       <div className="flex items-start justify-between mb-1">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className={`${isPic ? "text-[#064b45]" : "text-[#471020]"} text-[24px] font-bold`}>Aktivitas Terbaru</h3>
+            <h3 className="text-[#064B45] text-[24px] font-bold">Aktivitas Terbaru</h3>
             {unreadCount > 0 && (
-              <span className={`${isPic ? "bg-[#126a64]" : "bg-[#FF3A72]"} text-white text-[11px] font-bold px-2 py-0.5 rounded-full min-w-[22px] text-center`}>
+              <span className="bg-[#126A64] text-white text-[11px] font-bold px-2 py-0.5 rounded-full min-w-[22px] text-center">
                 {unreadCount}
               </span>
             )}
           </div>
-          <p className={`${isPic ? "text-[#64837e]" : "text-[#BC8D9B]"} text-[14px]`}>Beberapa aktivitas terkini dalam sistem</p>
+          <p className="text-[#64837E] text-[14px]">Beberapa aktivitas terkini dalam sistem</p>
         </div>
         {/* Indikator live */}
         <div className="flex items-center gap-1 mt-1">
@@ -161,7 +161,7 @@ const AktivitasTerbaru = ({ isPic = false }) => {
           <p role="alert" className="text-center text-red-600 py-2 text-sm">{error}</p>
         )}
         {loading ? (
-          <div className="flex items-center justify-center py-10 gap-2 text-[#999]">
+          <div className="flex items-center justify-center py-10 gap-2 text-[#64837E]">
             <Icon icon="mingcute:loading-3-fill" className="animate-spin" width="20" />
             <span className="text-sm">Memuat aktivitas...</span>
           </div>
@@ -171,7 +171,7 @@ const AktivitasTerbaru = ({ isPic = false }) => {
             <button onClick={() => fetchNotifs(true)} className="mt-2 underline">Coba lagi</button>
           </div>
         ) : notifs.length === 0 ? (
-          <p className="text-center text-[#999] py-8 text-sm">Belum ada aktivitas.</p>
+          <p className="text-center text-[#64837E] py-8 text-sm">Belum ada aktivitas.</p>
         ) : (
           notifs.slice(0, 8).map((item) => {
             const cfg = TYPE_CONFIG[item.type] ?? TYPE_CONFIG.pending;
@@ -184,7 +184,7 @@ const AktivitasTerbaru = ({ isPic = false }) => {
                 onClick={() => handleMarkRead(item.id)}
                 className={`w-full text-left flex items-start gap-3 p-3 rounded-xl transition-all duration-200
                   ${cfg.bg}
-                  ${isNew ? `ring-2 ${isPic ? "ring-[#20a99a]" : "ring-[#FF3A72]"} ring-offset-1` : ""}
+                  ${isNew ? "ring-2 ring-[#20A99A] ring-offset-1" : ""}
                   ${isUnread ? "shadow-sm" : "opacity-75"}
                   hover:brightness-95 cursor-pointer`}
               >
@@ -196,14 +196,14 @@ const AktivitasTerbaru = ({ isPic = false }) => {
                 {/* Konten */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h4 className={`font-semibold ${isPic ? "text-[#1b4f4a]" : "text-[#471020]"} text-[13px] truncate ${isUnread ? "font-bold" : ""}`}>
+                    <h4 className={`font-semibold text-[#064B45] text-[13px] truncate ${isUnread ? "font-bold" : ""}`}>
                       {item.title}
                     </h4>
                     {isUnread && (
                       <span className={`shrink-0 w-2 h-2 rounded-full ${cfg.dot}`} />
                     )}
                     {isNew && (
-                      <span className={`shrink-0 ${isPic ? "bg-[#126a64]" : "bg-[#FF3A72]"} text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full`}>
+                      <span className="shrink-0 bg-[#126A64] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">
                         BARU
                       </span>
                     )}

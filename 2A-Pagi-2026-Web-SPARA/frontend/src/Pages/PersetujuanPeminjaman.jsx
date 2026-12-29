@@ -30,7 +30,7 @@ const ModalSetujui = ({ item, onClose, onConfirm, loading }) => {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(72,16,32,0.45)] backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -116,7 +116,7 @@ const ModalTolak = ({ item, onClose, onConfirm, loading }) => {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(72,16,32,0.45)] backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -210,10 +210,10 @@ const ModalDetail = ({ item, onClose }) => {
   const formatJam = (jam) => jam?.slice(0, 5) ?? "-";
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(72,16,32,0.45)] backdrop-blur-sm animate-fadeIn">
+    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
       <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-slideUp">
         {/* Header */}
-        <div className="relative bg-gradient-to-br from-[#A3264C] to-[#C92B58] px-7 pt-6 pb-5">
+        <div className="relative bg-gradient-to-br from-[#0B5E58] to-[#139A8E] px-7 pt-6 pb-5">
           <button onClick={onClose} className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full flex items-center justify-center text-white bg-white/20 hover:bg-white/35 transition-colors border-none cursor-pointer">
             <Icon icon="ph:x-bold" width={14} />
           </button>
@@ -232,7 +232,7 @@ const ModalDetail = ({ item, onClose }) => {
         <div className="px-7 pt-5 pb-6 max-h-[60vh] overflow-y-auto">
           {/* Status */}
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-semibold text-[#3D0C1F]">Status Persetujuan</span>
+            <span className="text-sm font-semibold text-[#0B3B36]">Status Persetujuan</span>
             <span className={`text-[11px] font-bold px-4 py-1.5 rounded-full ${
               item.status_persetujuan === "disetujui" ? "bg-green-100 text-green-700" :
               item.status_persetujuan === "ditolak" ? "bg-red-100 text-red-700" :
@@ -243,9 +243,9 @@ const ModalDetail = ({ item, onClose }) => {
           </div>
 
           {/* Peminjam Info */}
-          <div className="bg-[#FFF5F7] rounded-2xl p-4 mb-4">
-            <p className="text-xs font-bold text-[#481020] mb-2 flex items-center gap-1.5">
-              <Icon icon="ph:user-circle-fill" width={14} color="#C92B58" />
+          <div className="bg-emerald-50 rounded-2xl p-4 mb-4">
+            <p className="text-xs font-bold text-[#0B3B36] mb-2 flex items-center gap-1.5">
+              <Icon icon="ph:user-circle-fill" width={14} color="#0F766E" />
               Informasi Peminjam
             </p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[12px]">
@@ -263,9 +263,9 @@ const ModalDetail = ({ item, onClose }) => {
           </div>
 
           {/* Detail Peminjaman */}
-          <div className="bg-[#FFF5F7] rounded-2xl p-4">
-            <p className="text-xs font-bold text-[#481020] mb-2 flex items-center gap-1.5">
-              <Icon icon="ph:clipboard-text" width={14} color="#C92B58" />
+          <div className="bg-emerald-50 rounded-2xl p-4">
+            <p className="text-xs font-bold text-[#0B3B36] mb-2 flex items-center gap-1.5">
+              <Icon icon="ph:clipboard-text" width={14} color="#0F766E" />
               Detail Peminjaman
             </p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[12px]">
@@ -282,7 +282,7 @@ const ModalDetail = ({ item, onClose }) => {
               {item.status_persetujuan === "ditolak" && item.penyetuju && (
                 <>
                   <span className="text-red-500 font-bold text-[11px] col-span-2 mt-1 flex items-center gap-1">
-                    <Icon icon="ph:user-x-fill" width={13} color="#C92B58" />
+                    <Icon icon="ph:user-x-fill" width={13} color="#DC2626" />
                     Ditolak oleh {item.penyetuju} ({item.role_penyetuju || "-"})
                   </span>
                 </>
@@ -293,7 +293,7 @@ const ModalDetail = ({ item, onClose }) => {
 
         {/* Footer */}
         <div className="px-7 py-4 border-t border-gray-100">
-          <button onClick={onClose} className="w-full py-2.5 rounded-xl bg-gradient-to-br from-[#A3264C] to-[#C92B58] text-white text-sm font-bold cursor-pointer hover:opacity-90 transition-opacity border-none">
+          <button onClick={onClose} className="w-full py-2.5 rounded-xl bg-gradient-to-br from-[#0B5E58] to-[#139A8E] text-white text-sm font-bold cursor-pointer hover:opacity-90 transition-opacity border-none">
             Tutup
           </button>
         </div>
@@ -318,26 +318,26 @@ const LoanCard = ({ item, onApprove, onReject, onDetail }) => {
   const formatJam = (jam) => jam?.slice(0, 5) ?? "-";
 
   return (
-    <div className="bg-white border border-[#F0D0DA] rounded-[18px] shadow-sm flex flex-col overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
+    <div className="bg-[#EEF7F5] border border-emerald-100 rounded-[18px] shadow-sm flex flex-col overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
 
       {/* Header */}
       <div className="flex items-start gap-3 px-4 pt-4 pb-2.5">
-        <div className="w-10 h-10 rounded-xl flex-shrink-0 bg-[#FDEAF0] border border-[#F5C6D8] flex items-center justify-center">
-          <Icon icon={isAlat ? "ph:wrench-bold" : "ph:door-open-bold"} width={20} color="#C92B58" />
+        <div className="w-10 h-10 rounded-xl flex-shrink-0 bg-emerald-100 border border-emerald-200 flex items-center justify-center">
+          <Icon icon={isAlat ? "ph:wrench-bold" : "ph:door-open-bold"} width={20} color="#0F766E" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-bold text-[#481020] leading-tight m-0">{nameItem}</p>
-          <p className="text-[11px] text-[#C92B58] opacity-60 mt-0.5 font-medium">{kodeItem} • {tipeItem}</p>
+          <p className="text-[13px] font-bold text-[#0B3B36] leading-tight m-0">{nameItem}</p>
+          <p className="text-[11px] text-[#0F766E] opacity-70 mt-0.5 font-medium">{kodeItem} • {tipeItem}</p>
         </div>
         <Badge status={item.status_persetujuan} />
       </div>
 
       {/* User Section */}
-      <div className="bg-[#FFF5F7] mx-3 mb-3 rounded-xl px-3 py-2.5">
+      <div className="bg-emerald-50 mx-3 mb-3 rounded-xl px-3 py-2.5">
         <div className="flex items-center gap-2 mb-2">
-          <Icon icon="ph:user-circle-fill" width={15} color="#C92B58" />
-          <span className="text-xs font-bold text-[#481020]">{item.peminjam}</span>
-          <span className="text-[10px] font-bold bg-[#FDEAF0] text-[#C92B58] border border-[#F5C6D8] px-2 py-0.5 rounded-full whitespace-nowrap">
+          <Icon icon="ph:user-circle-fill" width={15} color="#0F766E" />
+          <span className="text-xs font-bold text-[#0B3B36]">{item.peminjam}</span>
+          <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full whitespace-nowrap">
             {item.role_peminjam}
           </span>
         </div>
@@ -348,7 +348,7 @@ const LoanCard = ({ item, onApprove, onReject, onDetail }) => {
             { icon: "ph:user",     text: `PIC: ${item.pic ?? "-"}` },
           ].map(({ icon, text }) => (
             <div key={icon + text} className="flex items-center gap-1.5 overflow-hidden">
-              <Icon icon={icon} width={10} color="#C92B58" className="opacity-70 flex-shrink-0" />
+              <Icon icon={icon} width={10} color="#0F766E" className="opacity-70 flex-shrink-0" />
               <span className="text-[10px] text-gray-500 truncate">{text}</span>
             </div>
           ))}
@@ -364,14 +364,14 @@ const LoanCard = ({ item, onApprove, onReject, onDetail }) => {
           { icon: "ph:note-pencil",    label: "Kegiatan",     value: item.name_kegiatan?.length > 80 ? item.name_kegiatan.slice(0, 80) + "…" : item.name_kegiatan },
         ].map(({ icon, label, value }) => (
           <div key={label} className="flex gap-2 items-start mb-1.5">
-            <Icon icon={icon} width={13} color="#C92B58" className="opacity-70 flex-shrink-0 mt-0.5" />
+            <Icon icon={icon} width={13} color="#0F766E" className="opacity-70 flex-shrink-0 mt-0.5" />
             <span className="text-[10px] text-gray-300 min-w-[70px] flex-shrink-0 font-medium">{label}</span>
             <span className="text-[10px] text-gray-500 font-medium leading-snug">: {value}</span>
           </div>
         ))}
       </div>
 
-      <hr className="border-0 border-t border-[#F5E0E8] mx-4 my-2" />
+      <hr className="border-0 border-t border-emerald-100 mx-4 my-2" />
 
       {/* Actions */}
       <div className="flex items-center gap-2 px-4 pb-4">
@@ -411,7 +411,7 @@ const LoanCard = ({ item, onApprove, onReject, onDetail }) => {
 
         <button
           onClick={() => onDetail(item)}
-          className="ml-auto bg-transparent text-gray-400 text-[11px] font-semibold px-4 py-1.5 rounded-full border border-gray-200 cursor-pointer hover:border-[#C92B58] hover:text-[#C92B58] transition-all"
+          className="ml-auto bg-transparent text-gray-400 text-[11px] font-semibold px-4 py-1.5 rounded-full border border-gray-200 cursor-pointer hover:border-[#0F766E] hover:text-[#0F766E] transition-all"
         >
           Detail
         </button>
@@ -437,8 +437,8 @@ const Pagination = ({ current, total, onChange }) => {
 
   return (
     <div className="flex items-center justify-center gap-1.5 flex-wrap mt-8">
-      <button onClick={() => onChange(1)} className="w-9 h-9 rounded-lg bg-[#FDEAF0] text-[#481020] font-bold text-sm border-none cursor-pointer hover:bg-[#F5C6D8] transition-colors">«</button>
-      <button onClick={() => onChange(Math.max(1, current - 1))} className="w-9 h-9 rounded-lg bg-[#FDEAF0] text-[#481020] font-bold text-sm border-none cursor-pointer hover:bg-[#F5C6D8] transition-colors">‹</button>
+      <button onClick={() => onChange(1)} className="w-9 h-9 rounded-lg bg-emerald-100 text-[#0B3B36] font-bold text-sm border-none cursor-pointer hover:bg-emerald-200 transition-colors">«</button>
+      <button onClick={() => onChange(Math.max(1, current - 1))} className="w-9 h-9 rounded-lg bg-emerald-100 text-[#0B3B36] font-bold text-sm border-none cursor-pointer hover:bg-emerald-200 transition-colors">‹</button>
 
       {pages.map((p, i) =>
         p === "…" ? (
@@ -447,13 +447,13 @@ const Pagination = ({ current, total, onChange }) => {
           <button
             key={p}
             onClick={() => onChange(p)}
-            className={`w-9 h-9 rounded-full font-bold text-sm border-none cursor-pointer transition-all ${p === current ? "bg-[#481020] text-white" : "bg-transparent text-gray-500 hover:bg-gray-100"}`}
+            className={`w-9 h-9 rounded-full font-bold text-sm border-none cursor-pointer transition-all ${p === current ? "bg-[#0F766E] text-white" : "bg-transparent text-gray-500 hover:bg-gray-100"}`}
           >{p}</button>
         )
       )}
 
-      <button onClick={() => onChange(Math.min(total, current + 1))} className="w-9 h-9 rounded-lg bg-[#FDEAF0] text-[#481020] font-bold text-sm border-none cursor-pointer hover:bg-[#F5C6D8] transition-colors">›</button>
-      <button onClick={() => onChange(total)} className="w-9 h-9 rounded-lg bg-[#FDEAF0] text-[#481020] font-bold text-sm border-none cursor-pointer hover:bg-[#F5C6D8] transition-colors">»</button>
+      <button onClick={() => onChange(Math.min(total, current + 1))} className="w-9 h-9 rounded-lg bg-emerald-100 text-[#0B3B36] font-bold text-sm border-none cursor-pointer hover:bg-emerald-200 transition-colors">›</button>
+      <button onClick={() => onChange(total)} className="w-9 h-9 rounded-lg bg-emerald-100 text-[#0B3B36] font-bold text-sm border-none cursor-pointer hover:bg-emerald-200 transition-colors">»</button>
 
       <div className="flex items-center gap-2 ml-2">
         <span className="text-[13px] text-gray-500 font-semibold">Go To</span>
@@ -611,27 +611,27 @@ const PersetujuanPeminjaman = () => {
         .animate-slideUp { animation: slideUp .22s cubic-bezier(.34,1.56,.64,1); }
       `}</style>
 
-      <div data-pic-theme={isPic ? "true" : undefined} className="min-h-screen flex bg-gradient-to-b from-[#FFF6F1] to-[#FFD1D1] font-poppins">
+      <div data-pic-theme={isPic ? "true" : undefined} className="min-h-screen flex bg-[#FAFBF9] font-poppins">
         <Sidebar />
 
         <div className="md:p-[50px] p-4 lg:ml-[300px] flex-1 lg:p-12">
 
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-4xl font-extrabold text-[#481020] m-0">Halaman Peminjaman</h1>
+            <h1 className="text-4xl font-extrabold text-[#0B3B36] m-0">Halaman Peminjaman</h1>
             <p className="text-lg text-gray-400 mt-1">Pantau dan setujui seluruh peminjaman alat atau ruangan</p>
           </div>
 
           {/* Stat Card */}
-          <div className="bg-white border border-[#F0C0D0] rounded-2xl shadow-sm p-7 mb-7">
+          <div className="bg-white border border-emerald-100 rounded-2xl shadow-sm p-7 mb-7">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-sm font-bold text-[#C92B58] m-0 tracking-wide">DATA PERSETUJUAN TERKINI</h3>
-              <div className="flex border-2 border-[#C92B58] rounded-full overflow-hidden">
+              <h3 className="text-sm font-bold text-[#0F766E] m-0 tracking-wide">DATA PERSETUJUAN TERKINI</h3>
+              <div className="flex border-2 border-[#0F766E] rounded-full overflow-hidden">
                 {["semua", "alat", "ruangan"].map((t) => (
                   <button
                     key={t}
                     onClick={() => handleFilterType(t)}
-                    className={`px-5 py-1.5 text-xs font-bold uppercase border-none cursor-pointer transition-all ${filterType === t ? "bg-[#C92B58] text-white" : "bg-transparent text-[#C92B58] hover:bg-[#FDEAF0]"}`}
+                    className={`px-5 py-1.5 text-xs font-bold uppercase border-none cursor-pointer transition-all ${filterType === t ? "bg-[#0F766E] text-white" : "bg-transparent text-[#0F766E] hover:bg-emerald-50"}`}
                   >{t === "semua" ? "Semua" : t}</button>
                 ))}
               </div>
@@ -643,7 +643,7 @@ const PersetujuanPeminjaman = () => {
                 { key: "waiting",  label: "Menunggu Disetujui", icon: "subway:time-1",                     gradient: "from-[#FBCE3A] to-[#C2A33E]", labelColor: "text-[#7B651C]", iconColor: "#FBCE3A" },
                 { key: "rejected", label: "Telah Ditolak",      icon: "solar:list-cross-outline",          gradient: "from-[#F71519] to-[#AD0F12]", labelColor: "text-[#86090A]", iconColor: "#F71519" },
               ].map(({ key, label, icon, gradient, labelColor, iconColor }, idx) => (
-                <div key={key} className={`flex flex-col items-center px-4 py-2 relative ${idx < 2 ? "border-r border-[#F0D0DA]" : ""}`}>
+                <div key={key} className={`flex flex-col items-center px-4 py-2 relative ${idx < 2 ? "border-r border-emerald-100" : ""}`}>
                   <div className="absolute top-1 right-4 opacity-15 pointer-events-none">
                     <Icon icon={icon} width={72} color={iconColor} />
                   </div>
@@ -658,12 +658,12 @@ const PersetujuanPeminjaman = () => {
 
           {/* Filter Bar */}
           <div className="flex items-center gap-2.5 flex-wrap mb-5">
-            <div className="flex bg-[#6B1028] rounded-full p-[3px]">
+            <div className="flex bg-[#0B3B36] rounded-full p-[3px]">
               {["semua", "alat", "ruangan"].map((t) => (
                 <button
                   key={t}
                   onClick={() => handleFilterType(t)}
-                  className={`px-5 py-2 rounded-full text-[13px] font-bold uppercase border-none cursor-pointer transition-all ${filterType === t ? "bg-[#E9E9E9] text-[#701A32]" : "bg-transparent text-[#C8909A] hover:text-white"}`}
+                  className={`px-5 py-2 rounded-full text-[13px] font-bold uppercase border-none cursor-pointer transition-all ${filterType === t ? "bg-white text-[#0B3B36]" : "bg-transparent text-emerald-100 hover:text-white"}`}
                 >{t === "semua" ? "Semua" : t}</button>
               ))}
             </div>
@@ -671,22 +671,22 @@ const PersetujuanPeminjaman = () => {
             <div className="relative" ref={statusRef}>
               <div
                 onClick={() => setStatusOpen(!statusOpen)}
-                className="flex items-center gap-2 px-4 py-2 rounded-full border border-[#701A32] bg-[#701A32] text-[13px] font-semibold text-[#E9E9E9] cursor-pointer select-none hover:brightness-110 transition-all"
+                className="flex items-center gap-2 px-4 py-2 rounded-full border border-[#0B3B36] bg-[#0B3B36] text-[13px] font-semibold text-white cursor-pointer select-none hover:brightness-110 transition-all"
               >
                 <Icon icon="ph:funnel" width={13} />
                 {statusFilter || "Status"}
                 <Icon icon="ph:caret-down-bold" width={11} className={`transition-transform duration-200 ${statusOpen ? "rotate-180" : ""}`} />
               </div>
               {statusOpen && (
-                <div className="absolute top-full mt-1.5 left-0 min-w-[160px] bg-[#6B1028] rounded-2xl shadow-xl border border-[#8F2A4A] py-1.5 z-20 overflow-hidden animate-fadeIn">
+                <div className="absolute top-full mt-1.5 left-0 min-w-[160px] bg-[#0B3B36] rounded-2xl shadow-xl border border-[#146C60] py-1.5 z-20 overflow-hidden animate-fadeIn">
                   {["", "Menunggu", "Disetujui", "Ditolak"].map((val) => (
                     <button
                       key={val}
                       onClick={() => { setStatusFilter(val); setPage(1); setStatusOpen(false); }}
                       className={`w-full text-left px-4 py-2 text-[13px] font-semibold border-none cursor-pointer transition-all flex items-center gap-2 ${
                         statusFilter === val
-                          ? "bg-[#8F2A4A] text-white"
-                          : "text-[#C8909A] hover:bg-[#80243F] hover:text-white"
+                          ? "bg-[#146C60] text-white"
+                          : "text-emerald-100 hover:bg-[#146C60] hover:text-white"
                       }`}
                     >
                       <Icon icon="ph:check-bold" width={12} className={statusFilter === val ? "opacity-100" : "opacity-0"} />
@@ -702,13 +702,13 @@ const PersetujuanPeminjaman = () => {
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder="telusuri peralatan atau name peminjam..."
-              className="flex-1 min-w-[180px] px-5 py-2 border-2 border-[#701A32] rounded-full text-[13px] text-gray-500 bg-white outline-none"
+              className="flex-1 min-w-[180px] px-5 py-2 border-2 border-emerald-200 focus:border-[#0F766E] rounded-full text-[13px] text-gray-500 bg-white outline-none"
             />
           </div>
 
           {/* Cards Grid */}
           {loading ? (
-            <div className="text-center py-16 text-[#C92B58] text-sm">
+            <div className="text-center py-16 text-[#0F766E] text-sm">
               <Icon icon="mdi:loading" className="animate-spin inline mr-2" width={20} />
               Memuat data...
             </div>

@@ -32,3 +32,138 @@ html {
   scrollbar-color: #126A64 #FBF7EE;
   scrollbar-width: thin;
 }
+
+[class~="fixed"][class~="inset-0"],
+[class~="absolute"][class~="inset-0"] {
+  --spara-modal-accent: #126a64;
+  --spara-modal-accent-strong: #064b45;
+  --spara-modal-surface: #fffefa;
+  --spara-modal-soft: #e8f5f1;
+  --spara-modal-border: #c9e2da;
+}
+
+[class~="fixed"][class~="inset-0"][data-modal-theme="teal"] {
+  --spara-modal-accent: #126a64;
+  --spara-modal-accent-strong: #064b45;
+  --spara-modal-surface: #fffefa;
+  --spara-modal-soft: #e8f5f1;
+  --spara-modal-border: #c9e2da;
+}
+
+[class~="fixed"][class~="inset-0"] > div[class*="rounded"][class*="bg-white"],
+[class~="absolute"][class~="inset-0"] > div[class*="rounded"][class*="bg-[#EEF0EF]"] {
+  border: 1px solid var(--spara-modal-border);
+  background-color: var(--spara-modal-surface) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="bg-[#3D0C1F]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#862440]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#C0254A]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#A3264C]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#E84D7A]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#C92B58]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#DC4C75]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-pink-500"],
+[class~="fixed"][class~="inset-0"] [class~="bg-pink-600"],
+[class~="fixed"][class~="inset-0"] [class~="bg-rose-500"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#126a64]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#064b45]"],
+[class~="absolute"][class~="inset-0"] [class~="bg-[#135340]"] {
+  background-color: var(--spara-modal-accent) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="bg-pink-700"],
+[class~="fixed"][class~="inset-0"] [class~="bg-pink-800"],
+[class~="fixed"][class~="inset-0"] [class~="bg-pink-950"] {
+  background-color: var(--spara-modal-accent-strong) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="from-[#C0254A]"],
+[class~="fixed"][class~="inset-0"] [class~="from-[#A3264C]"],
+[class~="fixed"][class~="inset-0"] [class~="from-[#7A0B28]"],
+[class~="fixed"][class~="inset-0"] [class~="from-[#126a64]"],
+[class~="fixed"][class~="inset-0"] [class~="via-[#1b4f4a]"],
+[class~="fixed"][class~="inset-0"] [class~="to-[#064b45]"],
+[class~="absolute"][class~="inset-0"] [class~="bg-[#A8EFE2]"],
+[class~="absolute"][class~="inset-0"] [class~="bg-[#C5D7E4]"] {
+  background-image: linear-gradient(
+    135deg,
+    var(--spara-modal-accent),
+    var(--spara-modal-accent-strong)
+  ) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="bg-pink-50"],
+[class~="fixed"][class~="inset-0"] [class~="bg-pink-100"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#FFF5F7]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#FFF6F8]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#FDEAF0]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#FFE4E6]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#F5C6D8]"],
+[class~="fixed"][class~="inset-0"] [class~="bg-[#e8f5f1]"],
+[class~="absolute"][class~="inset-0"] [class~="bg-[#DCE2E6]"],
+[class~="absolute"][class~="inset-0"] [class~="bg-[#EEF0EF]"],
+[class~="absolute"][class~="inset-0"] [class~="bg-[#E2E8EC]"] {
+  background-color: var(--spara-modal-soft) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="text-[#3D0C1F]"],
+[class~="fixed"][class~="inset-0"] [class~="text-[#481020]"],
+[class~="fixed"][class~="inset-0"] [class~="text-[#2D0A18]"],
+[class~="fixed"][class~="inset-0"] [class~="text-[#C0254A]"],
+[class~="fixed"][class~="inset-0"] [class~="text-[#C92B58]"],
+[class~="fixed"][class~="inset-0"] [class~="text-[#A3264C]"],
+[class~="fixed"][class~="inset-0"] [class~="text-pink-700"],
+[class~="fixed"][class~="inset-0"] [class~="text-pink-900"],
+[class~="fixed"][class~="inset-0"] [class~="text-[#126a64]"],
+[class~="fixed"][class~="inset-0"] [class~="text-[#064b45]"],
+[class~="absolute"][class~="inset-0"] [class~="text-[#135340]"],
+[class~="absolute"][class~="inset-0"] [class~="text-[#0A2E25]"],
+[class~="absolute"][class~="inset-0"] [class~="text-[#0F2942]"] {
+  color: var(--spara-modal-accent-strong) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="text-pink-100"],
+[class~="fixed"][class~="inset-0"] [class~="text-pink-200"],
+[class~="fixed"][class~="inset-0"] [class~="text-pink-300"] {
+  color: #d7eee8 !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="text-pink-400"],
+[class~="fixed"][class~="inset-0"] [class~="text-pink-500"] {
+  color: var(--spara-modal-accent) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="border-pink-100"],
+[class~="fixed"][class~="inset-0"] [class~="border-pink-50"],
+[class~="fixed"][class~="inset-0"] [class~="border-pink-200"],
+[class~="fixed"][class~="inset-0"] [class~="border-pink-300"],
+[class~="fixed"][class~="inset-0"] [class~="border-pink-400"],
+[class~="fixed"][class~="inset-0"] [class~="border-[#F0D0DA]"],
+[class~="fixed"][class~="inset-0"] [class~="border-[#C0254A]"],
+[class~="fixed"][class~="inset-0"] [class~="border-[#c9e2da]"] {
+  border-color: var(--spara-modal-border) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="hover:bg-pink-50"]:hover,
+[class~="fixed"][class~="inset-0"] [class~="hover:bg-pink-100"]:hover,
+[class~="fixed"][class~="inset-0"] [class~="hover:bg-pink-800/30"]:hover {
+  background-color: var(--spara-modal-soft) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="hover:bg-pink-600"]:hover {
+  background-color: var(--spara-modal-accent-strong) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="hover:border-pink-200"]:hover,
+[class~="fixed"][class~="inset-0"] [class~="hover:border-pink-400"]:hover {
+  border-color: var(--spara-modal-accent) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="focus:border-[#C0254A]"]:focus {
+  border-color: var(--spara-modal-accent) !important;
+}
+
+[class~="fixed"][class~="inset-0"] [class~="focus:ring-pink-300"]:focus {
+  --tw-ring-color: #20a99a !important;
+}

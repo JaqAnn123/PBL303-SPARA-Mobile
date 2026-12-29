@@ -95,7 +95,7 @@ const RoomCard = ({ room, onEdit, onDelete, canDelete }) => {
   const statusCfg = STATUS_STYLES[room.status_ruangan] ?? STATUS_STYLES.tersedia;
 
   return (
-    <div className="bg-[#F5EDED] rounded-2xl shadow-md border border-pink-100 flex flex-col overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
+    <div className="bg-[#EEF7F5] rounded-2xl shadow-md border border-emerald-100 flex flex-col overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
       <div className="relative h-[180px] overflow-hidden">
         <img
           src={room.path_foto || gedung_utama}
@@ -118,26 +118,26 @@ const RoomCard = ({ room, onEdit, onDelete, canDelete }) => {
         </div>
       </div>
 
-      <div className="p-3 flex flex-col flex-1 text-[12px] text-[#3D0C1F]">
-        <span className="inline-block self-start border border-gray-400 rounded-full px-3 py-0.5 text-[10px] font-semibold mb-2 truncate max-w-full">
+      <div className="p-3 flex flex-col flex-1 text-[12px] text-[#0B3B36]">
+        <span className="inline-block self-start border border-emerald-300 rounded-full px-3 py-0.5 text-[10px] font-semibold mb-2 truncate max-w-full">
           {room.kode_ruangan}
         </span>
 
         <div className="space-y-1.5 flex-1">
           <div className="flex gap-2 items-start">
-            <Icon icon="mdi:account" className="text-pink-500 shrink-0 mt-[1px]" width={14} />
+            <Icon icon="mdi:account" className="text-emerald-600 shrink-0 mt-[1px]" width={14} />
             <p className="leading-snug line-clamp-1"><b>PIC</b>: {room.pic || "-"}</p>
           </div>
           <div className="flex gap-2 items-start">
-            <Icon icon="mdi:account-group" className="text-pink-500 shrink-0 mt-[1px]" width={14} />
+            <Icon icon="mdi:account-group" className="text-emerald-600 shrink-0 mt-[1px]" width={14} />
             <p className="leading-snug"><b>Kapasitas</b>: {room.kapasitas} Orang</p>
           </div>
           <div className="flex gap-2 items-start mt-1.5">
-            <Icon icon="mdi:star-check-outline" className="text-pink-500 shrink-0 mt-[3px]" width={14} />
+            <Icon icon="mdi:star-check-outline" className="text-emerald-600 shrink-0 mt-[3px]" width={14} />
             <div className="flex flex-wrap gap-1">
               {(Array.isArray(room.fasilitas) ? room.fasilitas : []).length > 0
                 ? (Array.isArray(room.fasilitas) ? room.fasilitas : []).slice(0, 4).map((f) => (
-                    <span key={f} className="bg-pink-100 text-[#C0254A] text-[9px] px-1.5 py-0.5 rounded-full font-semibold">{f}</span>
+                    <span key={f} className="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded-full font-semibold">{f}</span>
                   ))
                 : <span className="text-gray-400 text-[10px]">-</span>
               }
@@ -148,10 +148,10 @@ const RoomCard = ({ room, onEdit, onDelete, canDelete }) => {
           </div>
         </div>
 
-        <div className="flex gap-2 mt-3 pt-3 border-t border-pink-100">
+        <div className="flex gap-2 mt-3 pt-3 border-t border-emerald-100">
           <button
             onClick={() => onEdit(room)}
-            className="flex-1 flex items-center justify-center gap-1 bg-[#862440] text-white px-3 py-2 rounded-lg text-[11px] hover:bg-[#6e1d35] hover:scale-105 transition-all"
+            className="flex-1 flex items-center justify-center gap-1 bg-[#146C60] text-white px-3 py-2 rounded-lg text-[11px] hover:bg-[#0E5248] hover:scale-105 transition-all"
           >
             <Icon icon="mdi:pencil-outline" width={12} />
             Ubah
@@ -159,7 +159,7 @@ const RoomCard = ({ room, onEdit, onDelete, canDelete }) => {
           {canDelete && (
             <button
               onClick={() => onDelete(room)}
-              className="bg-[#862440] text-white p-2 rounded-lg hover:bg-[#6e1d35] hover:scale-105 transition-all"
+              className="bg-[#146C60] text-white p-2 rounded-lg hover:bg-[#0E5248] hover:scale-105 transition-all"
               title="Hapus ruangan"
             >
               <Icon icon="mdi:delete-outline" width={14} />
@@ -324,7 +324,7 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
     onSave(form, fotoFile, fotoRemoved);
   };
 
-  const inputBase  = "border border-gray-200 rounded-lg p-2 text-[12px] focus:outline-none focus:ring-2 focus:ring-pink-300 transition bg-white w-full";
+  const inputBase  = "border border-emerald-100 rounded-lg p-2 text-[12px] focus:outline-none focus:ring-2 focus:ring-emerald-300 transition bg-white w-full";
   const selectBase = `${inputBase} pr-8 appearance-none cursor-pointer`;
   const errorText  = "text-red-500 text-[10px] mt-0.5";
 
@@ -336,7 +336,7 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
       <div className="bg-white rounded-2xl w-full max-w-[520px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
 
         {/* Header */}
-        <div className="bg-[#3D0C1F] px-5 py-4 text-white flex justify-between items-center shrink-0">
+        <div className="bg-[#0B3B36] px-5 py-4 text-white flex justify-between items-center shrink-0">
           <div className="flex items-center gap-2">
             <Icon icon={editData ? "mdi:pencil-circle-outline" : "mdi:plus-circle-outline"} width={20} />
             <h2 className="font-bold text-[17px]">{editData ? "Edit Ruangan" : "Tambah Ruangan Baru"}</h2>
@@ -469,26 +469,28 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
                 />
                 {errors.fasilitas && <p className={errorText}>{errors.fasilitas}</p>}
               </div>
+            </>
+          )}
 
-              {/* Deskripsi */}
-              <div>
-                <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
-                  Deskripsi <span className="text-gray-400 font-normal">(opsional)</span>
-                </label>
-                <textarea
-                  name="deskripsi_ruangan" value={form.deskripsi_ruangan} onChange={handleChange}
-                  placeholder="Deskripsi tambahan tentang ruangan..."
-                  rows={2}
-                  className={`${inputBase} resize-none`}
-                />
-              </div>
+          {/* Deskripsi */}
+          <div>
+            <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
+              Deskripsi <span className="text-gray-400 font-normal">(opsional)</span>
+            </label>
+            <textarea
+              name="deskripsi_ruangan" value={form.deskripsi_ruangan} onChange={handleChange}
+              placeholder="Deskripsi tambahan tentang ruangan..."
+              rows={2}
+              className={`${inputBase} resize-none`}
+            />
+          </div>
 
-              {/* Foto Upload */}
-              <div>
-                <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
-                  Foto Ruangan <span className="text-gray-400 font-normal">(opsional)</span>
-                </label>
-                <label className="border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-pink-400 transition group">
+          {/* Foto Upload */}
+          <div>
+            <label className="text-[12px] font-semibold text-gray-700 mb-1 block">
+              Foto Ruangan <span className="text-gray-400 font-normal">(opsional)</span>
+            </label>
+            <label className="border-2 border-dashed border-emerald-200 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-emerald-400 transition group">
                   {fotoPreview ? (
                     <div className="relative w-full">
                       <img
@@ -508,7 +510,7 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
                     </div>
                   ) : (
                     <>
-                      <Icon icon="mdi:cloud-upload-outline" className="text-3xl text-gray-300 group-hover:text-pink-400 mb-2 transition" />
+                      <Icon icon="mdi:cloud-upload-outline" className="text-3xl text-gray-300 group-hover:text-emerald-400 mb-2 transition" />
                       <p className="text-[12px] text-gray-500">Klik untuk upload foto</p>
                       <p className="text-[10px] text-gray-400 mt-0.5">PNG / JPG, maks 2MB</p>
                     </>
@@ -521,9 +523,7 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
                   />
                 </label>
                 {errors.foto && <p className={errorText}>{errors.foto}</p>}
-              </div>
-            </>
-          )}
+          </div>
 
           {/* Status */}
           <div>
@@ -555,13 +555,13 @@ const ModalRuangan = ({ onClose, onSave, editData, saving, isPic }) => {
         <div className="px-5 py-4 flex gap-2 border-t border-gray-100 shrink-0">
           <button
             onClick={onClose} disabled={saving}
-            className="flex-1 border border-pink-300 text-[#C0254A] rounded-full py-2.5 text-[12px] font-semibold hover:bg-pink-50 transition disabled:opacity-50"
+            className="flex-1 border border-emerald-300 text-[#0F766E] rounded-full py-2.5 text-[12px] font-semibold hover:bg-emerald-50 transition disabled:opacity-50"
           >
             Batal
           </button>
           <button
             onClick={handleSubmit} disabled={saving}
-            className="flex-1 bg-[#C0254A] text-white rounded-full py-2.5 text-[12px] font-semibold hover:bg-[#a01e3e] transition disabled:opacity-60 flex items-center justify-center gap-2"
+            className="flex-1 bg-[#0F766E] text-white rounded-full py-2.5 text-[12px] font-semibold hover:bg-[#064E48] transition disabled:opacity-60 flex items-center justify-center gap-2"
           >
             {saving && <Icon icon="mdi:loading" className="animate-spin" width={14} />}
             {saving ? "Menyimpan..." : "Simpan"}
@@ -627,15 +627,20 @@ const KelolaRuangan = () => {
   // ── Save (Create / Update) ───────────────────
   const handleSave = (formData, fotoFile, fotoRemoved = false) => {
     const payload = new FormData();
-    payload.append("kode_ruangan",      formData.kode_ruangan.trim());
-    payload.append("name_ruangan",      formData.name_ruangan.trim());
-    payload.append("kapasitas",         Number(formData.kapasitas));
-    payload.append("fasilitas",         formData.fasilitas.trim());
-    payload.append("deskripsi_ruangan", formData.deskripsi_ruangan?.trim() ?? "");
-    payload.append("status_ruangan",    formData.status_ruangan);
-    payload.append("nomor_lantai",      Number(formData.nomor_lantai));
-    payload.append("id_gedung",         Number(formData.id_gedung));
-    payload.append("id_number_pic",   Number(formData.id_number_pic));
+    if (isPic && editData) {
+      payload.append("deskripsi_ruangan", formData.deskripsi_ruangan?.trim() ?? "");
+      payload.append("status_ruangan", formData.status_ruangan);
+    } else {
+      payload.append("kode_ruangan",      formData.kode_ruangan.trim());
+      payload.append("name_ruangan",      formData.name_ruangan.trim());
+      payload.append("kapasitas",         Number(formData.kapasitas));
+      payload.append("fasilitas",         formData.fasilitas.trim());
+      payload.append("deskripsi_ruangan", formData.deskripsi_ruangan?.trim() ?? "");
+      payload.append("status_ruangan",    formData.status_ruangan);
+      payload.append("nomor_lantai",      Number(formData.nomor_lantai));
+      payload.append("id_gedung",         Number(formData.id_gedung));
+      payload.append("id_number_pic",   Number(formData.id_number_pic));
+    }
     if (fotoFile) {
       payload.append("foto", fotoFile);
     } else if (editData && fotoRemoved) {
@@ -721,7 +726,7 @@ const KelolaRuangan = () => {
   const tidakTersedia = rooms.filter((r) => r.status_ruangan === "maintenance" || r.status_ruangan === "tidak_tersedia").length;
 
   return (
-    <div data-pic-theme={isPic ? "true" : undefined} className="flex min-h-screen bg-gradient-to-br from-[#FFF6F1] via-[#FFE4E6] to-[#FFD1D1]">
+    <div data-pic-theme={isPic ? "true" : undefined} className="flex min-h-screen bg-[#FAFBF9]">
       <Sidebar />
 
       <div className="ml-[300px] flex flex-col flex-1 p-6 lg:p-10 min-w-0">
@@ -729,7 +734,7 @@ const KelolaRuangan = () => {
         {/* HEADER */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
           <div>
-            <h1 className="text-[#2D0A18] text-[26px] lg:text-[32px] font-extrabold leading-tight">
+            <h1 className="text-[#0B3B36] text-[26px] lg:text-[32px] font-extrabold leading-tight">
               Kelola Ruangan
             </h1>
             <p className="text-gray-500 text-[13px] mt-1">
@@ -739,7 +744,7 @@ const KelolaRuangan = () => {
           {!isPic && (
             <button
               onClick={() => setShowModal(true)}
-              className="self-start sm:self-auto flex items-center gap-2 bg-orange-400 hover:bg-orange-500 text-white px-5 py-2.5 rounded-xl text-[13px] font-semibold transition shadow-md hover:shadow-lg"
+              className="self-start sm:self-auto flex items-center gap-2 bg-gradient-to-r from-[#0B5E58] to-[#139A8E] hover:from-[#084A45] hover:to-[#0E7E74] text-white px-5 py-2.5 rounded-full text-[13px] font-semibold transition shadow-md hover:shadow-lg"
             >
               <Icon icon="mdi:plus" width={16} />
               Tambah Ruangan
@@ -750,9 +755,9 @@ const KelolaRuangan = () => {
         {/* STATS */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           {[
-            { label: "Ruangan Tersedia",  value: tersedia,      sub: "Dapat dipinjam",              from: isPic ? "#126a64" : "#8B1E3F", to: isPic ? "#064b45" : "#C0254A", icon: "mdi:check-circle-outline" },
-            { label: "Dalam Peminjaman",  value: dipinjam,      sub: "Sedang digunakan",             from: isPic ? "#1b4f4a" : "#C0254A", to: isPic ? "#064b45" : "#FF4D8D", icon: "mdi:clock-outline" },
-            { label: "Tidak Tersedia",    value: tidakTersedia, sub: "Maintenance / Tidak tersedia", from: isPic ? "#20a99a" : "#FF4D8D", to: isPic ? "#126a64" : "#F8BFA6", icon: "mdi:tools" },
+            { label: "Ruangan Tersedia",  value: tersedia,      sub: "Dapat dipinjam",              from: isPic ? "#126a64" : "#0F766E", to: isPic ? "#064b45" : "#064E48", icon: "mdi:check-circle-outline" },
+            { label: "Dalam Peminjaman",  value: dipinjam,      sub: "Sedang digunakan",             from: isPic ? "#1b4f4a" : "#0F766E", to: isPic ? "#064b45" : "#064E48", icon: "mdi:clock-outline" },
+            { label: "Tidak Tersedia",    value: tidakTersedia, sub: "Maintenance / Tidak tersedia", from: isPic ? "#20a99a" : "#0F766E", to: isPic ? "#126a64" : "#064E48", icon: "mdi:tools" },
           ].map((s) => (
             <div
               key={s.label}
@@ -770,7 +775,7 @@ const KelolaRuangan = () => {
         </div>
 
         {/* SEARCH */}
-        <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-2.5 shadow-sm border border-pink-100 mb-6 max-w-md">
+        <div className="flex items-center gap-3 bg-white rounded-xl px-4 py-2.5 shadow-sm border border-emerald-100 mb-6 max-w-md">
           <Icon icon="mdi:magnify" className="text-gray-400" width={18} />
           <input
             type="text"
@@ -789,8 +794,8 @@ const KelolaRuangan = () => {
         {/* GRID */}
         {loading ? (
           <div className="flex flex-col justify-center items-center h-48 gap-3">
-            <Icon icon="mdi:loading" className="animate-spin text-[#C0254A]" width={36} />
-            <p className="text-[#C0254A] font-semibold text-[14px]">Memuat data ruangan...</p>
+            <Icon icon="mdi:loading" className="animate-spin text-[#0F766E]" width={36} />
+            <p className="text-[#0F766E] font-semibold text-[14px]">Memuat data ruangan...</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col justify-center items-center h-48 gap-2 text-gray-400">
@@ -818,11 +823,11 @@ const KelolaRuangan = () => {
               <div className="flex justify-center mt-8">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <button onClick={() => setCurrentPage(1)} disabled={currentPage === 1}
-                    className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#a01e3e] transition">
+                    className="w-9 h-9 rounded-full bg-[#0F766E] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#064E48] transition">
                     <Icon icon="mdi:chevron-double-left" />
                   </button>
                   <button onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1}
-                    className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#a01e3e] transition">
+                    className="w-9 h-9 rounded-full bg-[#0F766E] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#064E48] transition">
                     <Icon icon="mdi:chevron-left" />
                   </button>
 
@@ -836,7 +841,7 @@ const KelolaRuangan = () => {
                         <button
                           onClick={() => setCurrentPage(p)}
                           className={`w-9 h-9 rounded-full text-[13px] font-semibold transition ${
-                            currentPage === p ? "bg-[#C0254A] text-white shadow" : "text-[#C0254A] hover:bg-pink-100"
+                            currentPage === p ? "bg-[#0F766E] text-white shadow" : "text-[#0F766E] hover:bg-emerald-100"
                           }`}
                         >
                           {p}
@@ -846,11 +851,11 @@ const KelolaRuangan = () => {
                   })}
 
                   <button onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}
-                    className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#a01e3e] transition">
+                    className="w-9 h-9 rounded-full bg-[#0F766E] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#064E48] transition">
                     <Icon icon="mdi:chevron-right" />
                   </button>
                   <button onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages}
-                    className="w-9 h-9 rounded-full bg-[#C0254A] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#a01e3e] transition">
+                    className="w-9 h-9 rounded-full bg-[#0F766E] text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#064E48] transition">
                     <Icon icon="mdi:chevron-double-right" />
                   </button>
                 </div>

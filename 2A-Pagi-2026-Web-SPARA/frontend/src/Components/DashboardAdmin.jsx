@@ -295,7 +295,7 @@ export default function DashboardAdmin({ isHead = false }) {
                     { key: 'rejected',  label: 'Ditolak',    color: 'text-red-700'     },
                     { key: 'cancelled', label: 'Dibatalkan', color: 'text-gray-500'    },
                 ].map(({ key, label, color }) => (
-                    <div key={key} className="bg-white/80 border border-[#E1EAE6] rounded-xl p-4 shadow-sm">
+                    <div key={key} className="bg-white border border-[#E1EAE6] rounded-xl p-4 shadow-sm">
                         <p className="text-xs text-gray-500 mb-1">{label}</p>
                         <p className={`text-2xl font-semibold ${color}`}>{counts[key] ?? 0}</p>
                     </div>
@@ -305,7 +305,7 @@ export default function DashboardAdmin({ isHead = false }) {
             {/* ── Grafik ─────────────────────────────────────────── */}
             {!loading && !error && data.length > 0 && (
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 mb-5">
-                    <div className="lg:col-span-2 bg-white/80 border border-[#E1EAE6] rounded-xl p-4 shadow-sm">
+                    <div className="lg:col-span-2 bg-white border border-[#E1EAE6] rounded-xl p-4 shadow-sm">
                         <p className="text-sm font-medium text-gray-700 mb-2">Distribusi Status</p>
                         <ResponsiveContainer width="100%" height={220}>
                             <PieChart>
@@ -327,7 +327,7 @@ export default function DashboardAdmin({ isHead = false }) {
                         </ResponsiveContainer>
                     </div>
 
-                    <div className="lg:col-span-3 bg-white/80 border border-[#E1EAE6] rounded-xl p-4 shadow-sm">
+                    <div className="lg:col-span-3 bg-white border border-[#E1EAE6] rounded-xl p-4 shadow-sm">
                         <p className="text-sm font-medium text-gray-700 mb-2">Peminjaman per Tanggal</p>
                         <ResponsiveContainer width="100%" height={220}>
                             <BarChart data={dailyChartData}>
@@ -375,7 +375,7 @@ export default function DashboardAdmin({ isHead = false }) {
                         return (
                             <div
                                 key={p.loan_id}
-                                className="bg-white/85 backdrop-blur-sm rounded-xl px-4 py-3 shadow-sm border border-[#E1EAE6]"
+                                className="bg-white rounded-xl px-4 py-3 shadow-sm border border-[#E1EAE6]"
                             >
                                 <div className="flex items-start justify-between gap-3 mb-2">
                                     <div>
