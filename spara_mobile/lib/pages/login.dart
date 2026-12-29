@@ -58,8 +58,23 @@ class _LoginPageState extends State<LoginPage> {
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      final idError = e.errors?['id_number']?.firstOrNull;
-      final passError = e.errors?['password']?.firstOrNull;
+      var idError = e.errors?['id_number']?.firstOrNull;
+      var passError = e.errors?['password']?.firstOrNull;
+
+      if (idError == null && passError == null) {
+        final lower = e.message.toLowerCase();
+        if (lower.contains('pengguna tidak ditemukan') ||
+            lower.contains('nomor induk tidak ditemukan') ||
+            lower.contains('user not found')) {
+          idError = e.message;
+        } else if (!lower.contains('nomor induk atau kata sandi') &&
+            (lower.contains('kata sandi salah') ||
+                lower.contains('password salah') ||
+                lower.contains('wrong password'))) {
+          passError = e.message;
+        }
+      }
+
       setState(() {
         _idNumberError = idError;
         _passwordError = passError;
@@ -203,7 +218,7 @@ class _LoginPageState extends State<LoginPage> {
                             () => _obscurePassword = !_obscurePassword,
                           ),
                         ),
-                      ).copyWith(errorText: _passwordErrorMessage),
+                      ),
                     ),
                     Align(
                       alignment: Alignment.centerRight,
