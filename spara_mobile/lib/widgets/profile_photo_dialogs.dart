@@ -13,11 +13,15 @@ class ProfilePhotoViewerDialog extends StatefulWidget {
     required this.name,
     required this.initials,
     this.photoUrl,
+    this.onPickCamera,
+    this.onPickGallery,
   });
 
   final String name;
   final String initials;
   final String? photoUrl;
+  final VoidCallback? onPickCamera;
+  final VoidCallback? onPickGallery;
 
   @override
   State<ProfilePhotoViewerDialog> createState() =>
@@ -114,28 +118,101 @@ class _ProfilePhotoViewerDialogState extends State<ProfilePhotoViewerDialog> {
               left: 16,
               right: 16,
               bottom: 18,
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.16),
+                      ),
+                    ),
+                    child: const Text(
+                      'Cubit atau ketuk 2x untuk memperbesar foto',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                  child: const Text(
-                    'Cubit atau ketuk 2x untuk memperbesar foto',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
+                  if (widget.onPickCamera != null ||
+                      widget.onPickGallery != null) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        if (widget.onPickCamera != null)
+                          Expanded(
+                            child: FilledButton.icon(
+                              key: const ValueKey('profile-photo-camera'),
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                widget.onPickCamera!();
+                              },
+                              icon: const Icon(
+                                Icons.camera_alt_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Kamera'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(0, 46),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (widget.onPickCamera != null &&
+                            widget.onPickGallery != null)
+                          const SizedBox(width: 10),
+                        if (widget.onPickGallery != null)
+                          Expanded(
+                            child: FilledButton.icon(
+                              key: const ValueKey('profile-photo-gallery'),
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                widget.onPickGallery!();
+                              },
+                              icon: const Icon(
+                                Icons.photo_library_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Galeri'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.16,
+                                ),
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(0, 46),
+                                side: BorderSide(
+                                  color: Colors.white.withValues(alpha: 0.28),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                  ),
-                ),
+                  ],
+                ],
               ),
             ),
           ],

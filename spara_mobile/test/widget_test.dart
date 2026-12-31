@@ -5,15 +5,19 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spara_mobile/models/facility_model.dart';
 import 'package:spara_mobile/pages/booking_form_page.dart';
+import 'package:spara_mobile/pages/bottom_nav_pages.dart';
 import 'package:spara_mobile/pages/dasbor.dart';
 import 'package:spara_mobile/pages/facility_detail_page.dart';
 import 'package:spara_mobile/pages/login.dart';
 import 'package:spara_mobile/pages/onboarding.dart';
 import 'package:spara_mobile/pages/register.dart';
+import 'package:spara_mobile/pages/splash_page.dart';
 import 'package:spara_mobile/services/api_client.dart';
 import 'package:spara_mobile/services/notification_center.dart';
+import 'package:spara_mobile/services/session.dart';
 import 'package:spara_mobile/theme/app_icons.dart';
 import 'package:spara_mobile/theme/app_theme.dart';
 import 'package:spara_mobile/widgets/spara_logo.dart';
@@ -383,7 +387,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: DasborPage()));
       await tester.pumpAndSettle();
 
-      const selectedPageColor = Color(0xFF064B45);
+      const selectedPageColor = Colors.white;
 
       final scrollable = find.descendant(
         of: find.byType(RefreshIndicator),
@@ -432,15 +436,15 @@ void main() {
     expect(find.text('Informasi Peminjaman Saya'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    final listView = find.descendant(
+    final scrollView = find.descendant(
       of: find.byType(RefreshIndicator),
-      matching: find.byType(ListView),
+      matching: find.byType(CustomScrollView),
     );
-    expect(listView, findsOneWidget);
+    expect(scrollView, findsOneWidget);
 
     final loanCardHeading = find.text('Informasi Peminjaman Saya');
     final loanCardTopBeforeScroll = tester.getTopLeft(loanCardHeading).dy;
-    await tester.drag(listView, const Offset(0, -240));
+    await tester.drag(scrollView, const Offset(0, -240));
     await tester.pumpAndSettle();
     expect(
       tester.getTopLeft(loanCardHeading).dy,
@@ -546,7 +550,10 @@ void main() {
     final tomorrowDay = '${tomorrow.day}';
     await tester.tap(find.text(todayDay).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(tomorrowDay).first);
+    final tomorrowFinder = tomorrow.month == now.month
+        ? find.text(tomorrowDay).first
+        : find.text(tomorrowDay).at(1);
+    await tester.tap(tomorrowFinder);
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
@@ -795,14 +802,15 @@ void main() {
     expect(find.text('Kamera Sony A6400'), findsWidgets);
     expect(find.text('Sesi foto dokumentasi'), findsOneWidget);
 
+    final year = DateTime.now().year;
     await tester.tap(
-      find.byKey(const ValueKey('dashboard-activity-REQ-2026-011')),
+      find.byKey(ValueKey('dashboard-activity-REQ-$year-011')),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Alur Persetujuan'), findsOneWidget);
     await tester.tap(
-      find.byKey(const ValueKey('dashboard-cancel-REQ-2026-011')),
+      find.byKey(ValueKey('dashboard-cancel-REQ-$year-011')),
     );
     await tester.pumpAndSettle();
 
@@ -810,7 +818,7 @@ void main() {
     await tester.tap(find.text('Ya, batalkan'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Pengajuan REQ-2026-011 dibatalkan.'), findsOneWidget);
+    expect(find.text('Pengajuan REQ-$year-011 dibatalkan.'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('stat-in-progress')),
@@ -916,16 +924,17 @@ void main() {
       ),
       findsOneWidget,
     );
+    final year = DateTime.now().year;
     expect(
       find.descendant(
-        of: find.byKey(const ValueKey('dashboard-activity-REQ-2026-011')),
+        of: find.byKey(ValueKey('dashboard-activity-REQ-$year-011')),
         matching: find.byIcon(AppIcons.equipment),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
-        of: find.byKey(const ValueKey('dashboard-activity-REQ-2026-010')),
+        of: find.byKey(ValueKey('dashboard-activity-REQ-$year-010')),
         matching: find.byIcon(AppIcons.room),
       ),
       findsOneWidget,
@@ -1088,5 +1097,161 @@ void main() {
       throwsA(isA<ApiException>()),
     );
     expect(unauthorizedCalls, 1);
+  });
+
+  testWidgets('splash page shows logo_bawah_terang and routes by install/session state', (
+    WidgetTester tester,
+  ) async {
+    // 1. Fresh install -> OnboardingPage
+    SharedPreferences.setMockInitialValues({});
+    Session.instance.resetForTesting();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const SplashPage(duration: Duration(milliseconds: 50)),
+      ),
+    );
+    expect(find.byKey(const ValueKey('splash-logo')), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingPage), findsOneWidget);
+
+    // Completing/skipping onboarding marks it as seen -> goes to LoginPage.
+    await tester.tap(find.text('Lewati'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(Session.instance.hasSeenOnboarding, isTrue);
+
+    // 2. Re-launch after onboarding (not logged in) -> LoginPage directly.
+    Session.instance.resetForTesting();
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey('splash-app-2'),
+        theme: AppTheme.light(),
+        home: const SplashPage(duration: Duration(milliseconds: 50)),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+
+    // 3. Re-launch with active session -> DasborPage directly (and stays after logout -> LoginPage).
+    await setUpTestApi();
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey('splash-app-3'),
+        theme: AppTheme.light(),
+        home: const SplashPage(duration: Duration(milliseconds: 50)),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+    expect(find.byType(DasborPage), findsOneWidget);
+
+    await Session.instance.clear();
+    expect(Session.instance.hasSeenOnboarding, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dashboard recommendation switch filters all, rooms, and equipment', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: DasborPage()));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('recommendation-filter-semua')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('recommendation-filter-ruangan')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('recommendation-filter-alat')),
+      findsOneWidget,
+    );
+
+    // Default shows all available facilities (4 rooms + 4 equipment = 8 items).
+    expect(find.textContaining('8 fasilitas'), findsOneWidget);
+
+    final scrollable = find.descendant(
+      of: find.byType(RefreshIndicator),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('recommendation-filter-ruangan')),
+      300,
+      scrollable: scrollable,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recommendation-filter-ruangan')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('4 fasilitas'), findsOneWidget);
+
+    // Tapping the active filter again clears it back to all facilities.
+    await tester.tap(find.byKey(const ValueKey('recommendation-filter-ruangan')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('8 fasilitas'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('recommendation-filter-alat')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('4 fasilitas'), findsOneWidget);
+    expect(find.text('Proyektor Epson 4K'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('recommendation-filter-alat')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('8 fasilitas'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('search filter shows room subfilters only when Ruangan is selected', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FacilitySearchPage(onFacilitySelected: (_) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('open-search-filter')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kategori'), findsOneWidget);
+    expect(find.text('Status'), findsNothing);
+    expect(find.text('Gedung'), findsNothing);
+
+    await tester.tap(find.text('Ruangan').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gedung'), findsOneWidget);
+    expect(find.text('Lantai'), findsOneWidget);
+    expect(find.text('Fasilitas Utama Ruangan'), findsOneWidget);
+
+    await tester.tap(find.text('Peralatan').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gedung'), findsNothing);
+    expect(find.text('Lantai'), findsNothing);
+    expect(find.text('Fasilitas Utama Ruangan'), findsNothing);
+
+    await tester.tap(find.text('Terapkan filter'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Proyektor Epson 4K'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

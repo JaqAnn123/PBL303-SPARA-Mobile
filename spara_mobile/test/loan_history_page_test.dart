@@ -52,7 +52,8 @@ void main() {
     expect(find.text('Ruang Seminar R.302'), findsOneWidget);
     expect(find.text('Kamera Sony A6400'), findsNothing);
 
-    await tester.enterText(find.byType(TextField), 'REQ-2026-007');
+    final year = DateTime.now().year;
+    await tester.enterText(find.byType(TextField), 'REQ-$year-007');
     await tester.pumpAndSettle();
     expect(find.text('Tripod Kamera'), findsOneWidget);
     expect(find.text('Ruang Seminar R.302'), findsNothing);
@@ -62,10 +63,11 @@ void main() {
     WidgetTester tester,
   ) async {
     _usePhoneViewport(tester);
+    final year = DateTime.now().year;
     await tester.pumpWidget(const MaterialApp(home: LoanHistoryPage()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('cancel-REQ-2026-011')));
+    await tester.tap(find.byKey(ValueKey('cancel-REQ-$year-011')));
     await tester.pumpAndSettle();
     expect(find.text('Batalkan pengajuan?'), findsOneWidget);
 
@@ -73,11 +75,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kamera Sony A6400'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('cancel-REQ-2026-011')));
+    await tester.tap(find.byKey(ValueKey('cancel-REQ-$year-011')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ya, batalkan'));
     await tester.pumpAndSettle();
-    expect(find.text('Pengajuan REQ-2026-011 dibatalkan.'), findsOneWidget);
+    expect(find.text('Pengajuan REQ-$year-011 dibatalkan.'), findsOneWidget);
     await tester.tap(find.text('Menunggu').first);
     await tester.pumpAndSettle();
     expect(find.text('Kamera Sony A6400'), findsNothing);
@@ -87,12 +89,13 @@ void main() {
     WidgetTester tester,
   ) async {
     _usePhoneViewport(tester);
+    final year = DateTime.now().year;
     await tester.pumpWidget(const MaterialApp(home: LoanHistoryPage()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Disetujui'));
     await tester.pumpAndSettle();
-    final letterButton = find.byKey(const ValueKey('letter-REQ-2026-010'));
+    final letterButton = find.byKey(ValueKey('letter-REQ-$year-010'));
     await tester.tap(letterButton);
     await tester.pumpAndSettle();
     expect(find.text('Preview Surat Izin'), findsOneWidget);

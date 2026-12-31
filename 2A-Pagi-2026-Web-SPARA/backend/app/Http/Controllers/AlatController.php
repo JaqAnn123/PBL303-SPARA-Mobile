@@ -117,23 +117,6 @@ class AlatController extends Controller
         $alat = Alat::findOrFail($id);
         $this->normalizeEquipmentRequest($request);
 
-        if ($user->isPic()) {
-            if (!in_array($request->equipment_status, ['available', 'maintenance'], true)) {
-                abort(403, 'PIC hanya dapat mengubah status peralatan ke Tersedia atau Maintenance.');
-            }
-
-            $validated = $request->validate([
-                'equipment_status' => 'required|in:available,maintenance',
-            ]);
-
-            $alat->update(['equipment_status' => $validated['equipment_status']]);
-
-            return response()->json([
-                'message' => 'Equipment status updated',
-                'data'    => new AlatResource($alat->fresh('picUser')),
-            ]);
-        }
-
         $rules = $request->user()->isPic()
             ? [
                 'equipment_description' => 'sometimes|nullable|string',

@@ -104,10 +104,11 @@ class AuthController extends Controller
 
         $userExists = User::where('id_number', $validated['id_number'])->exists();
         if (!$userExists) {
+            $this->recordLoginAudit($request, 'FAILURE');
             return response()->json([
-                'message' => 'Nomor induk tidak ditemukan.',
+                'message' => 'Pengguna tidak ditemukan. Periksa kembali Nomor Induk Anda.',
                 'errors' => [
-                    'id_number' => ['Nomor induk tidak ditemukan.'],
+                    'id_number' => ['Pengguna tidak ditemukan. Periksa kembali Nomor Induk Anda.'],
                 ],
             ], 401);
         }
@@ -118,10 +119,12 @@ class AuthController extends Controller
         ];
 
         if (!$token = auth()->attempt($credentials)) {
+            $failedUser = User::where('id_number', $validated['id_number'])->first();
+            $this->recordLoginAudit($request, 'FAILURE', $failedUser);
             return response()->json([
-                'message' => 'Kata sandi salah.',
+                'message' => 'Kata sandi salah. Silakan coba lagi.',
                 'errors' => [
-                    'password' => ['Kata sandi salah.'],
+                    'password' => ['Kata sandi salah. Silakan coba lagi.'],
                 ],
             ], 401);
         }

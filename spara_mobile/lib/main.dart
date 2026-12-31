@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'pages/dasbor.dart';
 import 'pages/login.dart';
-import 'pages/onboarding.dart';
+import 'pages/splash_page.dart';
 import 'services/api_client.dart';
 import 'services/notification_center.dart';
 import 'services/session.dart';
@@ -56,15 +55,12 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final session = Session.instance;
     return MaterialApp(
       navigatorKey: _navigatorKey,
-      title: 'Spara Mobile',
+      title: 'SPARA Mobile',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      home: session.hasSession
-          ? DasborPage(user: session.user)
-          : const OnboardingPage(),
+      home: const SplashPage(),
     );
   }
 }

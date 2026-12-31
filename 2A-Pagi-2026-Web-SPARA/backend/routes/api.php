@@ -2,23 +2,20 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{AdminController, AuthController, PeminjamanController, RuanganController, AlatController, KepalaController, NotificationController, ApprovalTokenController, AdminPeminjamanController};
+use App\Http\Controllers\{AdminController, AuthController, PeminjamanController,
+                        RuanganController, AlatController, KepalaController,
+                        NotificationController, ApprovalTokenController, AdminPeminjamanController};
 use App\Models\{Alat, Ruangan, User};
 use Illuminate\Support\Facades\DB;
-// Route::get('/user', function (Request $request) {
-//     return $request->user();
-// })->middleware('auth:sanctum');
-//init untuk auth
+
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/refresh', [AuthController::class, 'refresh']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::get('/riwayat-debug', [PeminjamanController::class, 'riwayatDebug']);
 
-// ── One-click approval dari email (tidak perlu login) ─────────────────────
 Route::get('/approve/{token}', [ApprovalTokenController::class, 'approve']);
 Route::get('/tolak/{token}',   [ApprovalTokenController::class, 'tolak']);
 
-// Public stats for landing page (no auth required)
 Route::get('/public-stats', function () {
     return response()->json([
         'alat'    => Alat::count(),
@@ -27,7 +24,6 @@ Route::get('/public-stats', function () {
     ]);
 });
 
-// Daftar program studi untuk form registrasi mobile (no auth required)
 Route::get('/get-program-studi', function () {
     $programs = \Illuminate\Support\Facades\DB::table('study_programs as sp')
         ->leftJoin('departments as d', 'sp.department_id', '=', 'd.department_id')
@@ -86,14 +82,12 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/persetujuan', [PeminjamanController::class, 'getPersetujuan']);
     Route::get('/list-persetujuan', [PeminjamanController::class, 'getPersetujuanList']);
 
-    // ── Kalender publik — semua role ──────────────────────────────────────
     Route::get('/kalender', [PeminjamanController::class, 'getKalender']);
 
     Route::post('/persetujuan-setujui/{id}', [PeminjamanController::class, 'setujuPeminjaman']);
     Route::post('/persetujuan-tolak/{id}', [PeminjamanController::class, 'tolakPeminjaman']);
     Route::post('/peminjaman-batal/{id}', [PeminjamanController::class, 'cancelPeminjaman']);
 
-    // Notifications
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
@@ -105,8 +99,6 @@ Route::middleware('auth:api')->group(function () {
     Route::put('/admin/{id_number}', [AdminController::class, 'update']);
     Route::delete('/admin/{id_number}', [AdminController::class, 'destroy']);
 
-    // ── Peminjaman langsung oleh Admin (tanpa alur persetujuan) ──────────
-    // Prefix berbeda agar tidak bentrok dengan /admin/{id_number}
     Route::post('/booking-admin',  [AdminPeminjamanController::class, 'store']);
     Route::get('/booking-admin',   [AdminPeminjamanController::class, 'index']);
 
@@ -119,6 +111,3 @@ Route::middleware('auth:api')->group(function () {
         Route::get('/rekap-peminjaman/export-excel', [KepalaController::class, 'exportExcel']);
     });
 });
-
-
-

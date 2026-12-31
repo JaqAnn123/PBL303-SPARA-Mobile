@@ -30,17 +30,13 @@ class FacilitySearchPage extends StatefulWidget {
 
 class _FacilitySearchPageState extends State<FacilitySearchPage> {
   static const int _itemsPerPage = 8;
-  static const _statusFilters = [
-    'Semua',
-    'Tersedia',
-    'Dipinjam',
-    'Maintenance',
-  ];
 
   final _searchController = TextEditingController();
   String _query = '';
   String _category = 'Semua';
-  String _status = 'Semua';
+  String _building = 'Semua';
+  String _floor = 'Semua';
+  final Set<String> _selectedRoomFacilities = {};
   int _page = 1;
 
   int _pageCountFor(int total) =>
@@ -102,20 +98,81 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
     }
   }
 
-  int get _activeFilterCount =>
-      (_category == 'Semua' ? 0 : 1) + (_status == 'Semua' ? 0 : 1);
+  int get _activeFilterCount {
+    if (_category == 'Semua') return 0;
+    if (_category != 'Ruangan') return 1;
+    return 1 +
+        (_building == 'Semua' ? 0 : 1) +
+        (_floor == 'Semua' ? 0 : 1) +
+        _selectedRoomFacilities.length;
+  }
+
+  List<Facility> get _rooms =>
+      _facilities.where((f) => f.type == 'Ruangan').toList();
+
+  List<String> get _buildingOptions {
+    final buildings = _rooms
+        .map((f) => f.building.trim())
+        .where((b) => b.isNotEmpty && b != '-')
+        .toSet()
+        .toList()
+      ..sort();
+    return ['Semua', ...buildings];
+  }
+
+  List<String> _floorOptionsFor(String building) {
+    final floors = _rooms
+        .where((f) => building == 'Semua' || f.building.trim() == building)
+        .map((f) => f.floor.trim())
+        .where((fl) => fl.isNotEmpty && fl != '-')
+        .toSet()
+        .toList()
+      ..sort();
+    return ['Semua', ...floors];
+  }
+
+  List<String> get _roomFacilityOptions {
+    final seen = <String, String>{};
+    for (final room in _rooms) {
+      for (final item in room.facilities) {
+        final trimmed = item.trim();
+        if (trimmed.isEmpty) continue;
+        seen.putIfAbsent(trimmed.toLowerCase(), () => trimmed);
+      }
+    }
+    final list = seen.values.toList()..sort();
+    return list;
+  }
 
   List<Facility> get _results {
     final query = _query.trim().toLowerCase();
     return _facilities.where((f) {
       if (_category != 'Semua' && f.type != _category) return false;
-      if (_status != 'Semua' && f.status != _status) return false;
+      if (_category == 'Ruangan') {
+        if (_building != 'Semua' && f.building.trim() != _building) {
+          return false;
+        }
+        if (_floor != 'Semua' && f.floor.trim() != _floor) {
+          return false;
+        }
+        if (_selectedRoomFacilities.isNotEmpty) {
+          final roomTags = f.facilities
+              .map((item) => item.trim().toLowerCase())
+              .toList();
+          for (final requiredTag in _selectedRoomFacilities) {
+            final needle = requiredTag.toLowerCase();
+            if (!roomTags.any((tag) => tag.contains(needle))) {
+              return false;
+            }
+          }
+        }
+      }
       if (query.isEmpty) return true;
       return f.name.toLowerCase().contains(query) ||
           f.id.toLowerCase().contains(query) ||
           f.type.toLowerCase().contains(query) ||
           f.building.toLowerCase().contains(query) ||
-          f.status.toLowerCase().contains(query);
+          f.floor.toLowerCase().contains(query);
     }).toList();
   }
 
@@ -270,7 +327,7 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
                 borderRadius: BorderRadius.circular(14),
                 onTap: _openFilterSheet,
                 child: Tooltip(
-                  message: 'Filter kategori & status',
+                  message: 'Filter fasilitas',
                   child: SizedBox(
                     width: 48,
                     height: 48,
@@ -290,7 +347,11 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
 
   Future<void> _openFilterSheet() async {
     var draftCategory = _category;
-    var draftStatus = _status;
+    var draftBuilding = _building;
+    var draftFloor = _floor;
+    final draftRoomFacilities = Set<String>.from(_selectedRoomFacilities);
+    final buildingOptions = _buildingOptions;
+    final roomFacilityOptions = _roomFacilityOptions;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -374,7 +435,9 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
                       TextButton(
                         onPressed: () => setSheet(() {
                           draftCategory = 'Semua';
-                          draftStatus = 'Semua';
+                          draftBuilding = 'Semua';
+                          draftFloor = 'Semua';
+                          draftRoomFacilities.clear();
                         }),
                         style: TextButton.styleFrom(foregroundColor: _teal),
                         child: const Text('Reset'),
@@ -395,23 +458,75 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
                                   ? AppIcons.equipment
                                   : null,
                           selected: draftCategory == option,
-                          onTap: () => setSheet(() => draftCategory = option),
+                          onTap: () => setSheet(() {
+                            draftCategory = option;
+                            if (option != 'Ruangan') {
+                              draftBuilding = 'Semua';
+                              draftFloor = 'Semua';
+                              draftRoomFacilities.clear();
+                            }
+                          }),
                         ),
                     ],
                   ),
-                  sectionTitle('Status'),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final option in _statusFilters)
-                        chip(
-                          label: option,
-                          selected: draftStatus == option,
-                          onTap: () => setSheet(() => draftStatus = option),
-                        ),
+                  if (draftCategory == 'Ruangan') ...[
+                    if (buildingOptions.length > 1) ...[
+                      sectionTitle('Gedung'),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final option in buildingOptions)
+                            chip(
+                              label: option,
+                              icon: option == 'Semua' ? null : AppIcons.building,
+                              selected: draftBuilding == option,
+                              onTap: () => setSheet(() {
+                                draftBuilding = option;
+                                final validFloors = _floorOptionsFor(option);
+                                if (!validFloors.contains(draftFloor)) {
+                                  draftFloor = 'Semua';
+                                }
+                              }),
+                            ),
+                        ],
+                      ),
                     ],
-                  ),
+                    if (_floorOptionsFor(draftBuilding).length > 1) ...[
+                      sectionTitle('Lantai'),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final option in _floorOptionsFor(draftBuilding))
+                            chip(
+                              label: option,
+                              selected: draftFloor == option,
+                              onTap: () => setSheet(() => draftFloor = option),
+                            ),
+                        ],
+                      ),
+                    ],
+                    if (roomFacilityOptions.isNotEmpty) ...[
+                      sectionTitle('Fasilitas Utama Ruangan'),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final option in roomFacilityOptions)
+                            chip(
+                              label: option,
+                              selected: draftRoomFacilities.contains(option),
+                              onTap: () => setSheet(() {
+                                if (!draftRoomFacilities.remove(option)) {
+                                  draftRoomFacilities.add(option);
+                                }
+                              }),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
                   const SizedBox(height: 20),
                   SizedBox(
                     width: double.infinity,
@@ -419,7 +534,17 @@ class _FacilitySearchPageState extends State<FacilitySearchPage> {
                     child: FilledButton(
                       onPressed: () => setState(() {
                         _category = draftCategory;
-                        _status = draftStatus;
+                        if (draftCategory == 'Ruangan') {
+                          _building = draftBuilding;
+                          _floor = draftFloor;
+                          _selectedRoomFacilities
+                            ..clear()
+                            ..addAll(draftRoomFacilities);
+                        } else {
+                          _building = 'Semua';
+                          _floor = 'Semua';
+                          _selectedRoomFacilities.clear();
+                        }
                         _page = 1;
                         Navigator.pop(context);
                       }),

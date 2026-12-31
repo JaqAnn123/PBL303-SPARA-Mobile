@@ -23,9 +23,16 @@ import 'riwayat.dart';
 import 'profil.dart';
 
 class DasborPage extends StatefulWidget {
-  const DasborPage({super.key, this.user});
+  const DasborPage({
+    super.key,
+    this.user,
+    this.initialFacilities,
+    this.initialLoans,
+  });
 
   final AppUser? user;
+  final List<Facility>? initialFacilities;
+  final List<LoanRecord>? initialLoans;
 
   @override
   State<DasborPage> createState() => _DasborPageState();
@@ -73,6 +80,7 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
 
   int _navIndex = 0;
   int _currentPage = 1;
+  String _recommendationFilter = 'Semua';
 
   List<Facility> _allFacilities = const [];
   bool _isLoadingFacilities = true;
@@ -90,13 +98,23 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     _user = widget.user ?? Session.instance.user;
+    if (widget.initialFacilities != null) {
+      _allFacilities = widget.initialFacilities!;
+      _isLoadingFacilities = false;
+    }
+    if (widget.initialLoans != null) {
+      _loans = widget.initialLoans!;
+      _isLoadingLoans = false;
+    }
     WidgetsBinding.instance.addObserver(this);
     NotificationCenter.instance.addListener(_onNotificationsChanged);
     LocalNotificationService.instance.onNotificationTap = (_) {
       if (mounted) _showNotifications();
     };
     NotificationCenter.instance.start();
-    _loadDashboardData();
+    _loadDashboardData(
+      silent: widget.initialFacilities != null && widget.initialLoans != null,
+    );
   }
 
   @override
@@ -267,8 +285,12 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
   List<String> _tagsFor(Facility f) =>
       f.type == 'Ruangan' ? f.facilities : <String>[_equipmentLabelFor(f)];
 
-  List<Facility> get _filteredFacilities =>
-      _allFacilities.where((f) => f.status == 'Tersedia').toList();
+  List<Facility> get _filteredFacilities => _allFacilities.where((f) {
+    if (f.status != 'Tersedia') return false;
+    if (_recommendationFilter == 'Ruangan') return f.type == 'Ruangan';
+    if (_recommendationFilter == 'Alat') return f.type != 'Ruangan';
+    return true;
+  }).toList();
 
   int get _inProgressCount => _loans.where((l) => l.isPending).length;
 
@@ -646,13 +668,19 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
               child: RefreshIndicator(
                 color: AppColors.darkTeal,
                 onRefresh: _refreshAll,
-                child: ListView(
+                child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
-                  children: [
-                    _buildLoanInfoCard(),
-                    const SizedBox(height: 24),
-                    _buildRecommendationSection(),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+                        child: _buildLoanInfoCard(),
+                      ),
+                    ),
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _buildRecommendationSection(),
+                    ),
                   ],
                 ),
               ),
@@ -809,18 +837,25 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
           ),
           const SizedBox(height: 14),
           _buildRecentActivity(),
-          const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
               key: const ValueKey('dashboard-view-history'),
               onPressed: () => _onNavTap(2),
-              icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+              icon: const Icon(Icons.arrow_forward_rounded, size: 17),
               label: const Text('Lihat Riwayat Lengkap'),
               iconAlignment: IconAlignment.end,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.accentTeal,
-                minimumSize: const Size(0, 40),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: const Color(0xFFE6F6F3),
+                foregroundColor: AppColors.darkTeal,
+                side: BorderSide(
+                  color: AppColors.accentTeal.withValues(alpha: 0.35),
+                ),
+                minimumSize: const Size(0, 44),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 textStyle: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
@@ -1494,69 +1529,179 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
         .take(_itemsPerPage)
         .toList();
 
-    return Column(
+    return Container(
       key: const ValueKey('recommendation-panel'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Row(
-          children: [
-            Icon(Icons.auto_awesome, color: Color(0xFFFFB300), size: 26),
-            SizedBox(width: 8),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF104D47), Color(0xFF176B63)],
+        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.auto_awesome,
+                  color: Color(0xFFFFC107),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Rekomendasi Kilat',
+                      style: TextStyle(
+                        fontSize: 18.5,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(height: 1),
+                    Text(
+                      'Saran alat dan ruangan yang tersedia.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFFD1F0EB),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _buildRecommendationSwitch(),
+          const SizedBox(height: 16),
+          if (_isLoadingFacilities)
+            _buildFacilitiesLoading()
+          else if (_facilitiesError != null)
+            _buildFacilitiesError()
+          else if (items.isEmpty)
+            _buildEmptyRecommendation()
+          else
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: Column(
+                key: ValueKey('page-$_recommendationFilter-$page'),
+                children: [
+                  for (final f in items)
+                    _FacilityCard(
+                      facility: f,
+                      tags: _tagsFor(f),
+                      onDetail: () => _showFacilityDetail(f),
+                      onBorrow: () => _showFacilityDetail(f),
+                    ),
+                ],
+              ),
+            ),
+          if (!_isLoadingFacilities &&
+              _facilitiesError == null &&
+              filtered.isNotEmpty)
+            AppPagination(
+              currentPage: page,
+              pageCount: pageCount,
+              totalItems: filtered.length,
+              itemLabel: 'fasilitas',
+              keyPrefix: 'recommendation',
+              onDark: true,
+              onPageChanged: (nextPage) => _goToPage(nextPage, pageCount),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecommendationSwitch() {
+    const options = [
+      (key: 'Ruangan', label: 'Ruangan', icon: AppIcons.room),
+      (key: 'Alat', label: 'Alat', icon: AppIcons.equipment),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF2F0),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          for (final opt in options)
             Expanded(
-              child: Text(
-                'Rekomendasi Kilat',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textDark,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: ValueKey('recommendation-filter-${opt.key.toLowerCase()}'),
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () {
+                    setState(() {
+                      _recommendationFilter =
+                          _recommendationFilter == opt.key ? 'Semua' : opt.key;
+                      _currentPage = 1;
+                    });
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _recommendationFilter == opt.key
+                          ? const Color(0xFF0A433E)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          opt.icon,
+                          size: 16,
+                          color: _recommendationFilter == opt.key
+                              ? Colors.white
+                              : const Color(0xFF1D4642),
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            opt.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: _recommendationFilter == opt.key
+                                  ? FontWeight.w800
+                                  : FontWeight.w700,
+                              color: _recommendationFilter == opt.key
+                                  ? Colors.white
+                                  : const Color(0xFF1D4642),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        const Padding(
-          padding: EdgeInsets.only(left: 34),
-          child: Text(
-            'Saran alat dan ruangan yang tersedia.',
-            style: TextStyle(fontSize: 12.5, color: AppColors.textGrey),
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (_isLoadingFacilities)
-          _buildFacilitiesLoading()
-        else if (_facilitiesError != null)
-          _buildFacilitiesError()
-        else if (items.isEmpty)
-          _buildEmptyRecommendation()
-        else
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            child: Column(
-              key: ValueKey('page-$page'),
-              children: [
-                for (final f in items)
-                  _FacilityCard(
-                    facility: f,
-                    tags: _tagsFor(f),
-                    onDetail: () => _showFacilityDetail(f),
-                    onBorrow: () => _showFacilityDetail(f),
-                  ),
-              ],
-            ),
-          ),
-        if (!_isLoadingFacilities &&
-            _facilitiesError == null &&
-            filtered.isNotEmpty)
-          AppPagination(
-            currentPage: page,
-            pageCount: pageCount,
-            totalItems: filtered.length,
-            itemLabel: 'fasilitas',
-            keyPrefix: 'recommendation',
-            onPageChanged: (nextPage) => _goToPage(nextPage, pageCount),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1571,13 +1716,13 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
               height: 30,
               child: CircularProgressIndicator(
                 strokeWidth: 2.6,
-                color: AppColors.darkTeal,
+                color: Colors.white,
               ),
             ),
             SizedBox(height: 12),
             Text(
               'Memuat data fasilitas...',
-              style: TextStyle(color: AppColors.textGrey, fontSize: 12.5),
+              style: TextStyle(color: Color(0xFFD1F0EB), fontSize: 12.5),
             ),
           ],
         ),
@@ -1598,12 +1743,12 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
         padding: const EdgeInsets.symmetric(vertical: 28),
         child: Column(
           children: [
-            Icon(icon, color: Colors.grey, size: 44),
+            Icon(icon, color: const Color(0xFFD1F0EB), size: 44),
             const SizedBox(height: 8),
             Text(
               title,
               style: const TextStyle(
-                color: AppColors.textDark,
+                color: Colors.white,
                 fontWeight: FontWeight.w700,
                 fontSize: 15,
               ),
@@ -1612,7 +1757,7 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textGrey, fontSize: 12.5),
+              style: const TextStyle(color: Color(0xFFD1F0EB), fontSize: 12.5),
             ),
             if (actionLabel != null) ...[
               const SizedBox(height: 14),
@@ -1621,8 +1766,8 @@ class _DasborPageState extends State<DasborPage> with WidgetsBindingObserver {
                 icon: const Icon(Icons.refresh, size: 18),
                 label: Text(actionLabel),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.darkTeal,
-                  side: const BorderSide(color: AppColors.darkTeal),
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white70),
                   minimumSize: const Size(0, 42),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -1665,8 +1810,8 @@ class _FacilityCard extends StatelessWidget {
   final VoidCallback onDetail;
   final VoidCallback onBorrow;
 
-  static const Color _lihatDetailColor = Color(0xFF2E474C);
-  static const Color _pinjamColor = Color(0xFF197B47);
+  static const Color _lihatDetailColor = Color(0xFF152B30);
+  static const Color _pinjamColor = Color(0xFF169859);
 
   bool get _isRoom => facility.type == 'Ruangan';
 
@@ -1688,12 +1833,11 @@ class _FacilityCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFEFE4DA)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -1703,13 +1847,33 @@ class _FacilityCard extends StatelessWidget {
         children: [
           InkWell(
             onTap: onDetail,
-            child: SizedBox(
-              height: 150,
-              width: double.infinity,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  FacilityImage(facility: facility, iconSize: 52),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(18),
+              ),
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    FacilityImage(
+                      facility: facility,
+                      fit: BoxFit.cover,
+                      iconSize: 52,
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: 0.14),
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.24),
+                          ],
+                        ),
+                      ),
+                    ),
                   Positioned(
                     top: 10,
                     left: 10,
@@ -1779,6 +1943,7 @@ class _FacilityCard extends StatelessWidget {
                 ],
               ),
             ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
@@ -1820,12 +1985,8 @@ class _FacilityCard extends StatelessWidget {
                   ],
                 ),
                 if (chips.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [for (final c in chips) _infoChip(c)],
-                  ),
+                  const SizedBox(height: 14),
+                  _buildLimitedChips(context, chips),
                 ],
                 const SizedBox(height: 14),
                 Row(
@@ -1880,6 +2041,102 @@ class _FacilityCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLimitedChips(BuildContext context, List<String> chips) {
+    final maxWidth = (MediaQuery.sizeOf(context).width - 60).clamp(
+      120.0,
+      1200.0,
+    );
+    const spacing = 6.0;
+    const maxRows = 2;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final defaultStyle = DefaultTextStyle.of(context).style;
+    final baseStyle = defaultStyle.merge(
+      const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+    );
+    final moreStyle = defaultStyle.merge(
+      const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+    );
+
+    double measureChipWidth(String label, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        maxLines: 1,
+        textDirection: TextDirection.ltr,
+        textScaler: textScaler,
+      )..layout();
+      final width = painter.width + 20.5;
+      return width > maxWidth ? maxWidth : width;
+    }
+
+    bool fitsInTwoRows(List<double> widths) {
+      var rows = 1;
+      var rowWidth = 0.0;
+      for (final w in widths) {
+        if (rowWidth == 0) {
+          rowWidth = w;
+        } else if (rowWidth + spacing + w <= maxWidth) {
+          rowWidth += spacing + w;
+        } else {
+          rows++;
+          if (rows > maxRows) return false;
+          rowWidth = w;
+        }
+      }
+      return true;
+    }
+
+    final chipWidths = [
+      for (final chip in chips) measureChipWidth(chip, baseStyle),
+    ];
+
+    if (fitsInTwoRows(chipWidths)) {
+      return Wrap(
+        spacing: spacing,
+        runSpacing: 6,
+        children: [for (final c in chips) _infoChip(c)],
+      );
+    }
+
+    var visibleCount = 1;
+    for (var k = chips.length - 1; k >= 1; k--) {
+      final remaining = chips.length - k;
+      final moreWidth = measureChipWidth('+$remaining', moreStyle) + 2;
+      if (fitsInTwoRows([...chipWidths.take(k), moreWidth])) {
+        visibleCount = k;
+        break;
+      }
+    }
+
+    final remaining = chips.length - visibleCount;
+    return Wrap(
+      spacing: spacing,
+      runSpacing: 6,
+      children: [
+        for (final c in chips.take(visibleCount)) _infoChip(c),
+        _moreChip(remaining),
+      ],
+    );
+  }
+
+  Widget _moreChip(int count) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE6F3EC),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFB7DEC9)),
+      ),
+      child: Text(
+        '+$count',
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF0F6B43),
+        ),
       ),
     );
   }

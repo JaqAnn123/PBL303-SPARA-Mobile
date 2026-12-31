@@ -13,7 +13,8 @@ class ApiTokenRefreshTest extends TestCase
 
     public function test_expired_access_token_can_be_refreshed_within_the_refresh_window(): void
     {
-        config(['jwt.ttl' => 1]);
+        config(['jwt.ttl' => 1, 'jwt.blacklist_grace_period' => 0]);
+        app('tymon.jwt.manager')->getBlacklist()->setGracePeriod(0);
 
         $user = User::create([
             'id_number' => 19900010,
@@ -44,6 +45,7 @@ class ApiTokenRefreshTest extends TestCase
 
         $this->assertNotSame($oldToken, $newToken);
         $this->withToken($newToken)->getJson('/api/me')->assertOk();
+        auth('api')->forgetUser()->unsetToken();
         $this->withToken($oldToken)->getJson('/api/me')->assertUnauthorized();
     }
 

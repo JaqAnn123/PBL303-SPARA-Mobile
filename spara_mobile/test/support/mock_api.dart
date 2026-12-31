@@ -139,7 +139,9 @@ const List<Map<String, dynamic>> testPenanggungJawab = [
 
 List<Map<String, dynamic>> testRiwayat = _initialRiwayat();
 
-List<Map<String, dynamic>> _initialRiwayat() => [
+List<Map<String, dynamic>> _initialRiwayat() {
+  final year = DateTime.now().year;
+  return [
   {
     'loan_id': 11,
     'equipment_id': 2,
@@ -148,7 +150,7 @@ List<Map<String, dynamic>> _initialRiwayat() => [
     'phone_peminjam': '081234567890',
     'activity_name': 'Sesi foto dokumentasi',
     'activity_type': 'academic',
-    'activity_date': '2026-10-10',
+    'activity_date': '$year-10-10',
     'start_date': null,
     'end_date': null,
     'start_time': '08:00:00',
@@ -181,7 +183,7 @@ List<Map<String, dynamic>> _initialRiwayat() => [
     'phone_peminjam': '081234567890',
     'activity_name': 'Seminar internal',
     'activity_type': 'academic',
-    'activity_date': '2026-10-09',
+    'activity_date': '$year-10-09',
     'start_date': null,
     'end_date': null,
     'start_time': '13:00:00',
@@ -204,7 +206,7 @@ List<Map<String, dynamic>> _initialRiwayat() => [
     'phone_peminjam': '081234567890',
     'activity_name': 'Presentasi kelas',
     'activity_type': 'academic',
-    'activity_date': '2026-10-08',
+    'activity_date': '$year-10-08',
     'start_date': null,
     'end_date': null,
     'start_time': '09:00:00',
@@ -227,7 +229,7 @@ List<Map<String, dynamic>> _initialRiwayat() => [
     'phone_peminjam': '081234567890',
     'activity_name': 'Latihan VR',
     'activity_type': 'non-academic',
-    'activity_date': '2026-10-07',
+    'activity_date': '$year-10-07',
     'start_date': null,
     'end_date': null,
     'start_time': '10:00:00',
@@ -250,7 +252,7 @@ List<Map<String, dynamic>> _initialRiwayat() => [
     'phone_peminjam': '081234567890',
     'activity_name': 'Perekaman video',
     'activity_type': 'non-academic',
-    'activity_date': '2026-10-06',
+    'activity_date': '$year-10-06',
     'start_date': null,
     'end_date': null,
     'start_time': '14:00:00',
@@ -273,7 +275,7 @@ List<Map<String, dynamic>> _initialRiwayat() => [
     'phone_peminjam': '081234567890',
     'activity_name': 'Dokumentasi lomba',
     'activity_type': 'non-academic',
-    'activity_date': '2026-10-05',
+    'activity_date': '$year-10-05',
     'start_date': null,
     'end_date': null,
     'start_time': '08:00:00',
@@ -289,6 +291,7 @@ List<Map<String, dynamic>> _initialRiwayat() => [
     'created_on': '2026-10-05T06:00:00.000000Z',
   },
 ];
+}
 
 /// Notifikasi palsu; bisa diubah di dalam test untuk mensimulasikan notifikasi
 /// baru saat polling berjalan.

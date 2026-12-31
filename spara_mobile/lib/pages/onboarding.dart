@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/session.dart';
 import '../theme/app_colors.dart';
 import '../widgets/spara_logo.dart';
 import 'login.dart';
@@ -65,6 +66,15 @@ class _OnboardingPageState extends State<OnboardingPage> {
         _scrollPosition = (_pageController.page ?? 0.0).clamp(0.0, 2.0);
       });
     });
+  }
+
+  Future<void> _finishOnboarding() async {
+    await Session.instance.markOnboardingSeen();
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+    );
   }
 
   @override
@@ -139,10 +149,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       ),
                     ),
                     TextButton(
-                      onPressed: () => Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(builder: (_) => const LoginPage()),
-                      ),
+                      onPressed: _finishOnboarding,
                       child: Text(
                         'Lewati',
                         style: TextStyle(
@@ -253,11 +260,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     ),
                     onPressed: () {
                       if (_currentPage == onboardingData.length - 1) {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const LoginPage()),
-                        );
+                        _finishOnboarding();
                       } else {
                         _pageController.nextPage(
                           duration: const Duration(milliseconds: 400),

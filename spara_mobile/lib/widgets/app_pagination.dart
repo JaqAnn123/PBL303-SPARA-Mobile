@@ -12,6 +12,7 @@ class AppPagination extends StatelessWidget {
     required this.onPageChanged,
     this.keyPrefix = 'pagination',
     this.dockedBottom = false,
+    this.onDark = false,
   });
 
   final int currentPage;
@@ -21,6 +22,7 @@ class AppPagination extends StatelessWidget {
   final ValueChanged<int> onPageChanged;
   final String keyPrefix;
   final bool dockedBottom;
+  final bool onDark;
 
   static const Color _activeColor = Color(0xFF064B45);
   static const Color _borderColor = Color(0xFFD7E3E0);
@@ -55,7 +57,9 @@ class AppPagination extends StatelessWidget {
       return Tooltip(
         message: tooltip,
         child: Material(
-          color: enabled ? _activeColor : _disabledBg,
+          color: enabled
+              ? (onDark ? Colors.white : _activeColor)
+              : (onDark ? Colors.white.withValues(alpha: 0.14) : _disabledBg),
           shape: const CircleBorder(),
           child: InkWell(
             key: key,
@@ -67,7 +71,9 @@ class AppPagination extends StatelessWidget {
               child: Icon(
                 icon,
                 size: 24,
-                color: enabled ? Colors.white : Colors.grey.shade500,
+                color: enabled
+                    ? (onDark ? _activeColor : Colors.white)
+                    : (onDark ? Colors.white38 : Colors.grey.shade500),
               ),
             ),
           ),
@@ -104,13 +110,15 @@ class AppPagination extends StatelessWidget {
                     const SizedBox(width: 8),
                     for (final t in tokens)
                       if (t == -1)
-                        const SizedBox(
+                        SizedBox(
                           width: 24,
                           child: Center(
                             child: Text(
                               '…',
                               style: TextStyle(
-                                color: AppColors.textGrey,
+                                color: onDark
+                                    ? const Color(0xFFD1F0EB)
+                                    : AppColors.textGrey,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -140,13 +148,23 @@ class AppPagination extends StatelessWidget {
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
                                     color: t == page
-                                        ? _activeColor
-                                        : Colors.white,
+                                        ? (onDark ? Colors.white : _activeColor)
+                                        : (onDark
+                                              ? Colors.white.withValues(
+                                                  alpha: 0.14,
+                                                )
+                                              : Colors.white),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
                                       color: t == page
-                                          ? _activeColor
-                                          : _borderColor,
+                                          ? (onDark
+                                                ? Colors.white
+                                                : _activeColor)
+                                          : (onDark
+                                                ? Colors.white.withValues(
+                                                    alpha: 0.28,
+                                                  )
+                                                : _borderColor),
                                     ),
                                   ),
                                   child: Text(
@@ -155,8 +173,12 @@ class AppPagination extends StatelessWidget {
                                       fontSize: 14,
                                       fontWeight: FontWeight.w800,
                                       color: t == page
-                                          ? Colors.white
-                                          : _activeColor,
+                                          ? (onDark
+                                                ? _activeColor
+                                                : Colors.white)
+                                          : (onDark
+                                                ? Colors.white
+                                                : _activeColor),
                                     ),
                                   ),
                                 ),
@@ -176,13 +198,13 @@ class AppPagination extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
             ],
             Text(
               'Halaman $page dari $safePageCount  ·  $totalItems $itemLabel',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textGrey,
+              style: TextStyle(
+                color: onDark ? const Color(0xFFD1F0EB) : AppColors.textGrey,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
               ),

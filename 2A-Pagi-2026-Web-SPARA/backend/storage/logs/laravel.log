@@ -78497,3 +78497,9 @@ SBUM</p>
 #41 C:/github/PBL303-SPARA-Mobile/2A-Pagi-2026-Web-SPARA/backend/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('C://github//PBL30...')
 #42 {main}
 "} 
+[2026-12-30 07:31:00] testing.WARNING: Approved loan email skipped: invalid borrower email {"loan_id":null,"borrower_id":1002,"email":"bukan-email"} 
+[2026-12-30 07:47:34] testing.WARNING: Approved loan email skipped: invalid borrower email {"loan_id":null,"borrower_id":1002,"email":"bukan-email"} 
+[2026-12-30 07:48:05] testing.WARNING: Approved loan email skipped: invalid borrower email {"loan_id":null,"borrower_id":1002,"email":"bukan-email"} 
+[2026-12-30 07:49:20] testing.WARNING: Approved loan email skipped: invalid borrower email {"loan_id":null,"borrower_id":1002,"email":"bukan-email"} 
+[2026-12-30 08:51:46] testing.WARNING: Approved loan email skipped: invalid borrower email {"loan_id":null,"borrower_id":1002,"email":"bukan-email"} 
+[2026-12-30 11:17:24] testing.WARNING: Approved loan email skipped: invalid borrower email {"loan_id":null,"borrower_id":1002,"email":"bukan-email"} 

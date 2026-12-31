@@ -20,18 +20,29 @@ class SparaLogo extends StatelessWidget {
       'lib/assets/images/logo_new/logo_samping_gelap.svg';
   static const String horizontalLightAsset =
       'lib/assets/images/logo_new/logo_samping_terang.svg';
+  static const String verticalDarkAsset =
+      'lib/assets/images/logo_new/logo_bawah_gelap.svg';
+  static const String verticalLightAsset =
+      'lib/assets/images/logo_new/logo_bawah_terang.svg';
 
   static const double _markAspectRatio = 39 / 42;
   static const double _horizontalAspectRatio = 187 / 49;
+  static const double _verticalAspectRatio = 140 / 118;
 
   final double size;
   final String assetPath;
   final Color fallbackColor;
   final double? fallbackIconSize;
 
-  double get _aspectRatio => assetPath.contains('logo_samping_')
-      ? _horizontalAspectRatio
-      : _markAspectRatio;
+  double get _aspectRatio {
+    if (assetPath.contains('logo_samping_')) {
+      return _horizontalAspectRatio;
+    }
+    if (assetPath.contains('logo_bawah_')) {
+      return _verticalAspectRatio;
+    }
+    return _markAspectRatio;
+  }
 
   @override
   Widget build(BuildContext context) {

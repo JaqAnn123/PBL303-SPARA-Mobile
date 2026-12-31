@@ -139,17 +139,12 @@ void main() {
     await tester.tap(find.byKey(const Key('profile-avatar')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('profile-photo-view')), findsOneWidget);
-    expect(find.byKey(const ValueKey('profile-photo-camera')), findsOneWidget);
-    expect(find.byKey(const ValueKey('profile-photo-gallery')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('profile-photo-view')));
-    await tester.pumpAndSettle();
-
     expect(
       find.byKey(const ValueKey('profile-photo-interactive-viewer')),
       findsOneWidget,
     );
+    expect(find.byKey(const ValueKey('profile-photo-camera')), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-photo-gallery')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('profile-photo-close')));
     await tester.pumpAndSettle();

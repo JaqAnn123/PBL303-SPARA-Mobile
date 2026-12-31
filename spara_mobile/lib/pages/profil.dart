@@ -86,93 +86,6 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Future<void> _showPhotoOptions() async {
-    if (_isUploadingPhoto) return;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD5DDD9),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                const Text(
-                  'Foto Profil',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textDark,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                ListTile(
-                  key: const ValueKey('profile-photo-view'),
-                  leading: const Icon(
-                    Icons.zoom_in_rounded,
-                    color: AppColors.primary,
-                  ),
-                  title: const Text(
-                    'Lihat Foto Profil',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _openPhotoViewer();
-                  },
-                ),
-                ListTile(
-                  key: const ValueKey('profile-photo-camera'),
-                  leading: const Icon(
-                    Icons.camera_alt_outlined,
-                    color: AppColors.primary,
-                  ),
-                  title: const Text(
-                    'Ambil Foto dari Kamera',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _pickAndUploadPhoto(ImageSource.camera);
-                  },
-                ),
-                ListTile(
-                  key: const ValueKey('profile-photo-gallery'),
-                  leading: const Icon(
-                    Icons.photo_library_outlined,
-                    color: AppColors.primary,
-                  ),
-                  title: const Text(
-                    'Pilih dari Galeri',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _pickAndUploadPhoto(ImageSource.gallery);
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   void _openPhotoViewer() {
     showDialog<void>(
       context: context,
@@ -181,6 +94,8 @@ class _ProfilePageState extends State<ProfilePage> {
         name: _name,
         initials: _initials,
         photoUrl: _photoUrl,
+        onPickCamera: () => _pickAndUploadPhoto(ImageSource.camera),
+        onPickGallery: () => _pickAndUploadPhoto(ImageSource.gallery),
       ),
     );
   }
@@ -685,7 +600,7 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 22),
               GestureDetector(
                 key: const Key('profile-avatar'),
-                onTap: _showPhotoOptions,
+                onTap: _openPhotoViewer,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
