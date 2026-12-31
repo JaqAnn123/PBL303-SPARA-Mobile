@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/refresh', [AuthController::class, 'refresh']);
 Route::post('/register', [AuthController::class, 'register']);
-Route::get('/riwayat-debug', [PeminjamanController::class, 'riwayatDebug']);
+
 
 // ── One-click approval dari email (tidak perlu login) ─────────────────────
 Route::get('/approve/{token}', [ApprovalTokenController::class, 'approve']);
@@ -117,6 +117,7 @@ Route::middleware('auth:api')->group(function () {
         Route::post('/cek-ketersediaan', [KepalaController::class, 'cekKetersediaan']);
         Route::get('/rekap-peminjaman/export-pdf', [KepalaController::class, 'exportPdf']);
         Route::get('/rekap-peminjaman/export-excel', [KepalaController::class, 'exportExcel']);
+
     });
 });
 
